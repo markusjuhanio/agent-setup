@@ -20,5 +20,5 @@ Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `d
 1. Inspect staged changes: `git diff --staged --name-status` and `git diff --staged`.
    If nothing is staged, use the unstaged changes instead (`git status --short`, `git diff`).
 2. Match the repo's style from `git log --oneline -10` (short, imperative, lowercase, e.g. `add ...`, `fix ...`, `update ...`). No history yet: use `$PROJ/docs/ki/conventions.md` → Git (commit style).
-   Subject 50–72 characters at most, one line: no body, no trailers (`Co-Authored-By` etc.). No fluff or explanation.
-3. Output ONLY the raw commit message line: no commentary, code blocks, backticks, headings or announcements before or after it.
+   Subject: one short lowercase imperative line, one idea, 50–72 characters at most; no semicolons, `+` or comma-joined clauses. Two ideas → name the main one or propose two commits. No body, no trailers (`Co-Authored-By` etc.). No fluff or explanation.
+3. Output ONLY the raw commit message line, one per proposed commit: no commentary, code blocks, backticks, headings or announcements before or after it.
