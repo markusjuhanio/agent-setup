@@ -25,7 +25,7 @@ The point is independence: the reviewer gets the goal and the changed files, not
 2. If the tool supports subagents, start one subagent (in Devin: `subagent_general`) with everything collected in step 1 (goal, file list, diff, git output), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".
 4. Record the review: `~/agent-setup/scripts/review-gate.sh --mark` (the Stop hook then lets you finish). Edit any file after this → review again.
-5. The reviewer writes its report to `$SCRATCH/reports/review-<slug>.md` itself and returns one line (findings by severity + path); link the report from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not show the review output in chat, not even as a summary of findings or checked files; chat gets only HANDOFF's one-line Review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open decisions with file:line evidence.
+5. The reviewer writes its report to `$SCRATCH/reports/review-<slug>.md` itself and returns one line (findings by severity); link the report from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not show the review output in chat, not even as a summary of findings or checked files; chat gets only HANDOFF's one-line Review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open decisions with file:line evidence.
 
 ## Reviewer prompt
 
@@ -51,4 +51,4 @@ Output:
 - Unverified: what you could not confirm and how the owner can check it
 - Checked: files and points you went through
 
-Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line: number of findings by severity and the report path.
+Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line: findings total plus counts by severity (example: 3 findings (0 high, 1 medium, 2 low)); no report path.
