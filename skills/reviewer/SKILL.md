@@ -25,7 +25,7 @@ The point is independence: the reviewer gets the goal and the changed files, not
 2. If the tool supports subagents, start one read-only subagent (in Devin: `subagent_explore`) with the goal, the file list and the Reviewer prompt below, word for word.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".
 4. Record the review: `~/agent-setup/scripts/review-gate.sh --mark` (the Stop hook then lets you finish). Edit any file after this → review again.
-5. Save the reviewer's output unedited to `$SCRATCH/reports/` (e.g. `review-<slug>.md`) and link it from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not argue with a finding; if you disagree, put it in HANDOFF's open decisions with file:line evidence.
+5. Save the reviewer's output unedited to `$SCRATCH/reports/` (e.g. `review-<slug>.md`) and link it from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not show the review output in chat, not even as a summary of findings or checked files; chat gets only HANDOFF's one-line Review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open decisions with file:line evidence.
 
 ## Reviewer prompt
 
