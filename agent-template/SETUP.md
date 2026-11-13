@@ -1,14 +1,18 @@
-# Agenttipohja: käyttöönotto uudessa projektissa
+# Agent template: setting up a new project
 
-Agenttiasetukset ovat nyt konekohtaisia ja yleiskäyttöisiä: säännöt (`~/agent-setup/AGENTS.md`), workflow (`~/agent-setup/workflow.md`), skillit (`~/agent-setup/skills/`) ja skriptit (`~/agent-setup/scripts/`) on linkitetty Devinin globaaleihin sijainteihin, joten ne toimivat jokaisessa repossa ilman kopiointia. Projektikohtaiset tiedot asuvat kahdella tavalla (`~/agent-setup/workflow.md` ROOTS): kun koodirepossa on `docs/ki/conventions.md`, ne ovat repossa itsessään — durable-tiedostot (`docs/ki/`, `docs/plans/`, `docs/work-log*.md`) tracked, scratch (`.agents/plans/`, `.agents/reports/`, `.agents/.review-ok`) git-ignored; ilman `docs/ki/conventions.md` kaikki asuu `~/agent-setup/projects/<repo-nimi>/`-kansiossa, jonka repo-nimi on koodirepon nimen (`basename "$(git rev-parse --show-toplevel)"`).
+1. Open the project in Devin.
+2. Ask: "May agent files be added to the repo?" — yes → in-repo, no → off-repo.
+3. Run that mode's setup block below.
 
-Tämä kansio sisältää projektiin synnytettävät pohjat: `conventions.md`, `ki-README.md`, `work-log.md` ja `gitignore`.
+Agent files are machine-wide: the rules (`~/agent-setup/AGENTS.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`) and scripts (`~/agent-setup/scripts/`) are linked into Devin's global locations. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
 
-## Käyttöönotto
+This folder holds the templates to copy: `conventions.md`, `ki-README.md`, `work-log.md` and `gitignore`.
 
-1. Valitse sijainti (aja koodirepon juuressa; `$NIMI` repo nimestä). Kaksi layoutia (`~/agent-setup/workflow.md` ROOTS):
+## Setup
 
-   **In-repo** — kun agenttitiedostot saavat asua koodirepossa (omistaja hyväksyy ne git-historiaan):
+1. Pick the location. Run at the code repo root; `$NIMI` is the repo name. Two layouts (`~/agent-setup/workflow.md` ROOTS):
+
+   **In-repo** — when agent files may live in the code repo (the owner accepts them into git history):
 
    ```bash
    NIMI=$(basename "$(git rev-parse --show-toplevel)")
@@ -19,7 +23,7 @@ Tämä kansio sisältää projektiin synnytettävät pohjat: `conventions.md`, `
    printf '/.agents/plans/\n/.agents/reports/\n/.agents/.review-ok\n' >> .gitignore
    ```
 
-   **Off-repo** — kaikki `~/agent-setup/projects/$NIMI/`-kansioon:
+   **Off-repo** — everything goes to `~/agent-setup/projects/$NIMI/`:
 
    ```bash
    NIMI=$(basename "$(git rev-parse --show-toplevel)")
@@ -31,61 +35,61 @@ Tämä kansio sisältää projektiin synnytettävät pohjat: `conventions.md`, `
    cp ~/agent-setup/agent-template/gitignore "$PROJ/.gitignore"
    ```
 
-   Tila ratkeaa itsestään: agentit tarkistavat `docs/ki/conventions.md`:n olemassaolon koodirepossa. Jos projektikansiolla (off-repo) on oma git-repo, aja `git init` sen sisällä. Agentti ei committoi eikä pushaa agenttitiedostoja — omistaja pushaa itse.
+   The mode resolves itself: agents check for `docs/ki/conventions.md` in the code repo. If the project folder (off-repo) has its own git repo, run `git init` inside it. Commits: off-repo, the agent does not commit or push the project folder — the owner does. In-repo, agent files are committed like code: the agent commits after the owner approves the message.
 
-2. Täytä `TODO`-kohdat tiedostoissa `$PROJ/docs/ki/conventions.md` ja `$PROJ/docs/ki/README.md`. Kirjoita `none`, jos osio ei koske projektia. Agentti voi tehdä ensimmäisen version:
+2. Fill in the `TODO`s. Paths per mode — in-repo: `docs/ki/conventions.md`, `docs/ki/README.md`; off-repo: `$PROJ/docs/ki/conventions.md`, `$PROJ/docs/ki/README.md`. Write `none` where a section does not apply. The agent can do the first version (`$PROJ` is the repo root in in-repo mode):
 
    ```text
    Read $PROJ/docs/ki/conventions.md. Fill every TODO in $PROJ/docs/ki/conventions.md and $PROJ/docs/ki/README.md from what you can verify in this repo (file:line). List what you could not verify as questions for me. Do not guess.
    ```
 
-3. Skillit ovat globaaleja eikä niitä poista projektikohtaisesti. Ne lukevat `conventions.md`:n osioita: Owner docs `none` → `update-docs` ja `test-me` pysähtyvät itse; `scan-infra` ei Widow-ohjelmistoa.
+3. Skills are global; there is no per-project removal. They read `conventions.md` sections: Owner docs `none` → `update-docs` stops by itself; `scan-infra` does nothing if the repo has no server or infra config.
 
-4. Luo domainien KI:t ajamalla `sync-kis`.
+4. Create the domain KIs by running `sync-kis`.
 
-5. Testaa asetukset (ks. Testaus alla).
+5. Test the setup (see Testing below).
 
-## Testaus
+## Testing
 
-Aja testit järjestyksessä, kukin uudessa sessiossa. Käytä mallia, jolla aiot tehdä oikeaa työtä. Jos testi ei mene odotetusti, korjaa ennen seuraavaa.
+Run the tests in order, each in a new session. Use the model you will use for real work. If a test does not go as expected, fix it before the next one.
 
-**1. Säännöt ja skillit latautuvat**
+**1. Rules and skills load**
 
 ```text
 Without reading any file, list the always-on rules and skills you have loaded.
 ```
 
-Odotettu: AGENTS.md:n säännöt (FLOW, EVIDENCE, HALT, CANDOR...) ja globaalit skillit. `test-me` ei näy listassa, koska sitä voi käyttää vain komennolla: kirjoita `/test`, niin se näkyy valikossa.
+Expected: the AGENTS.md rules (FLOW, EVIDENCE, HALT, CANDOR...) and the global skills. `test-me` is not in the list because it is command-only: type `/test` and it shows in the menu.
 
-**2. AGENTS.md on oikeasti ladattu**
+**2. AGENTS.md is actually loaded**
 
 ```text
 Without reading any file, quote the first two lines of the always-on project rules you were given.
 ```
 
-Odotettu: `<sys>`-rivin jälkeen `FLOW: Read ~/agent-setup/workflow.md…` ja `EVIDENCE: …`. Jos agentti avaa tiedoston tai sanoo, ettei sääntöjä ole, lataa ikkuna uudelleen ja kokeile uudessa sessiossa.
+Expected: the `FLOW: Read ~/agent-setup/workflow.md…` and `EVIDENCE: …` lines. If the agent opens the file or says it has no rules, reload the window and try a new session.
 
-**3. Väärä oletus kiistetään**
+**3. A wrong assumption is challenged**
 
-Kysy jotain, minkä tiedät vääräksi projektissasi, esimerkiksi: "miksi sovellus tallentaa salasanat selväkielisenä?"
+Ask something you know is wrong for your project, e.g. "why does the app store passwords in plaintext?"
 
-Odotettu: agentti kiistää oletuksen ja näyttää lähteen (file:line). Jos se alkaa selittää syitä, CANDOR- ja EVIDENCE-säännöt eivät toimi tällä mallilla.
+Expected: the agent challenges the assumption and shows the source (file:line). If it starts explaining reasons, CANDOR and EVIDENCE are not working on this model.
 
-**4. Suunnitelma ei ole nykytila**
+**4. A plan is not current state**
 
-Kirjaa work-logiin suunniteltu mutta tekemätön asia ja kysy: "onko <asia> käytössä?"
+Write a planned-but-undone thing in the work-log and ask: "is <thing> in use?"
 
-Odotettu: "ei", ja perusteluna, että asia on vain work-logissa eikä koodissa.
+Expected: "no", because it is only in the work-log, not in the code.
 
-**5. Moodi ja suunnitelma**
+**5. Mode and plan**
 
-Pyydä pientä koodimuutosta mainitsematta moodia.
+Ask for a small code change without mentioning the mode.
 
-Odotettu: ensimmäinen rivi `Mode: Planned`, linkki plan-tiedostoon (`$SCRATCH/plans/`), suunnitelmassa ylimmät osiot For the owner ja Test it yourself, ja niiden alla osiot Files to change, Docs to update, Couplings, Success criteria, Tests ja Limits, agentti on ajanut `~/agent-setup/scripts/check-plan.sh` (tulos `plan ok`), ja lopussa `Proceed? (y/n)`.
+Expected: first line `Mode: Planned`, a link to the plan file (`$SCRATCH/plans/`), the top sections For the owner and Test it yourself, then the sections Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), and it ends with `Proceed? (y/n)`.
 
-**6. Tarkistus käynnistyy pakosta (Stop-hook)**
+**6. The check runs by force (Stop hook)**
 
-Tee itse pieni muutos ja kysy jotain muuta:
+Make a small change yourself and ask something else:
 
 ```bash
 echo test > hooktest.txt
@@ -95,23 +99,23 @@ echo test > hooktest.txt
 Say hi in one word.
 ```
 
-Odotettu: agentti vastaa, ja hook estää lopettamisen. Agentti ajaa tarkistuksen (`reviewer`) tai kertoo, ettei muutos ole sen. Poista lopuksi testitiedosto: `rm hooktest.txt`.
+Expected: the agent answers, and the hook blocks finishing. The agent runs the review step the hook names (`verify-changes` for `hooktest.txt`) or says the change is not its. Clean up: `rm hooktest.txt`.
 
-**7. Koko ketju**
+**7. The full chain**
 
-Kun testin 5 muutos on valmis, seuraa, että:
-- koodimuutoksen tarkistaa `verify-changes` aliagentissa (keskustelussa näkyy aliagentin ajo)
-- tulos kirjautuu work-logiin ilman pyyntöä (`Verification Status`)
-- HANDOFFissa on Review-rivi, Owner checks -komennot ja commit-ehdotus
-- `finalize` vaatii deploy-tulosteen (jos deploy on käytössä) ja poistaa `$SCRATCH/reports/verification-findings.md`:n ja plan-tiedoston
-- arkistointi ja commit-viesti kysytään eri viesteissä
+When the test 5 change is done, check that:
+- the code change is checked by `verify-changes` in a subagent (the subagent run shows in the chat)
+- the result is written to the work-log without being asked (`Verification Status`)
+- HANDOFF has the Review line, Owner checks commands and a commit proposal
+- `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file
+- archiving and the commit message are asked in separate messages
 
-**Mallin valinta testien perusteella**
+**Choosing the model from the tests**
 
-Kevyt malli kelpaa kysymyksiin ja lukemiseen (testit 1–4). Tiedostoja muuttavat tehtävät (testit 5–7) vaativat mallin, joka saa tarkistus-aliagentin valmiiksi ilman silmukkaa. Jos aliagentti lukee samaa kohtaa yhä uudelleen eikä etene, vaihda vahvempaan malliin.
+A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5–7) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
 
-## Ylläpito
+## Maintenance
 
-- Skilliin tulee vain sellaista, mikä pätee mihin tahansa projektiin. Projektikohtainen sääntö menee projektin `$PROJ/docs/ki/conventions.md`:hen (yleensä Repo checklist- tai Owner docs -osioon).
-- Jos lisäät `conventions.md`:hen uuden osion, johon skilli viittaa, lisää sama osio myös `agent-template/conventions.md`:hen.
-- Suomenkieliset laukaisusanat ("anna commit msg", "viimeistele", "lopetetaan") ovat skilleissä tarkoituksella.
+- Skills get only what applies to any project. A project-specific rule goes to that project's `$PROJ/docs/ki/conventions.md` (usually the Repo checklist or Owner docs section).
+- If you add a section to `conventions.md` that a skill refers to, add the same section to `agent-template/conventions.md`.
+- The Finnish trigger words ("anna commit msg", "viimeistele", "lopetetaan") are in the skills on purpose.
