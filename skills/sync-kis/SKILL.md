@@ -8,7 +8,7 @@ description: >-
 
 # Knowledge Items Sync (`/sync-kis`)
 
-Paths: `$PROJ` = `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`); the code repo is the cwd. KIs: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log*.md`; workflow: `~/agent-setup/workflow.md`. KIs and the work log live in the `$PROJ` repo — git commands on them need `git -C "$PROJ"`; code-repo git commands run in the cwd.
+Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log*.md`; workflow: `~/agent-setup/workflow.md`. Off-repo mode: KIs and the work log live in the `$PROJ` repo — git commands on them need `git -C "$PROJ"`; code-repo git commands run in the cwd. In-repo mode they are tracked in the code repo — plain git commands cover both.
 
 Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` according to the core axiom: `KI Specs ($PROJ/docs/ki/) > Source Code > Documentation > Work Log`.
 
@@ -26,7 +26,7 @@ Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` a
    - Infer intentional architecture modifications, upcoming components, or operational changes recorded across work-log history.
    - RULE: the work log explains intent; it is not a source of facts. A KI states only what the code does now (file:line read this session). Planned work appears only as `Planned` in the domain index, never as current behavior.
 3. Determine diffs:
-   - Run `git status --short`, `git diff --name-only`, and recent `git log --stat` in the code repo to locate modified infrastructure, scripts, configs, or routes; run the same in `$PROJ` (`git -C "$PROJ" ...`) for KI and doc changes.
+   - Run `git status --short`, `git diff --name-only`, and recent `git log --stat` in the code repo to locate modified infrastructure, scripts, configs, or routes; off-repo mode only: run the same in `$PROJ` (`git -C "$PROJ" ...`) for KI and doc changes (in-repo mode: the code-repo commands already cover them).
    - Cross-reference git changes with work-log rationale to understand the intent behind code edits.
    - For newly introduced domain folders lacking a corresponding `$PROJ/docs/ki/<domain>/`, flag for new domain initialization.
 4. Per-domain scan:

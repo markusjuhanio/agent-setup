@@ -8,7 +8,7 @@ description: >-
 
 # Scan Infrastructure
 
-Paths: `$PROJ` = `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`); the code repo is the cwd. KIs/conventions: `$PROJ/docs/ki/`; reports: `$PROJ/reports/`.
+Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs/conventions: `$PROJ/docs/ki/`; reports: `$SCRATCH/reports/`.
 
 ## Ground rules (read first)
 
@@ -139,7 +139,7 @@ Paths: `$PROJ` = `~/agent-setup/projects/<repo name>` (`<repo name>` = basename 
      - Only report findings that represent real security concerns or bugs, not theoretical ones
 
 12. **Generate Security Report**:
-    - Create markdown file `$PROJ/reports/security-scan-findings.md` (create the folder if missing; git-ignored; never commit it)
+    - Create markdown file `$SCRATCH/reports/security-scan-findings.md` (create the folder if missing; git-ignored; never commit it)
     - Structure report as:
 
     ```markdown

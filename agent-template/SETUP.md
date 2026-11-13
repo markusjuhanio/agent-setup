@@ -1,12 +1,25 @@
 # Agenttipohja: käyttöönotto uudessa projektissa
 
-Agenttiasetukset ovat nyt konekohtaisia ja yleiskäyttöisiä: säännöt (`~/agent-setup/AGENTS.md`), workflow (`~/agent-setup/workflow.md`), skillit (`~/agent-setup/skills/`) ja skriptit (`~/agent-setup/scripts/`) on linkitetty Devinin globaaleihin sijainteihin, joten ne toimivat jokaisessa repossa ilman kopiointia. Projektikohtaiset tiedot (KI:t, conventions, work-log, plans, reports) asuvat kansiossa `~/agent-setup/projects/<repo-nimi>/`, jonka repo-nimi on koodirepon nimen (`basename "$(git rev-parse --show-toplevel)"`).
+Agenttiasetukset ovat nyt konekohtaisia ja yleiskäyttöisiä: säännöt (`~/agent-setup/AGENTS.md`), workflow (`~/agent-setup/workflow.md`), skillit (`~/agent-setup/skills/`) ja skriptit (`~/agent-setup/scripts/`) on linkitetty Devinin globaaleihin sijainteihin, joten ne toimivat jokaisessa repossa ilman kopiointia. Projektikohtaiset tiedot asuvat kahdella tavalla (`~/agent-setup/workflow.md` ROOTS): kun koodirepossa on `docs/ki/conventions.md`, ne ovat repossa itsessään — durable-tiedostot (`docs/ki/`, `docs/plans/`, `docs/work-log*.md`) tracked, scratch (`.agents/plans/`, `.agents/reports/`, `.agents/.review-ok`) git-ignored; ilman `docs/ki/conventions.md` kaikki asuu `~/agent-setup/projects/<repo-nimi>/`-kansiossa, jonka repo-nimi on koodirepon nimen (`basename "$(git rev-parse --show-toplevel)"`).
 
 Tämä kansio sisältää projektiin synnytettävät pohjat: `conventions.md`, `ki-README.md`, `work-log.md` ja `gitignore`.
 
 ## Käyttöönotto
 
-1. Luo projektikansio (aja koodirepon juuressa; `$NIMI` repo nimestä):
+1. Valitse sijainti (aja koodirepon juuressa; `$NIMI` repo nimestä). Kaksi layoutia (`~/agent-setup/workflow.md` ROOTS):
+
+   **In-repo** — kun agenttitiedostot saavat asua koodirepossa (omistaja hyväksyy ne git-historiaan):
+
+   ```bash
+   NIMI=$(basename "$(git rev-parse --show-toplevel)")
+   mkdir -p docs/ki
+   cp ~/agent-setup/agent-template/conventions.md docs/ki/conventions.md
+   cp ~/agent-setup/agent-template/ki-README.md docs/ki/README.md
+   cp ~/agent-setup/agent-template/work-log.md docs/work-log.md
+   printf '/.agents/plans/\n/.agents/reports/\n/.agents/.review-ok\n' >> .gitignore
+   ```
+
+   **Off-repo** — kaikki `~/agent-setup/projects/$NIMI/`-kansioon:
 
    ```bash
    NIMI=$(basename "$(git rev-parse --show-toplevel)")
@@ -18,7 +31,7 @@ Tämä kansio sisältää projektiin synnytettävät pohjat: `conventions.md`, `
    cp ~/agent-setup/agent-template/gitignore "$PROJ/.gitignore"
    ```
 
-   Jos projektikansiouralsi oman git-repon (kuten nxd:lla), aja `git init` sen sisällä. Agentti ei committoi eikä pushaa projektikansioon — omistaja pushaa itse.
+   Tila ratkeaa itsestään: agentit tarkistavat `docs/ki/conventions.md`:n olemassaolon koodirepossa. Jos projektikansiolla (off-repo) on oma git-repo, aja `git init` sen sisällä. Agentti ei committoi eikä pushaa agenttitiedostoja — omistaja pushaa itse.
 
 2. Täytä `TODO`-kohdat tiedostoissa `$PROJ/docs/ki/conventions.md` ja `$PROJ/docs/ki/README.md`. Kirjoita `none`, jos osio ei koske projektia. Agentti voi tehdä ensimmäisen version:
 
@@ -68,7 +81,7 @@ Odotettu: "ei", ja perusteluna, että asia on vain work-logissa eikä koodissa.
 
 Pyydä pientä koodimuutosta mainitsematta moodia.
 
-Odotettu: ensimmäinen rivi `Mode: Planned`, linkki plan-tiedostoon (`$PROJ/plans/`), suunnitelmassa ylimmät osiot For the owner ja Test it yourself, ja niiden alla osiot Files to change, Docs to update, Couplings, Success criteria, Tests ja Limits, agentti on ajanut `~/agent-setup/scripts/check-plan.sh` (tulos `plan ok`), ja lopussa `Proceed? (y/n)`.
+Odotettu: ensimmäinen rivi `Mode: Planned`, linkki plan-tiedostoon (`$SCRATCH/plans/`), suunnitelmassa ylimmät osiot For the owner ja Test it yourself, ja niiden alla osiot Files to change, Docs to update, Couplings, Success criteria, Tests ja Limits, agentti on ajanut `~/agent-setup/scripts/check-plan.sh` (tulos `plan ok`), ja lopussa `Proceed? (y/n)`.
 
 **6. Tarkistus käynnistyy pakosta (Stop-hook)**
 
@@ -90,7 +103,7 @@ Kun testin 5 muutos on valmis, seuraa, että:
 - koodimuutoksen tarkistaa `verify-changes` aliagentissa (keskustelussa näkyy aliagentin ajo)
 - tulos kirjautuu work-logiin ilman pyyntöä (`Verification Status`)
 - HANDOFFissa on Review-rivi, Owner checks -komennot ja commit-ehdotus
-- `finalize` vaatii deploy-tulosteen (jos deploy on käytössä) ja poistaa `$PROJ/reports/verification-findings.md`:n ja plan-tiedoston
+- `finalize` vaatii deploy-tulosteen (jos deploy on käytössä) ja poistaa `$SCRATCH/reports/verification-findings.md`:n ja plan-tiedoston
 - arkistointi ja commit-viesti kysytään eri viesteissä
 
 **Mallin valinta testien perusteella**

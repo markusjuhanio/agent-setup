@@ -1,6 +1,7 @@
 #!/bin/bash
-# Moves finished entries from $PROJ/docs/work-log.md to $PROJ/docs/work-log-archive/YYYY-MM.md.
-# $PROJ = ~/agent-setup/projects/<repo name>, repo name = basename of the cwd's git toplevel.
+# Moves finished entries from docs/work-log.md to docs/work-log-archive/YYYY-MM.md.
+# docs/ = the repo's own docs/ when it has docs/ki/conventions.md (in-repo mode),
+# else ~/agent-setup/projects/<repo name>/docs/ (repo name = basename of the cwd's git toplevel).
 # An entry is finished when it has no open TODO ("- [ ]" at any indent); the newest
 # entry always stays. Archive files keep entries unchanged, newest first.
 # Usage: ~/agent-setup/scripts/archive-work-log.sh [--apply] [-h|--help]   (without --apply: dry run)
@@ -9,9 +10,14 @@
 set -euo pipefail
 REPO=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "not inside a git repo" >&2; exit 1; }
 NAME=$(basename "$REPO")
-PROJ="$HOME/agent-setup/projects/$NAME"
-[ -d "$PROJ/docs" ] || { echo "no project folder: $PROJ (run from the code repo)" >&2; exit 1; }
-cd "$PROJ"
+# two modes (~/agent-setup/workflow.md ROOTS): the repo has docs/ki/conventions.md →
+# the work log is tracked in the repo; otherwise it lives in the project folder.
+if [ -f "$REPO/docs/ki/conventions.md" ]; then ROOT=$REPO
+else
+  ROOT="$HOME/agent-setup/projects/$NAME"
+  [ -d "$ROOT/docs" ] || { echo "no project folder: $ROOT (run from the code repo)" >&2; exit 1; }
+fi
+cd "$ROOT"
 LOG=docs/work-log.md
 ARCH=docs/work-log-archive
 APPLY=0

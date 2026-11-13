@@ -3,10 +3,13 @@
 # Blocks the agent from finishing its turn while the working tree has changes that the
 # review step (~/agent-setup/workflow.md REVIEW: `verify-changes` for code/config, `reviewer`
 # for docs and *.md) has not covered. The review step runs `--mark` after a review,
-# which stores a fingerprint of the reviewed changes in the project folder's .review-ok
-# (git-ignored there); the marker is removed again once the trees are clean.
-# Checks the code repo (cwd / DEVIN_PROJECT_DIR) and, when it is a git repo, the project
-# folder ~/agent-setup/projects/<repo name> too, so KI and plan changes stay gated.
+# which stores a fingerprint of the reviewed changes in $SCRATCH/.review-ok
+# (git-ignored); the marker is removed again once the trees are clean.
+# Checks the code repo (cwd / DEVIN_PROJECT_DIR) and, off-repo mode only, the project
+# folder ~/agent-setup/projects/<repo name> too when it is a git repo, so KI changes
+# stay gated. In-repo mode (repo has docs/ki/conventions.md) the durable docs are
+# tracked in the code repo, so the single scan covers them; .agents/ scratch is
+# git-ignored and never gated.
 # Work-log files are left out, so save-progress alone never triggers a review.
 # Usage: review-gate.sh          (Stop hook: reads the hook JSON on stdin)
 #        review-gate.sh --mark   (after a review: record the current changes as reviewed)
@@ -16,14 +19,26 @@ REPO="${DEVIN_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 cd "$REPO"
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0   # not a repo: nothing to gate
 NAME=$(basename "$REPO")
-PROJ="$HOME/agent-setup/projects/$NAME"
-PROJ_GIT=0
-MARK="${TMPDIR:-/tmp}/devin-review-gate-$NAME"
-if [ -d "$PROJ" ]; then
-  MARK="$PROJ/.review-ok"
-  if git -C "$PROJ" rev-parse --git-dir >/dev/null 2>&1; then PROJ_GIT=1; fi
+# two modes (~/agent-setup/workflow.md ROOTS): the repo has docs/ki/conventions.md →
+# durable docs are tracked in the repo itself, scratch in .agents/ (git-ignored);
+# otherwise everything lives in ~/agent-setup/projects/<repo name>/.
+IN_REPO=0
+if [ -f "$REPO/docs/ki/conventions.md" ]; then
+  IN_REPO=1
+  PROJ=$REPO
+  SCRATCH=$REPO/.agents
+  PROJ_GIT=0    # same repo: the single scan below already covers the durable docs
+else
+  PROJ="$HOME/agent-setup/projects/$NAME"
+  SCRATCH=$PROJ
+  PROJ_GIT=0
+  if [ -d "$PROJ" ] && git -C "$PROJ" rev-parse --git-dir >/dev/null 2>&1; then PROJ_GIT=1; fi
 fi
+MARK="${TMPDIR:-/tmp}/devin-review-gate-$NAME"
+if [ "$IN_REPO" = 1 ] || [ -d "$PROJ" ]; then MARK="$SCRATCH/.review-ok"; fi
 EXCLUDE=(':(exclude)docs/work-log.md' ':(exclude)docs/work-log-archive')
+# in-repo scratch is never gated — also covers a repo whose .gitignore lacks the .agents lines
+[ "$IN_REPO" = 1 ] && EXCLUDE+=(':(exclude).agents')
 # a repo without commits diffs against the empty tree
 base() { git -C "$1" rev-parse -q --verify HEAD >/dev/null && echo HEAD || echo 4b825dc642cb6eb9a060e54bf8d69288fbee4904; }
 
@@ -46,7 +61,7 @@ changed() { changed_repo "$REPO" || { if [ "$PROJ_GIT" = 1 ]; then changed_repo 
 
 case "${1:-}" in
   --mark)
-    if changed; then fingerprint > "$MARK"; echo "review recorded"; else rm -f "$MARK"; echo "no changes to record"; fi
+    if changed; then mkdir -p "$(dirname "$MARK")"; fingerprint > "$MARK"; echo "review recorded"; else rm -f "$MARK"; echo "no changes to record"; fi
     exit 0 ;;
   "") ;;
   *) echo "usage: $0 [--mark]" >&2; exit 1 ;;

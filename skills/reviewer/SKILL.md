@@ -9,7 +9,7 @@ description: >-
 
 # Reviewer
 
-Paths: `$PROJ` = `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`); the code repo is the cwd. KIs/conventions: `$PROJ/docs/ki/`; reports: `$PROJ/reports/`; scripts: `~/agent-setup/scripts/`.
+Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs/conventions: `$PROJ/docs/ki/`; reports: `$SCRATCH/reports/`; scripts: `~/agent-setup/scripts/`.
 
 The point is independence: the reviewer gets the goal and the changed files, not your reasoning, so it does not inherit your assumptions.
 
@@ -17,10 +17,10 @@ The point is independence: the reviewer gets the goal and the changed files, not
 
 1. Collect only:
    - the task goal (one or two lines, from the owner's request or the work-log entry)
-   - the changed files: `git diff --name-only` (plus `git diff --staged --name-only`) in the code repo, and `git -C "$PROJ" diff --name-only` + `git -C "$PROJ" status --short` when `$PROJ` is a git repo; or the commit range
-   - the diff itself: `git diff -U5` (plus `git diff --staged -U5`; a new file is its whole content) in the code repo, followed by `git -C "$PROJ" diff -U5` when `$PROJ` is a git repo — save the concatenation, in that order, as `$PROJ/reports/review-prev.diff`.
-   - Later rounds: pass the previous round's findings and only what changed since: regenerate the same concatenation and run `diff "$PROJ/reports/review-prev.diff" -` on it (or save the new one the same way and diff the two files), not the whole diff again; then save the current concatenation as `$PROJ/reports/review-prev.diff`.
-   - raw git output the reviewer cannot get itself: `git log --oneline -30` (code repo) and `git -C "$PROJ" log --oneline -30` (project repo), and, for each commit hash the changed files mention (e.g. in a work-log entry), `git show --stat --format='%h %ci %s' <hash>`. Paste the output as is, without comments.
+   - the changed files: `git diff --name-only` (plus `git diff --staged --name-only`) in the code repo, and — off-repo mode only, when `$PROJ` is a git repo — `git -C "$PROJ" diff --name-only` + `git -C "$PROJ" status --short`; or the commit range
+   - the diff itself: `git diff -U5` (plus `git diff --staged -U5`; a new file is its whole content) in the code repo, followed — off-repo mode only, when `$PROJ` is a git repo — by `git -C "$PROJ" diff -U5`; save the concatenation, in that order, as `$SCRATCH/reports/review-prev.diff`.
+   - Later rounds: pass the previous round's findings and only what changed since: regenerate the same concatenation and run `diff "$SCRATCH/reports/review-prev.diff" -` on it (or save the new one the same way and diff the two files), not the whole diff again; then save the current concatenation as `$SCRATCH/reports/review-prev.diff`.
+   - raw git output the reviewer cannot get itself: `git log --oneline -30` (code repo) and, off-repo mode only when `$PROJ` is a git repo, `git -C "$PROJ" log --oneline -30` (project repo), and, for each commit hash the changed files mention (e.g. in a work-log entry), `git show --stat --format='%h %ci %s' <hash>`. Paste the output as is, without comments.
    - Do not pass your plan, explanations or conclusions.
 2. If the tool supports subagents, start one read-only subagent (in Devin: `subagent_explore`) with the goal, the file list and the Reviewer prompt below, word for word.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".

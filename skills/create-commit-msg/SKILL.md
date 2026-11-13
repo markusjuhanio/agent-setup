@@ -8,6 +8,8 @@ description: >-
 
 # Create Commit Message
 
+Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo.
+
 ## Rules
 
 - READ-ONLY: use only `git diff --staged`, `git diff`, `git status --short` and `git log --oneline -10`.
@@ -17,6 +19,6 @@ description: >-
 
 1. Inspect staged changes: `git diff --staged --name-status` and `git diff --staged`.
    If nothing is staged, use the unstaged changes instead (`git status --short`, `git diff`).
-2. Match the repo's style from `git log --oneline -10` (short, imperative, lowercase, e.g. `add ...`, `fix ...`, `update ...`). No history yet: use `~/agent-setup/projects/<repo name>/docs/ki/conventions.md` → Git (commit style).
+2. Match the repo's style from `git log --oneline -10` (short, imperative, lowercase, e.g. `add ...`, `fix ...`, `update ...`). No history yet: use `$PROJ/docs/ki/conventions.md` → Git (commit style).
    Subject 50–72 characters at most, one line: no body, no trailers (`Co-Authored-By` etc.). No fluff or explanation.
 3. Output ONLY the raw commit message line: no commentary, code blocks, backticks, headings or announcements before or after it.

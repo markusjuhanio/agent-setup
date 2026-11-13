@@ -9,13 +9,13 @@ description: >-
 
 # Verify Code Changes
 
-Paths: `$PROJ` = `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`); the code repo is the cwd. KIs/conventions: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log.md`; reports: `$PROJ/reports/`; scripts: `~/agent-setup/scripts/`; owner docs = `docs/manual/` in the code repo.
+Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs/conventions: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log.md`; reports: `$SCRATCH/reports/`; scripts: `~/agent-setup/scripts/`; owner docs = `docs/manual/` in the code repo.
 
 ## Run it independently (read first)
 
 The agent that made the change should not verify it: it shares the assumptions it made while working.
 
-- **You made the change in this session:** do not verify it yourself. If the tool has a subagent that can run commands (in Devin: `subagent_general`), start it in the foreground with only: the task goal (one or two lines), the changed files (`git status --short`, plus `git -C "$PROJ" status --short` when `$PROJ` is a git repo), and this instruction, word for word: "You are the verifier. Read `~/agent-setup/skills/verify-changes/SKILL.md` and follow its Ground rules and Procedure exactly; skip the section 'Run it independently'. Do not edit any file except `$PROJ/reports/verification-findings.md`; tests run only in a temp copy (`~/agent-setup/workflow.md` TESTS)." Then give the owner its report unedited, run the `save-progress` skill to record the Verification Status, and record the review: `~/agent-setup/scripts/review-gate.sh --mark` (the Stop hook then lets you finish; edit any file after this → verify again).
+- **You made the change in this session:** do not verify it yourself. If the tool has a subagent that can run commands (in Devin: `subagent_general`), start it in the foreground with only: the task goal (one or two lines), the changed files (`git status --short`, plus `git -C "$PROJ" status --short` — off-repo mode only, when `$PROJ` is a git repo), and this instruction, word for word: "You are the verifier. Read `~/agent-setup/skills/verify-changes/SKILL.md` and follow its Ground rules and Procedure exactly; skip the section 'Run it independently'. Do not edit any file except `$SCRATCH/reports/verification-findings.md`; tests run only in a temp copy (`~/agent-setup/workflow.md` TESTS)." Then give the owner its report unedited, run the `save-progress` skill to record the Verification Status, and record the review: `~/agent-setup/scripts/review-gate.sh --mark` (the Stop hook then lets you finish; edit any file after this → verify again).
 - **No such subagent:** tell the owner to run this skill in a new session (ideally with a different model), and stop.
 - **You are the verifier subagent, or this session did not make the change:** skip this section and continue below.
 
@@ -38,9 +38,9 @@ The agent that made the change should not verify it: it shares the assumptions i
 ## Procedure
 
 1. **Identify changes** (report which set you verify):
-   - The owner named a commit or range → exactly that (`git show <hash>`, `git diff <a>..<b>`; for `$PROJ` commits use `git -C "$PROJ" ...`)
+   - The owner named a commit or range → exactly that (`git show <hash>`, `git diff <a>..<b>`; for `$PROJ` commits use `git -C "$PROJ" ...` — off-repo mode only)
    - Else staged changes (`git diff --staged --name-status`), else unpushed commits (`git fetch -q && git log @{upstream}..HEAD --name-status`; no upstream → ask for the base), else unstaged changes (`git diff --name-status`), else ask which files to verify
-   - Also collect the project repo when it is a git repo: `git -C "$PROJ" status --short` and `git -C "$PROJ" diff` cover KI, plan and report changes; review them as docs
+   - Also collect the project repo — off-repo mode only, when `$PROJ` is a git repo: `git -C "$PROJ" status --short` and `git -C "$PROJ" diff` cover KI, plan and report changes; review them as docs (in-repo mode: the code-repo commands already cover them)
 
 2. **Context**: the newest `$PROJ/docs/work-log.md` entry (objective, files, git context) and the plan file it names. Judge whether a change is intended against the goal, not against the log's claims.
 
@@ -61,7 +61,7 @@ The agent that made the change should not verify it: it shares the assumptions i
    - Reproduce bugs where feasible: a minimal test in a temp dir with stubbed commands (`~/agent-setup/workflow.md` TESTS). Never run anything that changes a system (`$PROJ/docs/ki/conventions.md` → Local checks "Never run")
    - Not reproducible here → say so under Evidence, with the command the owner can run
 
-7. **Write `$PROJ/reports/verification-findings.md`** (create the folder if missing; git-ignored; never commit it):
+7. **Write `$SCRATCH/reports/verification-findings.md`** (create the folder if missing; git-ignored; never commit it):
 
    ```markdown
    # Code Verification Findings
