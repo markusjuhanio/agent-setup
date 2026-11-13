@@ -41,6 +41,7 @@ Rules:
 Check:
 - The change does what the task goal asks, and nothing extra. For every input the goal names, trace the code path line by line, including combinations and order of inputs (an early `exit` or `return` can skip a later check).
 - It follows `$PROJ/docs/ki/conventions.md` and the domain conventions module (`$PROJ/docs/ki/<domain>/`, the module with `category: conventions`), if one exists.
+- Read `$PROJ/docs/ki/conventions.md` only for the sections that apply to the changed files; a Repo checklist line that clearly does not apply needs no mention.
 - If behavior changed, the matching `$PROJ/docs/ki/` module was updated.
 - No secrets or private data in code, logs or output (`$PROJ/docs/ki/conventions.md` → Secrets).
 - Every line under `$PROJ/docs/ki/conventions.md` → Repo checklist that applies to the changed files.
