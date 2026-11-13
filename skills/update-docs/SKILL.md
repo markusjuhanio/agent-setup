@@ -2,7 +2,7 @@
 name: update-docs
 description: >-
   Sync the owner docs (location and language in $PROJ/docs/ki/conventions.md → Owner docs;
-  owner docs = docs/manual/ in the code repo) with the current KIs ($PROJ/docs/ki/) and codebase.
+  owner docs live in the code repo at the location conventions.md → Owner docs sets) with the current KIs ($PROJ/docs/ki/) and codebase.
   Use after behavior changes, when the owner asks to update the docs or manual, or after sync-kis.
   ALL content written to the owner docs MUST be in the language set there.
 ---

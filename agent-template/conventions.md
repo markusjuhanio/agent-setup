@@ -46,8 +46,6 @@ Project facts the rules and skills rely on. Skills read these sections by name: 
 
 ## Owner docs
 
-Owner docs: TODO (folder, language — e.g. `docs/manual/, Finnish`), or `none` (all English).
-
 - Location: TODO (e.g. `docs/manual/`), or `none`.
 - Language: TODO.
 - Files and what each holds: TODO.

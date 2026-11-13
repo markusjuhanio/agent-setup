@@ -25,7 +25,7 @@ The point is independence: the reviewer gets the goal and the changed files, not
 2. If the tool supports subagents, start one read-only subagent (in Devin: `subagent_explore`) with the goal, the file list and the Reviewer prompt below, word for word.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".
 4. Record the review: `~/agent-setup/scripts/review-gate.sh --mark` (the Stop hook then lets you finish). Edit any file after this → review again.
-5. Put the reviewer's output in HANDOFF unedited. Do not argue with a finding there; if you disagree, add one line under it with file:line evidence.
+5. Save the reviewer's output unedited to `$SCRATCH/reports/` (e.g. `review-<slug>.md`) and link it from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not argue with a finding; if you disagree, put it in HANDOFF's open decisions with file:line evidence.
 
 ## Reviewer prompt
 
@@ -44,7 +44,7 @@ Check:
 - If behavior changed, the matching `$PROJ/docs/ki/` module was updated.
 - No secrets or private data in code, logs or output (`$PROJ/docs/ki/conventions.md` → Secrets).
 - Every line under `$PROJ/docs/ki/conventions.md` → Repo checklist that applies to the changed files.
-- Language of the owner docs (`$PROJ/docs/ki/conventions.md` → Owner docs; owner docs = `docs/manual/` in the code repo) in changed owner-docs files: read every added or changed sentence as a native speaker would. Every word must exist in that language (no words from another language, no invented forms), endings and verb forms must agree, no untranslated English, and the sentence must read naturally. Each problem → finding (low) with the corrected sentence. Under Checked, name each owner-docs file and the line range you language-checked; "facts checked" does not cover language.
+- Language of the owner docs (`$PROJ/docs/ki/conventions.md` → Owner docs) in changed owner-docs files: read every added or changed sentence as a native speaker would. Every word must exist in that language (no words from another language, no invented forms), endings and verb forms must agree, no untranslated English, and the sentence must read naturally. Each problem → finding (low) with the corrected sentence. Under Checked, name each owner-docs file and the line range you language-checked; "facts checked" does not cover language.
 
 Output:
 - Findings: severity (high/medium/low), file:line, problem, minimal fix
