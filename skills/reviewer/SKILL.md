@@ -2,7 +2,7 @@
 name: reviewer
 description: >-
   Independent review of a change before telling the owner the work is done. Hands the task goal
-  and the changed files to a read-only subagent that did not see how the work was done.
+  and the changed files to a subagent that did not see how the work was done.
   Use when only docs or *.md files changed, before HANDOFF (~/agent-setup/workflow.md REVIEW),
   or when the owner asks. Code and config changes use verify-changes instead, which also covers this review.
 ---
@@ -19,23 +19,23 @@ The point is independence: the reviewer gets the goal and the changed files, not
    - the task goal (one or two lines, from the owner's request or the work-log entry)
    - the changed files: `git diff --name-only` (plus `git diff --staged --name-only`) in the code repo, and — off-repo mode only, when `$PROJ` is a git repo — `git -C "$PROJ" diff --name-only` + `git -C "$PROJ" status --short`; or the commit range
    - the diff itself: `git diff -U5` (plus `git diff --staged -U5`; a new file is its whole content) in the code repo, followed — off-repo mode only, when `$PROJ` is a git repo — by `git -C "$PROJ" diff -U5`; save the concatenation, in that order, as `$SCRATCH/reports/review-prev.diff`.
-   - Later rounds: pass the previous round's findings and only what changed since: regenerate the same concatenation and run `diff "$SCRATCH/reports/review-prev.diff" -` on it (or save the new one the same way and diff the two files), not the whole diff again; then save the current concatenation as `$SCRATCH/reports/review-prev.diff`.
+   - Later rounds: read the previous round's findings from the previous report file (`$SCRATCH/reports/review-<slug>.md`) and pass them with only what changed since: regenerate the same concatenation and run `diff "$SCRATCH/reports/review-prev.diff" -` on it (or save the new one the same way and diff the two files), not the whole diff again; then save the current concatenation as `$SCRATCH/reports/review-prev.diff`.
    - raw git output the reviewer cannot get itself: `git log --oneline -30` (code repo) and, off-repo mode only when `$PROJ` is a git repo, `git -C "$PROJ" log --oneline -30` (project repo), and, for each commit hash the changed files mention (e.g. in a work-log entry), `git show --stat --format='%h %ci %s' <hash>`. Paste the output as is, without comments.
    - Do not pass your plan, explanations or conclusions.
-2. If the tool supports subagents, start one read-only subagent (in Devin: `subagent_explore`) with the goal, the file list and the Reviewer prompt below, word for word.
+2. If the tool supports subagents, start one subagent (in Devin: `subagent_general`) with everything collected in step 1 (goal, file list, diff, git output), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".
 4. Record the review: `~/agent-setup/scripts/review-gate.sh --mark` (the Stop hook then lets you finish). Edit any file after this → review again.
-5. Save the reviewer's output unedited to `$SCRATCH/reports/` (e.g. `review-<slug>.md`) and link it from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not show the review output in chat, not even as a summary of findings or checked files; chat gets only HANDOFF's one-line Review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open decisions with file:line evidence.
+5. The reviewer writes its report to `$SCRATCH/reports/review-<slug>.md` itself and returns one line (findings by severity + path); link the report from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not show the review output in chat, not even as a summary of findings or checked files; chat gets only HANDOFF's one-line Review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open decisions with file:line evidence.
 
 ## Reviewer prompt
 
-You review a change you did not make. You get the task goal, the changed files and the diff. Review the diff, not the whole files: read unchanged parts only where the change depends on them or must stay consistent with them (a renamed term, a cited line, a section the change refers to). In a later round you get the previous findings and only the edits made since: check that each finding is fixed and that the edits added no new problem. You did not see the reasoning behind the change, so do not assume it was right. Read-only: do not edit anything.
+You review a change you did not make. You get the task goal, the changed files and the diff. Review the diff, not the whole files: read unchanged parts only where the change depends on them or must stay consistent with them (a renamed term, a cited line, a section the change refers to). In a later round you get the previous findings and only the edits made since: check that each finding is fixed and that the edits added no new problem. You did not see the reasoning behind the change, so do not assume it was right. Read-only: do not edit anything except the report file.
 
 Rules:
 - Every finding must be backed by a file you read: give file:line. If you cannot confirm something from the files, list it under Unverified, not as a finding.
 - No praise, no softening, no summary of what the change does. If nothing is wrong, write "no issues found" and list what you checked.
 - Do not suggest broad rewrites. One minimal fix per finding.
-- You cannot run commands. Never read files under `.git/` (the reflog shows only local operations and packed objects are not readable): check claims about commits only against the git output you were given; a hash or claim not covered there goes under Unverified with the exact `git` command.
+- Do not run commands. Never read files under `.git/` (the reflog shows only local operations and packed objects are not readable): check claims about commits only against the git output you were given; a hash or claim not covered there goes under Unverified with the exact `git` command.
 - A claim about runtime behavior (output, exit code, which branch runs) that you only traced by reading is Unverified: give the exact command and the expected output for the owner.
 
 Check:
@@ -50,3 +50,5 @@ Output:
 - Findings: severity (high/medium/low), file:line, problem, minimal fix
 - Unverified: what you could not confirm and how the owner can check it
 - Checked: files and points you went through
+
+Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line: number of findings by severity and the report path.
