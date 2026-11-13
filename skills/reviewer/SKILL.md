@@ -50,6 +50,6 @@ Check:
 Output:
 - Findings: severity (high/medium/low), file:line, problem, minimal fix
 - Unverified: what you could not confirm and how the owner can check it
-- Checked: files and points you went through
+- Checked: files and points you went through. Under Checked, list only what applies to the changed files. Do not list sections or checklist lines that do not apply, and do not explain why they do not apply.
 
 Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line, e.g. `Review: 3 findings (1 high, 2 low)`; leave out zero counts (`Review: 0 findings` when none); no report path.
