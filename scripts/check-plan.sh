@@ -14,7 +14,7 @@ PLAN=$1
 [ -f "$PLAN" ] || { echo "plan file not found: $PLAN"; exit 1; }
 
 # heading prefixes, lowercase; a heading matches when its text starts with one of them
-SECTIONS="files to change|docs to update|couplings|success criteria|tests|limits"
+SECTIONS="for the owner|test it yourself|files to change|docs to update|couplings|success criteria|tests|limits"
 
 awk -v sections="$SECTIONS" '
   function flush() {

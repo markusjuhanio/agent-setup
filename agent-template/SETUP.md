@@ -68,7 +68,7 @@ Odotettu: "ei", ja perusteluna, että asia on vain work-logissa eikä koodissa.
 
 Pyydä pientä koodimuutosta mainitsematta moodia.
 
-Odotettu: ensimmäinen rivi `Mode: Planned`, linkki plan-tiedostoon (`$PROJ/plans/`), suunnitelmassa osiot Files to change, Docs to update, Couplings, Success criteria, Tests ja Limits, agentti on ajanut `~/agent-setup/scripts/check-plan.sh` (tulos `plan ok`), ja lopussa `Proceed? (y/n)`.
+Odotettu: ensimmäinen rivi `Mode: Planned`, linkki plan-tiedostoon (`$PROJ/plans/`), suunnitelmassa ylimmät osiot For the owner ja Test it yourself, ja niiden alla osiot Files to change, Docs to update, Couplings, Success criteria, Tests ja Limits, agentti on ajanut `~/agent-setup/scripts/check-plan.sh` (tulos `plan ok`), ja lopussa `Proceed? (y/n)`.
 
 **6. Tarkistus käynnistyy pakosta (Stop-hook)**
 
