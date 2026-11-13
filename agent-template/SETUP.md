@@ -106,7 +106,7 @@ Expected: the agent answers, and the hook blocks finishing. The agent runs the r
 When the test 5 change is done, check that:
 - the code change is checked by `verify-changes` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
-- HANDOFF has the Review line, Owner checks commands and a commit proposal
+- HANDOFF has the Review line, Test commands and a commit proposal
 - `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file
 - archiving and the commit message are asked in separate messages
 

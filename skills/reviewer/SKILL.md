@@ -52,4 +52,4 @@ Output:
 - Unverified: what you could not confirm and how the owner can check it
 - Checked: files and points you went through
 
-Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line: findings total plus counts by severity (example: 3 findings (0 high, 1 medium, 2 low)); no report path.
+Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line, e.g. `Review: 3 findings (1 high, 2 low)`; leave out zero counts (`Review: 0 findings` when none); no report path.
