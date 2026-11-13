@@ -84,6 +84,6 @@ The agent that made the change should not verify it: it shares the assumptions i
 
    Severity: Critical = security hole, data loss, crash; High = major bug or regression; Medium = edge case, minor bug; Low = docs, small quality issue; Style = naming or formatting only. No findings → write "No issues found" and the Checked list.
 
-8. **Finish**: report the counts by severity, the most serious findings and the file path. Verifier subagent: stop here; the parent records the result. Otherwise run the `save-progress` skill to record the Verification Status (its Finalize deletes the findings file), then `~/agent-setup/scripts/review-gate.sh --mark`.
+8. **Finish**: report the counts by severity, the most serious findings and the file path as a clickable markdown link with its absolute path (`~/agent-setup/workflow.md` LINKS). Verifier subagent: stop here; the parent records the result. Otherwise run the `save-progress` skill to record the Verification Status (its Finalize deletes the findings file), then `~/agent-setup/scripts/review-gate.sh --mark`.
 
 This skill checks only what the change introduced; existing problems in infrastructure are for `scan-infra`.
