@@ -25,28 +25,29 @@ RULES:
   ```
   Status: ready to commit | needs your decision | blocked: <reason>
 
-  Changed: <what changed in plain words> (<files>)
-  Review: <rounds, findings fixed/open> (<report link>)
-  Test: <owner checks, server steps one at a time> (only if any)
-  Owner docs: <quoted changed sentences> (only if changed)
-  Commit: <message>
-  Work-log: <title line only> (only if any)
+  Changed: <what changed in plain words> (<files>)  
+  Review: <rounds, findings fixed/open> (<report link>)  
+  Test: <owner checks, server steps one at a time> (only if any)  
+  Owner docs: <quoted changed sentences> (only if changed)  
+  Commit: <message>  
+  Work-log: <title line only> (only if any)  
 
   Commit with this message? y/n
   ```
-  Plain words only, no internal terms (gate, marker, hook). Blank line after Status so the owner's action stands out. Review: rounds run, findings fixed or still open, or "review not independent (no subagent)"; the report link per LINKS. Changed: what changed in plain words, files in parentheses; no file:line. Test: the task plan's "Test it yourself" steps as they stand after the work — a step changed during the work says what changed and why (no plan → the checks at hand); runnable as written (full path for scripts not on PATH, where to run; server tests one step at a time, wait for output). Owner docs: quote every added or changed sentence as written, with file:line, so the owner reads the language. Commit: the proposed message from the `create-commit-msg` skill; commit only after the owner's approval. The last line, after a blank line, is the single question to the owner, ending in "y/n": the open decision if there is one, otherwise "Commit with this message? y/n". The full review output and checked-file lists are in `$SCRATCH/reports/`, linked per LINKS. ✗HANDOFF without the Review line.
+  Plain words only, no internal terms (gate, marker, hook). Blank line after Status so the owner's action stands out. Formatting: Status and the question are their own paragraphs; the label lines between them form one paragraph — each label line ends with two trailing spaces (markdown hard break), no blank lines between. Review: rounds run, findings fixed or still open, or "review not independent (no subagent)"; the report link per LINKS. Changed: what changed in plain words, files in parentheses; no file:line. Test: the task plan's "Test it yourself" steps as they stand after the work — a step changed during the work says what changed and why (no plan → the checks at hand); runnable as written (full path for scripts not on PATH, where to run; server tests one step at a time, wait for output). Owner docs: quote every added or changed sentence as written, with file:line, so the owner reads the language. Commit: the proposed message from the `create-commit-msg` skill; commit only after the owner's approval. The last line, after a blank line, is the single question to the owner, ending in "y/n": the open decision if there is one, otherwise "Commit with this message? y/n". The full review output and checked-file lists are in `$SCRATCH/reports/`, linked per LINKS. ✗HANDOFF without the Review line.
 - PLAN-CHAT: planned-mode chat output after the `Mode: Planned` first line (MODES) is only this template — one line per label, max ~15 words, one clause; parentheses only for file names; empty labels omitted — no "none" lines; details belong in the plan file:
   ```
   Status: plan ready | blocked: <reason>
-  Task: <step and one-line goal>
-  Plan: <clickable link>
-  Changes: <what will change, short>
-  Differs from roadmap: <only if any; details in the plan>
-  Before approving: <owner action needed first, only if any>
+
+  Task: <step and one-line goal>  
+  Plan: <clickable link>  
+  Changes: <what will change, short>  
+  Differs from roadmap: <only if any; details in the plan>  
+  Before approving: <owner action needed first, only if any>  
 
   Approve the plan? y/n
   ```
-  Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: the roadmap step or task name and its one-line goal. Plan: the plan file link per LINKS. Changes: what will change, short. Differs from roadmap: only when the plan deviates from the roadmap or docs it follows — details stay in the plan file. Before approving: an owner action needed before approving (a decision or a manual step) — only if any. The last line, after a blank line, is the single question, "Approve the plan? y/n". Resume state (objective, done before, pending, unverified, blockers) and verification notes go into the plan file, never chat.
+  Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Formatting: Status and the question are their own paragraphs; the label lines between them form one paragraph — each label line ends with two trailing spaces (markdown hard break), no blank lines between. Task: the roadmap step or task name and its one-line goal. Plan: the plan file link per LINKS. Changes: what will change, short. Differs from roadmap: only when the plan deviates from the roadmap or docs it follows — details stay in the plan file. Before approving: an owner action needed before approving (a decision or a manual step) — only if any. The last line, after a blank line, is the single question, "Approve the plan? y/n". Resume state (objective, done before, pending, unverified, blockers) and verification notes go into the plan file, never chat.
 
 CODE: Strictly follow codebase patterns ($PROJ/docs/ki/conventions.md + domain conventions module). Idiomatic error handling, defensive guards, self-documenting names. ✗blind_cat/magic_strings/unrequested_deps.
 - ACTION-SAFE: output the owner acts on (a cleanup list, a delete or overwrite step) shows its known exceptions right there: entries that cannot be judged in their own group, a known way the action breaks something as a printed note. Limits alone is not enough.
