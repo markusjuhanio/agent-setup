@@ -25,37 +25,7 @@ Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `d
 
 3. **Extract Context**: every field of the entry; pending TODOs (`[ ]`) and Evidence → Unverified matter most.
 
-4. **Present Resume Context**:
-   Output a structured summary that enables immediate resumption:
-
-   ```markdown
-   ## Resuming: <entry title>
-   <date and branch info>
-
-   **Objective**: <objective from the entry>
-
-   **What Was Done**:
-   <walkthrough summary>
-
-   **Current Status**:
-   <implementation plan summary if relevant>
-
-   **Pending TODOs**:
-   - [ ] <first unchecked item>
-   - [ ] <second unchecked item>
-   ...
-
-   **Unverified from last session**: <Evidence → Unverified items or "None">
-
-   **Blockers**: <blockers or "None">
-
-   **Execution Rules**: <rules or "None">
-
-   **Files Modified**: <files changed in the session>
-   **Git Context**: <commit hashes or branch info>
-   **Verification Status**: <status>
-   **Pushed / Deployed / Status**: <values from the entry>
-   ```
+4. **Resume state goes into the plan file, not chat**: resume leading to planned-mode work → write the resume state (objective, done before, pending, unverified, blockers) and verification notes into the plan file's resume-state section (`~/agent-setup/workflow.md` MODES → Planned, PLAN-CHAT); chat shows only PLAN-CHAT. Resume leading to Direct-mode work or a plain question → no structured block; proceed per Direct mode or answer briefly per OWNER-CHAT.
 
 5. **Archive Lookup** (only when the target is not in `$PROJ/docs/work-log.md`, e.g. an older date or a finished task):
    - List headers only: `grep -n '^## \[' "$PROJ"/docs/work-log-archive/*.md`
