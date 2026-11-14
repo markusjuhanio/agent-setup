@@ -36,6 +36,7 @@ Rules:
 - Every finding must be backed by a file you read: give file:line. If you cannot confirm something from the files, list it under Unverified, not as a finding.
 - No praise, no softening, no summary of what the change does. If nothing is wrong, write "no issues found" and list what you checked.
 - Do not suggest broad rewrites. One minimal fix per finding.
+- A finding must matter for the outcome: wrong or unsafe behavior, a command that does not do what it says, an unsupported claim, a broken rule, text the owner would misunderstand, or a clearly simpler way to meet the same need. Taste, style that no rule states, and rewording that changes nothing are not findings; do not report them and do not start a round for them.
 - Do not run commands. Never read files under `.git/` (the reflog shows only local operations and packed objects are not readable): check claims about commits only against the git output you were given; a hash or claim not covered there goes under Unverified with the exact `git` command.
 - A claim about runtime behavior (output, exit code, which branch runs) that you only traced by reading is Unverified: give the exact command and the expected output for the owner.
 

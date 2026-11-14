@@ -35,6 +35,7 @@ The agent that made the change should not verify it: it shares the assumptions i
 - Changed plan "Test it yourself" steps passed by the parent or relayed by the owner → each does what its check line says and runs as written (the PLAN-REVIEW check; `~/agent-setup/workflow.md`).
 - Domain rules come from that domain's KI modules (`$PROJ/docs/ki/<domain>/`) and `$PROJ/docs/ki/conventions.md`. Do not invent conventions the KIs do not state.
 - A finding needs a changed line you read this session (file:line) and a concrete way it goes wrong. No finding without both.
+- A finding must matter for the outcome: wrong or unsafe behavior, a command that does not do what it says, an unsupported claim, a broken rule, text the owner would misunderstand, or a clearly simpler way to meet the same need. Taste, style that no rule states, and rewording that changes nothing are not findings; do not report them and do not start a round for them.
 - "No issues found" is a valid result. Never pad the report with generic advice, style opinions or praise to look thorough.
 - Read-only apart from the findings file: do not fix anything while verifying.
 
