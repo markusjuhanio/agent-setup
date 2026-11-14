@@ -19,13 +19,14 @@ The point is independence: the reviewer gets the goal and the changed files, not
    - the task goal (one or two lines, from the owner's request or the work-log entry)
    - the changed files: `git diff --name-only` (plus `git diff --staged --name-only`) in the code repo, and — off-repo mode only, when `$PROJ` is a git repo — `git -C "$PROJ" diff --name-only` + `git -C "$PROJ" status --short`; or the commit range
    - the diff itself: `git diff -U5` (plus `git diff --staged -U5`; a new file is its whole content) in the code repo, followed — off-repo mode only, when `$PROJ` is a git repo — by `git -C "$PROJ" diff -U5`; save the concatenation, in that order, as `$SCRATCH/reports/review-prev.diff`.
-   - Later rounds: read the previous round's findings from the previous report file (`$SCRATCH/reports/review-<slug>.md`) and pass them with only what changed since: regenerate the same concatenation and run `diff "$SCRATCH/reports/review-prev.diff" -` on it (or save the new one the same way and diff the two files), not the whole diff again; then save the current concatenation as `$SCRATCH/reports/review-prev.diff`.
+   - Later rounds: read the previous round's findings from the previous report file (`$SCRATCH/reports/review-<slug>.md`) and pass them with only what changed since: regenerate the same concatenation and run `diff "$SCRATCH/reports/review-prev.diff" -` on it (or save the new one the same way and diff the two files), saving the delta as `$SCRATCH/reports/review-delta.diff` — not the whole diff again; then save the current concatenation as `$SCRATCH/reports/review-prev.diff`.
    - raw git output the reviewer cannot get itself: `git log --oneline -30` (code repo) and, off-repo mode only when `$PROJ` is a git repo, `git -C "$PROJ" log --oneline -30` (project repo), and, for each commit hash the changed files mention (e.g. in a work-log entry), `git show --stat --format='%h %ci %s' <hash>`. Paste the output as is, without comments.
+   - the changed plan "Test it yourself" steps and the plan file path — only when a plan file's test steps changed during the work (plan files are git-ignored, so they never appear in the diff)
    - Do not pass your plan, explanations or conclusions.
-2. If the tool supports subagents, start one subagent (in Devin: `subagent_general`) with everything collected in step 1 (goal, file list, diff, git output), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word.
+2. If the tool supports subagents, start one subagent in the foreground, one at a time (in Devin: `subagent_general`; `~/agent-setup/workflow.md` SUBAGENT-REVIEW — a missing report file means retry once, then stop and tell the owner) with the task goal, the review round number, the changed file list, the diff file's path (`$SCRATCH/reports/review-prev.diff`; `review-delta.diff` in later rounds), the git output, the changed plan "Test it yourself" steps and plan path (only when any changed), the previous round's findings (later rounds only), the report file's absolute path (`$SCRATCH/reports/review-<slug>.md` resolved) and the Reviewer prompt below, word for word.
 3. No subagent support: do the review yourself with the Reviewer prompt, and write in HANDOFF "review not independent (no subagent)".
 4. Record the review: `~/agent-setup/scripts/review-gate.sh --mark` (the Stop hook then lets you finish). Edit any file after this → review again.
-5. The reviewer writes its report to `$SCRATCH/reports/review-<slug>.md` itself and returns one line (findings by severity); link the report from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not show the review output in chat, not even as a summary of findings or checked files; chat gets only HANDOFF's one-line Review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open-decision question with file:line evidence.
+5. The reviewer writes its report to `$SCRATCH/reports/review-<slug>.md` itself and returns one line (findings by severity); link the report from HANDOFF per LINKS (`~/agent-setup/workflow.md` OWNER-CHAT). Do not show the review output in chat, not even as a summary of findings or checked files; chat gets only HANDOFF's one-line Change review and the link. Do not argue with a finding; if you disagree, put it in HANDOFF's open-decision question with file:line evidence.
 
 ## Reviewer prompt
 
@@ -45,6 +46,7 @@ Check:
 - If behavior changed, the matching `$PROJ/docs/ki/` module was updated.
 - No secrets or private data in code, logs or output (`$PROJ/docs/ki/conventions.md` → Secrets).
 - Every line under `$PROJ/docs/ki/conventions.md` → Repo checklist that applies to the changed files.
+- Changed plan "Test it yourself" steps passed by the parent (only when any changed): each does what its check line says and runs as written.
 - Language of the owner docs (`$PROJ/docs/ki/conventions.md` → Owner docs) in changed owner-docs files: read every added or changed sentence as a native speaker would. Every word must exist in that language (no words from another language, no invented forms), endings and verb forms must agree, no untranslated English, and the sentence must read naturally. Each problem → finding (low) with the corrected sentence. Under Checked, name each owner-docs file and the line range you language-checked; "facts checked" does not cover language.
 
 Output:
@@ -52,4 +54,4 @@ Output:
 - Unverified: what you could not confirm and how the owner can check it
 - Checked: files and points you went through. Under Checked, list only what applies to the changed files. Do not list sections or checklist lines that do not apply, and do not explain why they do not apply.
 
-Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line, e.g. `Review: 3 findings (1 high, 2 low)`; leave out zero counts (`Review: 0 findings` when none); no report path.
+Do not edit any file except the report file. Write your full output to the report path you were given. Return only one line, e.g. `Change review #1: 3 findings (1 high, 2 low)` — #N is the round number you were given; leave out zero counts (`Change review #2: no findings` when none); no report path.

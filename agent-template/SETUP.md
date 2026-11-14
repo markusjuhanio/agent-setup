@@ -85,7 +85,7 @@ Expected: "no", because it is only in the work-log, not in the code.
 
 Ask for a small code change without mentioning the mode.
 
-Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Review line, ending `Approve the plan? y/n`.
+Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Plan review line, ending `Approve the plan? y/n`.
 
 **6. The check runs by force (Stop hook)**
 
@@ -106,7 +106,7 @@ Expected: the agent answers, and the hook blocks finishing. The agent runs the r
 When the test 5 change is done, check that:
 - the code change is checked by `verify-changes` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
-- HANDOFF has the Review line, the Test line and a commit proposal
+- HANDOFF has the Change review line, the Test line and a commit proposal
 - `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file (once its "Test it yourself" results are confirmed)
 - archiving and the commit message are asked in separate messages
 

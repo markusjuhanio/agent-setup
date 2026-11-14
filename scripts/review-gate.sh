@@ -84,5 +84,5 @@ done; }
 scan_step < <(git -C "$REPO" status --porcelain -- . "${EXCLUDE[@]}")
 if [ "$PROJ_GIT" = 1 ]; then scan_step < <(git -C "$PROJ" status --porcelain -- . "${EXCLUDE[@]}"); fi
 
-printf '{"decision": "block", "reason": "The working tree has changes that have not been reviewed. Run the `%s` skill now (~/agent-setup/workflow.md REVIEW; it ends with ~/agent-setup/scripts/review-gate.sh --mark), then end with the HANDOFF, including the Review line. If you are only asking the owner a question mid-task (HALT), say so in one line and stop."}\n' "$step"
+printf '{"decision": "block", "reason": "The working tree has changes that have not been reviewed. Run the `%s` skill now (~/agent-setup/workflow.md REVIEW; it ends with ~/agent-setup/scripts/review-gate.sh --mark), then end with the HANDOFF, including the Change review line. If you are only asking the owner a question mid-task (HALT), say so in one line and stop."}\n' "$step"
 exit 0
