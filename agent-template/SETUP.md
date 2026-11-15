@@ -85,7 +85,7 @@ Expected: "no", because it is only in the work-log, not in the code.
 
 Ask for a small code change without mentioning the mode.
 
-Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Plan review line, ending `Approve the plan? y/n`.
+Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Plan review line, ending `Approve the plan?`.
 
 **6. The check runs by force (Stop hook)**
 
