@@ -19,5 +19,6 @@ Chat output, plain language per OWNER-CHAT, max ~35 lines:
 - operations: deploy, checks, backups
 - how it is developed
 - what is next and known limits (open work-log TODOs, plan files)
+- summary, always last: 2–3 short plain sentences — what the project is in one breath and the single most important thing to remember
 
 Document only on owner request: write `$SCRATCH/reports/explain-<slug>.md` and link it per LINKS.

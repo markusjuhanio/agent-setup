@@ -18,5 +18,6 @@ Chat output, plain language per OWNER-CHAT, max ~35 lines:
 - the safety rails and what enforces each
 - which model is used for what, per the files read — none states it → "unknown"
 - known limits
+- summary, always last: 2–3 short plain sentences — what the setup is in one breath and the single most important thing to remember
 
 Document only on owner request: write `$SCRATCH/reports/explain-agent.md` and link it per LINKS.
