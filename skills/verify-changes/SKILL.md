@@ -1,15 +1,14 @@
 ---
 name: verify-changes
 description: >-
-  Review and verify code or config changes (goal match, bugs, regressions, security, style) in an
-  independent subagent that can run tests. The review step for any change outside docs/ and *.md
-  (~/agent-setup/workflow.md REVIEW). Outputs findings as a markdown file with reproduction steps,
-  suggested fixes, and style violations.
+  Review and verify code or config changes (goal match, bugs, regressions, security, style)
+  in an independent subagent that can run tests. The review step for changes outside docs/
+  and *.md (~/agent-setup/workflow.md REVIEW); findings go to a markdown report.
 ---
 
 # Verify Code Changes
 
-Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs/conventions: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log.md`; reports: `$SCRATCH/reports/`; scripts: `~/agent-setup/scripts/`; owner docs = the location `$PROJ/docs/ki/conventions.md` → Owner docs sets.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs/conventions: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log.md`; reports: `$SCRATCH/reports/`; scripts: `~/agent-setup/scripts/`; owner docs = the location `$PROJ/docs/ki/conventions.md` → Owner docs sets.
 
 ## Run it independently (read first)
 

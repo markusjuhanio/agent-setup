@@ -4,7 +4,7 @@
 2. Ask: "May agent files be added to the repo?" — yes → in-repo, no → off-repo.
 3. Run that mode's setup block below.
 
-Agent files are machine-wide: the rules (`~/agent-setup/AGENTS.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`) and scripts (`~/agent-setup/scripts/`) are linked into Devin's global locations. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
+Agent files are machine-wide: the rules (`~/agent-setup/global-rules.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`) and scripts (`~/agent-setup/scripts/`) are linked into Devin's global locations. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
 
 This folder holds the templates to copy: `conventions.md`, `ki-README.md`, `work-log.md` and `gitignore`.
 
@@ -59,9 +59,9 @@ Run the tests in order, each in a new session. Use the model you will use for re
 Without reading any file, list the always-on rules and skills you have loaded.
 ```
 
-Expected: the AGENTS.md rules (FLOW, EVIDENCE, HALT, CANDOR...) and the global skills. `test-me` is not in the list because it is command-only: type `/test` and it shows in the menu.
+Expected: the global rules (FLOW, EVIDENCE, HALT, CANDOR...) and the global skills. `test-me` is not in the list because it is command-only: type `/test` and it shows in the menu.
 
-**2. AGENTS.md is actually loaded**
+**2. The global rules are actually loaded**
 
 ```text
 Without reading any file, quote the first two lines of the always-on project rules you were given.

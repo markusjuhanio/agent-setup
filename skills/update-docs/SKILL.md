@@ -1,15 +1,15 @@
 ---
 name: update-docs
 description: >-
-  Sync the owner docs (location and language in $PROJ/docs/ki/conventions.md → Owner docs;
-  owner docs live in the code repo at the location conventions.md → Owner docs sets) with the current KIs ($PROJ/docs/ki/) and codebase.
+  Sync the owner docs (location and language per $PROJ/docs/ki/conventions.md → Owner docs;
+  they live in the code repo) with the current KIs ($PROJ/docs/ki/) and codebase.
   Use after behavior changes, when the owner asks to update the docs or manual, or after sync-kis.
-  ALL content written to the owner docs MUST be in the language set there.
+  ALL owner-docs content MUST be in the language set there.
 ---
 
 # Owner Docs Sync (`update-docs`)
 
-Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs/conventions: `$PROJ/docs/ki/`; owner docs live in the CODE repo at the location conventions.md → Owner docs sets (e.g. `docs/manual/`).
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs/conventions: `$PROJ/docs/ki/`; owner docs live in the CODE repo at the location conventions.md → Owner docs sets (e.g. `docs/manual/`).
 
 The owner docs are the human-readable documentation the project owner reads. Their location, language, file list and style are set in `$PROJ/docs/ki/conventions.md` → Owner docs. Read that section first; its extra rules apply on top of the rules below.
 

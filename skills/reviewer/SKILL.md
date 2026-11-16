@@ -1,15 +1,14 @@
 ---
 name: reviewer
 description: >-
-  Independent review of a change before telling the owner the work is done. Hands the task goal
-  and the changed files to a subagent that did not see how the work was done.
+  Independent subagent review of a change before telling the owner the work is done.
   Use when only docs or *.md files changed, before HANDOFF (~/agent-setup/workflow.md REVIEW),
-  or when the owner asks. Code and config changes use verify-changes instead, which also covers this review.
+  or when the owner asks. Code and config changes use verify-changes instead.
 ---
 
 # Reviewer
 
-Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs/conventions: `$PROJ/docs/ki/`; reports: `$SCRATCH/reports/`; scripts: `~/agent-setup/scripts/`.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs/conventions: `$PROJ/docs/ki/`; reports: `$SCRATCH/reports/`; scripts: `~/agent-setup/scripts/`.
 
 The point is independence: the reviewer gets the goal and the changed files, not your reasoning, so it does not inherit your assumptions.
 

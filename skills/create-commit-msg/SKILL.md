@@ -1,14 +1,14 @@
 ---
 name: create-commit-msg
 description: >-
-  Inspect git changes and output only a concise commit message. Never stages or commits.
-  Use when the user requests a commit message, e.g. "give commit msg", "anna commit msg",
-  "suggest commit message", or asks what commit message to use.
+  Inspect git changes and output only a concise commit message; never stages or commits.
+  Use when the user asks for a commit message, e.g. "give commit msg", "anna commit msg",
+  "suggest commit message".
 ---
 
 # Create Commit Message
 
-Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo.
 
 ## Rules
 

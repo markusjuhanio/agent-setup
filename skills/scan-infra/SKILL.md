@@ -1,14 +1,14 @@
 ---
 name: scan-infra
 description: >-
-  Perform comprehensive scan of the infrastructure and configuration files in the repo
-  (firewall, SSH, DNS, web/TLS, systemd services, deploy scripts) and its code. Detect security
-  misconfigurations, hardcoded secrets, existing bugs, and security best practice violations.
+  Scan the repo's infrastructure and config files (firewall, SSH, DNS, web/TLS, systemd
+  services, deploy scripts) and its code for security misconfigurations, hardcoded
+  secrets, existing bugs and best-practice violations.
 ---
 
 # Scan Infrastructure
 
-Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `docs/ki/conventions.md` → the repo root itself (its `docs/` is tracked); else `~/agent-setup/projects/<repo name>` (`<repo name>` = basename of `git rev-parse --show-toplevel`; may be its own git repo — then `git -C "$PROJ"` reaches it). Scratch `$SCRATCH`: in-repo mode → `<repo>/.agents/` (git-ignored); off-repo mode → `$PROJ/` — holds `plans/`, `reports/`, `.review-ok`. In in-repo mode `$PROJ` is the code repo: do not run its git commands as a second repo. KIs/conventions: `$PROJ/docs/ki/`; reports: `$SCRATCH/reports/`.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs/conventions: `$PROJ/docs/ki/`; reports: `$SCRATCH/reports/`.
 
 ## Ground rules (read first)
 
