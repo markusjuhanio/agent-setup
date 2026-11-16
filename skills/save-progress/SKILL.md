@@ -52,7 +52,7 @@ Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `d
    **Plan**: <path of this task's plan file (e.g. `$SCRATCH/plans/2026-11-11-login-refactor.md`), or "None">
    **Git Context**: <relevant commit hashes, branch info, or "None if no commits">
 
-   **Verification Status**: <check $SCRATCH/reports/verification-findings.md and set to "Not Verified", "Verified - No Issues", "Verified - Issues Found", or "N/A">
+   **Verification Status**: <check $SCRATCH/reports/verification-findings.md and set to "Not Verified", "Verified - No Issues", "Verified - Issues Found", or "N/A"; docs-only change → the newest $SCRATCH/reports/review-*.md instead: "Reviewed (docs) - no open findings" or "Reviewed (docs) - findings open">
    **Pushed**: <"Yes (<short hash>)" if `git status -sb` shows nothing ahead of origin, "With this commit" for a one-commit finish (see Finalize), "N/A" if the repo has no remote, otherwise "No">
    **Deployed**: <"Yes (<version or hash>)" only from owner-provided output of the confirm command (`$PROJ/docs/ki/conventions.md` → Deploy), "Not needed" for changes outside the paths that need a deploy or when Deploy is `none`, otherwise "No">
    **Status**: <"In progress" or "Done" (Done only via the Finalize procedure)>
@@ -65,6 +65,7 @@ Paths: code repo = the cwd's git toplevel. Durable docs `$PROJ`: the repo has `d
      - If Critical or High severity issues found: set to "Verified - Issues Found"
      - If only Medium/Low/Style issues or no issues: set to "Verified - No Issues"
      - If no verification was relevant (e.g., no code changes): set to "N/A"
+   - Only docs or *.md changed → the `reviewer` skill ran instead of verify-changes (no verification-findings.md): read the newest `$SCRATCH/reports/review-*.md` → no findings: "Reviewed (docs) - no open findings"; findings listed: "Reviewed (docs) - findings open"; no report: "Not Verified"
    - Determine "Pushed": run `git status -sb`; "Yes (<hash>)" only when the branch is not ahead of origin and the tree is clean
    - Determine "Deployed": never assume; use only output the owner pasted this session from the confirm command in `$PROJ/docs/ki/conventions.md` → Deploy, and only when it shows the pushed commit or version is the deployed one
 
@@ -103,5 +104,9 @@ Marks the newest work-log entry done after checking it really is. Stop at the fi
 7. **Commit**: propose a commit message for the work-log change and wait for the owner; commit and push per `$PROJ/docs/ki/conventions.md` → Git
 
 Ask one question per message: the archive question (step 6) and the commit message (step 7) are separate turns.
+
+## Plan approved, not started
+
+The owner approves a plan but the implementation is postponed → write one work-log line: the task, the plan link, "approved, not started". No other cases.
 
 **One-commit finish**: when Deploy is "Not needed", no `[ ]` is left and no outside verification is pending, record the entry as finished before the task's own commit, so no second commit is needed: Pushed "With this commit", Deployed "Not needed", Status "Done", then scratch-file cleanup (step 5), archive (step 6) and the commit (step 7) as usual. After the push, confirm it in chat from `git status -sb`; the entry is not edited again.
