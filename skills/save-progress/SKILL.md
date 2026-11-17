@@ -95,6 +95,8 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 Marks the newest work-log entry done after checking it really is. Stop at the first failed check, say what is missing and wait.
 
+When a task implements a step of a decision report or a roadmap in docs/plans/, mark that step done there (date and commit subject) in the same commit.
+
 1. **Git**: `git status -sb` → clean tree and not ahead of origin. Otherwise list uncommitted or unpushed changes; committing and pushing follow `$PROJ/docs/ki/conventions.md` → Git
 2. **TODOs**: no `[ ]` left in the entry. For each open item ask the owner: done (needs evidence from this session), carry to a new entry, or drop (owner's words recorded)
 3. **Deploy**: if the commits touch paths that need a deploy (`$PROJ/docs/ki/conventions.md` → Deploy), ask the owner for the output of the confirm command listed there and require that it shows the pushed commit or version as deployed. Changes outside those paths, or Deploy `none`: "Not needed"
