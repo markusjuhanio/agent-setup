@@ -12,6 +12,7 @@ Read-only scan of existing code (recent changes are `verify-changes`' job). Find
 
 Also flag:
 - Stale reasons: a documented reason is not a reason to keep. For each custom part, ask whether the need itself could be met by a simpler standard design (a standard daemon instead of a custom job) and whether the documented reason still holds today.
+- Server tools: tools installed on the server outside the repo (e.g. log2ram) are in scope. If repo code exists only to compensate for such a tool, name removing or reconfiguring the tool as the simpler alternative; "external to the repo" is not a reason to keep.
 - Leaky boundaries: a function whose interface is shaped by an old caller (argument parsing, printing, exit codes) instead of by its job; same-named files in two layers.
 - Hidden errors: inherited behavior that swallows failures (an ignored exit code, a dropped error) is a finding, even if kept on purpose for parity.
 
