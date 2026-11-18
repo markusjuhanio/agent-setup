@@ -26,26 +26,31 @@ RULES:
 - COMMIT: per `~/agent-setup/global-rules.md` COMMIT — proposed commit messages always come from the `create-commit-msg` skill.
 - OWNER-CHAT: everything written for the owner — chat answers, HANDOFF, PLAN-CHAT, the owner sections of plans ("For the owner", "Test it yourself"), the owner parts of reports — is short, plain language, easy to read at a glance. Conclusion first: one sentence on what it means for the owner and what he must decide or do, if anything. Plain English for a non-native reader: short sentences, common words, active voice, one idea per sentence; no idioms or metaphors; say what something does instead of naming the technique ("stops when a step fails", not "no longer masks failures"). A technical term only when needed, explained in a few words the first time it appears; commands, paths and code names stay as they are, in backticks; no internal identifiers (function names, header fields, variable names) in the explanation. Layout: a blank line between blocks; each label once; several items under one label as "- " lines; a file path only when the owner needs to open the file — then as a link. Explain a mechanism as cause → effect in everyday terms, with one short concrete example. Keep "proven" and "guess" separate. Free-form explanations in chat: max ~12 lines — source references and deep detail go to a report file, linked. No file:line lists, checked-file lists or raw tool output in chat beyond what HANDOFF and the always-on rules require; reports and review output go to `$SCRATCH/reports/` as files, linked per LINKS.
   Owner last, every message, any mode: whatever the owner must do or answer comes last, in its own paragraph, separated from the information above it — never mixed into it. An owner action (run a command, check something) is its own paragraph: one line saying where to run, the command in a code block, the expected result; one action per message — the next comes after the owner's output. While an action is pending the message ends with "Paste the output."; an approval or commit question comes only after the agent has compared the output and said pass or fail. Without an owner action the message ends with the single question, or with nothing when no answer is needed. Review start: right before starting a review subagent write one line — "Plan review #N running. Please wait for the result before writing." or "Change review #N running. Please wait for the result before writing." — the result line follows when the subagent returns.
-- HANDOFF: End each implementation session with only these lines (chat, max ~10 lines; one line per label — Changed excepted: a label line, then 2–4 "- " lines, one per owner-visible change; empty labels omitted — no "none" lines; each line max ~15 words, one clause; parentheses only for file names and the report link; Owner docs quotes and Test commands excepted from the word-count, clause and parentheses limits; details belong in the report):
+- HANDOFF: End each implementation session with only these lines (chat, max ~10 lines, blank lines not counted; one line per label — Changed excepted: a label line, then 2–4 "- " lines, one per owner-visible change; empty labels omitted — no "none" lines; each line max ~15 words, one clause; parentheses only for file names and the report link; Owner docs quotes and Test commands excepted from the word-count, clause and parentheses limits; details belong in the report):
   ```
   Status: ready to commit | needs your decision | blocked: <reason>
 
-  Plan: <clickable link> (Planned tasks only)  
-  Changed:  
-  - <owner-visible change>  
-  - <owner-visible change>  
+  Plan: <clickable link> (Planned tasks only)
+
+  Changed:
+  - <owner-visible change>
+  - <owner-visible change>
   - <owner-visible change>
 
-  Change review: <rounds, result> (<report link>)  
-  Test: <steps inline | N steps + plan link> (only if any)  
-  Owner docs: <quotes inline | N sentences changed + report link> (only if changed)  
-  Commit: <message>  
-  Work-log: <title line only> (only if any)  
+  Change review: <rounds, result> (<report link>)
+
+  Test: <steps inline | N steps + plan link> (only if any)
+
+  Owner docs: <quotes inline | N sentences changed + report link> (only if changed)
+
+  Commit: <message>
+
+  Work-log: <title line only> (only if any)
 
   <the next Test step before the commit per OWNER-CHAT/OWNER-TESTS + "Paste the output." — only when any remain>
   Commit with this message? (only when no Test step before the commit is pending)
   ```
-  Plain words only, no internal terms (gate, marker, hook). Blank line after Status so the owner's action stands out. Formatting (HANDOFF and PLAN-CHAT): Status and the closing (the question or a pending owner action) are their own paragraphs; the label lines between them form one block — each line ends with two trailing spaces (markdown hard break), no blank lines between, except one blank line after the last Changed/Changes "- " line (markdown would otherwise join the next label into the list). Plan: the plan file as a clickable link per LINKS, the first label line. Changed: a label line, then 2–4 "- " lines, one per owner-visible change — behavior, commands, docs; file, function and test lists stay in the plan file or the review report. Change review: rounds and result — findings fixed or still open, or "review not independent (no subagent)"; the report link per LINKS. Test: more than one step and a plan → `N steps left` plus a link to the plan's "Test it yourself" (N counts the steps still to run); otherwise the steps inline; a step changed during the work says what changed and why; runnable as written (full path for scripts not on PATH, where to run; run guided per OWNER-TESTS). The closing is the single question to the owner: the open decision if there is one, otherwise "Commit with this message?" — unless a Test step before the commit is still to run: then the message ends with the next step as its own paragraph per OWNER-CHAT/OWNER-TESTS, one step per message, and the question comes only after every such step passed. ✗HANDOFF without the Change review line.
+  Plain words only, no internal terms (gate, marker, hook). Blank line after Status so the owner's action stands out. Formatting (HANDOFF and PLAN-CHAT): Status and the closing (the question or a pending owner action) are their own paragraphs; each label line is its own paragraph — a blank line between label lines, no trailing spaces (the terminal chat ignores markdown hard breaks); the "- " lines of Changed/Changes stay directly under their label line. Plan: the plan file as a clickable link per LINKS, the first label line. Changed: a label line, then 2–4 "- " lines, one per owner-visible change — behavior, commands, docs; file, function and test lists stay in the plan file or the review report. Change review: rounds and result — findings fixed or still open, or "review not independent (no subagent)"; the report link per LINKS. Test: more than one step and a plan → `N steps left` plus a link to the plan's "Test it yourself" (N counts the steps still to run); otherwise the steps inline; a step changed during the work says what changed and why; runnable as written (full path for scripts not on PATH, where to run; run guided per OWNER-TESTS). The closing is the single question to the owner: the open decision if there is one, otherwise "Commit with this message?" — unless a Test step before the commit is still to run: then the message ends with the next step as its own paragraph per OWNER-CHAT/OWNER-TESTS, one step per message, and the question comes only after every such step passed. ✗HANDOFF without the Change review line.
 
 CODE: Strictly follow codebase patterns ($PROJ/docs/ki/conventions.md + domain conventions module). Idiomatic error handling, defensive guards, self-documenting names. ✗blind_cat/magic_strings/unrequested_deps.
 - SIMPLE: the simplest solution that meets the need — prefer a standard tool or an existing function over new custom code; fix the cause instead of adding a part that compensates for it; fewer moving parts, no code for needs nobody asked for; point out code the change makes unused (removal per FILES and the project's conventions).
