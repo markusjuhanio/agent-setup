@@ -15,6 +15,7 @@
 #        review-gate.sh --mark   (after a review: record the current changes as reviewed)
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
 set -euo pipefail
+"$HOME/agent-setup/scripts/lint-rules.sh" >&2   # rule-file size limits (line >1800 B, file >18000 B); stderr keeps stdout free for the hook JSON
 REPO="${DEVIN_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 cd "$REPO"
 git rev-parse --git-dir >/dev/null 2>&1 || exit 0   # not a repo: nothing to gate

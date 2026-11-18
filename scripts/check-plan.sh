@@ -1,5 +1,5 @@
 #!/bin/bash
-# Plan check (~/agent-setup/workflow.md MODES → Planned). Run on the plan file before asking
+# Plan check (~/agent-setup/planned-mode.md). Run on the plan file before asking
 # "Approve the plan?": every required section must exist as a heading and have content;
 # a section that says only "none" must also give a reason ("none — <reason>").
 # Checks structure only, not whether the content is right: the owner still reads the plan.
