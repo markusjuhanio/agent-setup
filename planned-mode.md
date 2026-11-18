@@ -4,18 +4,21 @@
   then the agent sections, one heading per section, named as here: resume state — only when the task continues prior work: objective, done before, pending, unverified, blockers, verification notes; files to change; docs to update — every KI module and owner-docs file the change affects per $PROJ/docs/ki/conventions.md → Rules and Owner docs: grep the KIs and owner docs for every name the change touches (commands, scripts, files, settings, warnings) and list each file with a hit as "update" or "no change: <reason>"; or "none" + one-line reason; couplings — each file this change copies knowledge from (COUPLING) + the Repo checklist line, or "none" + one-line reason; success criteria; tests; limits — what the change will not check, handle or cover, so the owner can decide; a plan that adds a part to work around another part names the simpler alternative and says why it was not chosen; when the task names a decision report, the plan follows its recommendation and says where it deviates and why; ✗hide a gap by leaving it out)
   (the tool's own plan mode if it has one; otherwise `$SCRATCH/plans/YYYY-MM-DD-<slug>.md`, git-ignored in both modes) → `~/agent-setup/scripts/check-plan.sh <plan file>` until it prints `plan ok` → plan review (PLAN-REVIEW) → in chat: PLAN-CHAT only → implement → local checks → review step (REVIEW) → update the plan's "For the owner" and "Test it yourself" to what was actually built (each deviation one line; a changed "Test it yourself" step → the review step also checks it does what its check line says and runs as written; the plan file stays until the owner confirms the tests passed) → OWNER-TESTS `before commit` steps → HANDOFF → on approval commit and push → OWNER-TESTS `after push` steps → the Finalize question.
 
-- PLAN-CHAT: planned-mode chat output after the `Mode: Planned` first line (MODES) is only this template — one line per label, max ~15 words, one clause; parentheses only for file names; empty labels omitted — no "none" lines; details belong in the plan file:
+- PLAN-CHAT: planned-mode chat output after the `Mode: Planned` first line (MODES) is only this template — chat, max ~10 lines; one line per label — Changes excepted: a label line, then 2–4 "- " lines, one per owner-visible change; max ~15 words, one clause; parentheses only for file names; empty labels omitted — no "none" lines; details belong in the plan file:
   ```
   Status: plan ready | blocked: <reason>
 
   Task: <step and one-line goal>  
   Plan: <clickable link>  
-  Changes: <what will change, short>  
-  Plan review: <rounds, findings fixed/open> (<report link>)  
+  Changes:  
+  - <owner-visible change>  
+  - <owner-visible change>  
+  - <owner-visible change>  
+  Plan review: <rounds, result> (<report link>)  
   Differs from roadmap: <only if any; details in the plan>  
   Before approving: <owner action needed first, only if any>  
 
   <the Before approving action per OWNER-CHAT — only when set>
   Approve the plan? (only when Before approving is not set)
   ```
-  Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: the roadmap step or task name and its one-line goal. Plan: the plan file link per LINKS. Plan review: rounds run, findings fixed or open, report link per LINKS (PLAN-REVIEW). Differs from roadmap: only when the plan deviates from the roadmap or docs it follows — details stay in the plan file. Before approving: an owner action needed before approving (a decision or a manual step) — only if any; when set, the action closes the message per OWNER-CHAT — a manual step as its own paragraph ending "Paste the output.", a decision as the closing question — and "Approve the plan?" is asked only after it is settled. The closing is the single question, "Approve the plan?" — or the Before approving action per OWNER-CHAT when one is pending. Resume state (objective, done before, pending, unverified, blockers) and verification notes go into the plan file, never chat.
+  Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: the roadmap step or task name and its one-line goal. Plan: the plan file link per LINKS. Changes: a label line, then 2–4 "- " lines, one per owner-visible change — behavior, commands, docs; file, function and test lists stay in the plan file or report. Plan review: rounds and result, report link per LINKS (PLAN-REVIEW). Differs from roadmap: only when the plan deviates from the roadmap or docs it follows — details stay in the plan file. Before approving: an owner action needed before approving (a decision or a manual step) — only if any; when set, the action closes the message per OWNER-CHAT — a manual step as its own paragraph ending "Paste the output.", a decision as the closing question — and "Approve the plan?" is asked only after it is settled. The closing is the single question, "Approve the plan?" — or the Before approving action per OWNER-CHAT when one is pending. Resume state (objective, done before, pending, unverified, blockers) and verification notes go into the plan file, never chat.
