@@ -95,7 +95,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 Marks the newest work-log entry done after checking it really is. Stop at the first failed check, say what is missing and wait.
 
-When a task implements a step of a decision report or a roadmap in docs/plans/, mark that step done there (date and commit subject) in the same commit.
+When a task implements a step of a decision report or a roadmap in docs/plans/, mark that step done there (date and commit subject) in the same commit. These marks are a docs change: run the review step (REVIEW → `reviewer`) right after step 5 Record, before the archive question.
 
 1. **Git**: `git status -sb` → clean tree and not ahead of origin. Otherwise list uncommitted or unpushed changes; committing and pushing follow `$PROJ/docs/ki/conventions.md` → Git
 2. **TODOs**: no `[ ]` left in the entry. For each open item ask the owner: done (needs evidence from this session), carry to a new entry, drop (owner's words recorded), or — for work deferred beyond this task — record it in `$PROJ/docs/plans/roadmap.md` (the work order)
