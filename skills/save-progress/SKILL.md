@@ -88,7 +88,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
    - Confirm the entry was added
    - Show a brief summary of what was saved
    - If Status is "Done", output "Task finalized" prominently
-   - Otherwise briefly say what is missing (open TODOs, not pushed, not deployed, unverified)
+   - Otherwise briefly say what is missing (open TODOs, not pushed, not deployed, unverified), and end the message with a ready prompt for a later session, in its own code block: `/resume-task <work-log entry title> — next: <the next step>` (e.g. `next: owner test step 2 on mini`)
    - Do not output the full entry (user can read the file)
 
 ## Finalize (owner says "finalize", "viimeistele", "task is done")
