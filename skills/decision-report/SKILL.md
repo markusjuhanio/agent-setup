@@ -18,3 +18,5 @@ Report only — no code changes, no plan file, no plan review, no implementation
 - what could not be verified
 
 Write the report to the decisions path, plain language per OWNER-CHAT; chat gets a short summary plus the link, ending with the handoff line: "To implement: new session, cheaper model: plan from decision <path>." Scheduled follow-up work is recorded in `$PROJ/docs/plans/roadmap.md` (the work order).
+
+Draft mode — the owner adds "draft" (e.g. `/decision-report draft …`): write the report to `$SCRATCH/reports/decision-<slug>.md` instead, skip the change review, do not commit. Handoff line: "To finish: new session, SWE-2 Max: review <path>, move it into place and commit."
