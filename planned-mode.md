@@ -13,7 +13,8 @@
   Changes:  
   - <owner-visible change>  
   - <owner-visible change>  
-  - <owner-visible change>  
+  - <owner-visible change>
+
   Plan review: <rounds, result> (<report link>)  
   Differs from roadmap: <only if any; details in the plan>  
   Before approving: <owner action needed first, only if any>  
