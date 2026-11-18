@@ -209,3 +209,4 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - When suggesting fixes, keep them minimal and simple - avoid over-engineering solutions
 - This skill scans for EXISTING bugs and security issues in infrastructure code and configs
 - Use verify-changes to check only NEWLY introduced bugs from recent git changes
+- Findings the owner defers to later are recorded in `$PROJ/docs/plans/roadmap.md` (the work order), not only in the report

@@ -16,4 +16,4 @@ Also flag:
 - Leaky boundaries: a function whose interface is shaped by an old caller (argument parsing, printing, exit codes) instead of by its job; same-named files in two layers.
 - Hidden errors: inherited behavior that swallows failures (an ignored exit code, a dropped error) is a finding, even if kept on purpose for parity.
 
-Write the full report to `$SCRATCH/reports/workarounds-<slug>.md`, plain language per OWNER-CHAT. Chat gets only a short summary plus the report link.
+Write the full report to `$SCRATCH/reports/workarounds-<slug>.md`, plain language per OWNER-CHAT. Chat gets only a short summary plus the report link. Open items the owner wants done are recorded in `$PROJ/docs/plans/roadmap.md` (the work order), not only in the report.

@@ -3,7 +3,7 @@
 AXIOM: KI Specs ($PROJ/docs/ki/) > Source Code > Documentation > Work Log. Verify > Comply.
 
 ROOTS: the code repo is the cwd's git toplevel (`git rev-parse --show-toplevel`); `<repo name>` = its basename. Two modes, one test — the repo has `docs/ki/conventions.md`:
-- in-repo: durable agent docs are tracked in the repo — `$PROJ` = the repo root: `$PROJ/docs/ki/` = KI specs + conventions, `$PROJ/docs/work-log*.md` = work log, `$PROJ/docs/plans/` = design plans. Scratch is git-ignored — `$SCRATCH` = `$PROJ/.agents/`: `$SCRATCH/plans/` = task plan files, `$SCRATCH/reports/` = review/scan reports, `$SCRATCH/.review-ok` = review marker.
+- in-repo: durable agent docs are tracked in the repo — `$PROJ` = the repo root: `$PROJ/docs/ki/` = KI specs + conventions, `$PROJ/docs/work-log*.md` = work log, `$PROJ/docs/plans/` = design plans; `docs/plans/roadmap.md` = the work order — new open items from decision reports, scans and reviews are recorded there. Scratch is git-ignored — `$SCRATCH` = `$PROJ/.agents/`: `$SCRATCH/plans/` = task plan files, `$SCRATCH/reports/` = review/scan reports, `$SCRATCH/.review-ok` = review marker.
 - off-repo: `$PROJ` = `~/agent-setup/projects/<repo name>` (may be its own git repo): same docs under `$PROJ/docs/`; `$SCRATCH` = `$PROJ` itself (`plans/`, `reports/`, `.review-ok`).
 Owner docs live in the CODE repo at the location `$PROJ/docs/ki/conventions.md` → Owner docs sets (e.g. `docs/manual/`). Shared agent files: `~/agent-setup/` (this file, `global-rules.md`, `skills/`, `scripts/`).
 

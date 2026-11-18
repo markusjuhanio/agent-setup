@@ -17,4 +17,4 @@ Report only — no code changes, no plan file, no plan review, no implementation
 - open questions for the owner
 - what could not be verified
 
-Write the report to the decisions path, plain language per OWNER-CHAT; chat gets a short summary plus the link, ending with the handoff line: "To implement: new session, cheaper model: plan from decision <path>."
+Write the report to the decisions path, plain language per OWNER-CHAT; chat gets a short summary plus the link, ending with the handoff line: "To implement: new session, cheaper model: plan from decision <path>." Scheduled follow-up work is recorded in `$PROJ/docs/plans/roadmap.md` (the work order).
