@@ -1,8 +1,10 @@
 #!/bin/bash
 # Plan check (~/agent-setup/planned-mode.md). Run on the plan file before asking
 # "Approve the plan?": every required section must exist as a heading and have content;
-# a section that says only "none" must also give a reason ("none — <reason>").
-# Checks structure only, not whether the content is right: the owner still reads the plan.
+# "For the owner" and "Test it yourself" must be the first two sections; a section that
+# says only "none" must also give a reason ("none — <reason>"); a <placeholder> inside
+# "Test it yourself" fails. Checks structure only, not whether the content is right:
+# the owner still reads the plan.
 # Usage: check-plan.sh <plan-file>
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
 set -euo pipefail
@@ -22,13 +24,32 @@ awk -v sections="$SECTIONS" '
     if (lines[cur] == 0)                       problem[cur] = "is empty"
     else if (lines[cur] == 1 && bare[cur] == 1) problem[cur] = "says \"none\" without a reason"
   }
+  function scanph(line,   s) {
+    s = line
+    while (match(s, /<[A-Za-z][A-Za-z0-9_-]*>/)) { ph[substr(s, RSTART, RLENGTH)] = 1; s = substr(s, RSTART + RLENGTH) }
+  }
   BEGIN { n = split(sections, want, "|"); cur = "" }
-  /^#+[ \t]/ {
+  {
+    # fence state: opener = a run of ` or ~ (>=3) after leading space; closes only
+    # on the same char, at least as long, with nothing but whitespace after it
+    if (match($0, /^[ \t]*(`+|~+)/)) {
+      run = substr($0, RSTART, RLENGTH); rest = substr($0, RSTART + RLENGTH)
+      gsub(/[ \t]/, "", run)
+      if (inblock == "") { if (length(run) >= 3) inblock = run }
+      else if (rest ~ /^[ \t]*$/ && index(run, substr(inblock, 1, 1)) == 1 && length(run) >= length(inblock)) inblock = ""
+    }
+  }
+  inblock == "" && /^#+[ \t]/ {
     level = match($0, /[^#]/) - 1
     text = tolower($0); sub(/^#+[ \t]+/, "", text)
     hit = ""
     for (i = 1; i <= n; i++) if (index(text, want[i]) == 1) hit = want[i]
-    if (hit == "" && cur != "" && level > curlevel) { lines[cur]++; next }   # subheading inside a section counts as content
+    hlevel[++nh] = level; hname[nh] = hit
+    if (hit == "" && cur != "" && level > curlevel) {
+      lines[cur]++
+      if (cur == "test it yourself") scanph($0)
+      next
+    }   # subheading inside a section counts as content
     flush()
     if (hit != "") { cur = hit; curlevel = level; seen[hit] = 1; lines[hit] = 0; bare[hit] = 0; next }
     cur = ""; next
@@ -37,6 +58,7 @@ awk -v sections="$SECTIONS" '
     lines[cur]++
     t = tolower($0); gsub(/^[ \t>*+-]+|[ \t.`*_]+$/, "", t)
     if (t == "none") bare[cur] = 1
+    if (cur == "test it yourself") scanph($0)
   }
   END {
     flush(); bad = 0
@@ -45,6 +67,17 @@ awk -v sections="$SECTIONS" '
       if (!(s in seen))       { print "missing section: " s; bad = 1 }
       else if (s in problem)  { print "section \"" s "\" " problem[s]; bad = 1 }
     }
+    if (seen["for the owner"] && seen["test it yourself"]) {
+      for (j = 1; j <= nh; j++) if (hname[j] == "for the owner") { sl = hlevel[j]; break }
+      p1 = p2 = ord = 0
+      for (j = 1; j <= nh; j++) if (hlevel[j] == sl) {
+        ord++
+        if (p1 == 0 && hname[j] == "for the owner")    p1 = ord
+        if (p2 == 0 && hname[j] == "test it yourself") p2 = ord
+      }
+      if (p1 != 1 || p2 != 2) { print "first sections must be \"for the owner\" then \"test it yourself\""; bad = 1 }
+    }
+    for (p in ph) { print "placeholder " p " in section \"test it yourself\""; bad = 1 }
     if (bad) { print "plan not ok: fix the plan file and run check-plan.sh again"; exit 1 }
     print "plan ok"
   }
