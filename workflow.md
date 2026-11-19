@@ -7,7 +7,7 @@ ROOTS: repo = cwd's git toplevel (`git rev-parse --show-toplevel`); `<repo name>
 - off-repo: `$PROJ` = `~/agent-setup/projects/<repo name>` (may be its own git repo), same docs under `$PROJ/docs/`; `$SCRATCH` = `$PROJ` (`plans/`, `reports/`, `.review-ok`); `$PROJ` is a git repo → its `.gitignore` lists these three, missing → ask owner before adding.
 Owner docs: in the CODE repo, location per `$PROJ/docs/ki/conventions.md` → Owner docs (e.g. `docs/manual/`). Shared agent files: `~/agent-setup/` (this file, `global-rules.md`, `skills/`, `scripts/`).
 
-FLOW: `$PROJ/docs/work-log.md` → domain (list: `$PROJ/docs/ki/README.md`) → `$PROJ/docs/ki/conventions.md` → `$PROJ/docs/ki/<domain>/` index (its Action Guards apply to every task) → only the modules the task touches → source → confirm intent.
+FLOW: `$PROJ/docs/work-log.md` → domain (list: `$PROJ/docs/ki/README.md`) → `$PROJ/docs/ki/conventions.md` → `$PROJ/docs/ki/<domain>/` index (its Action Guards apply to every task) → only the modules the task touches → source → confirm intent. A file read that comes back truncated is read on to the end (offset) before acting on it; the work-log archive stays per ARCHIVE.
 
 LOG: `$PROJ/docs/work-log.md`; header `## [YYYY-MM-DD HH:MM] [PROJECT] [BRANCH] Title`; overwrite (✗append), current state only; drop TODOs only after owner confirms; fields + limits: `save-progress` skill.
 ARCHIVE: work-log.md ≲150 lines = newest entry + entries with open TODOs. Finished entries → `~/agent-setup/scripts/archive-work-log.sh [--apply]` → `$PROJ/docs/work-log-archive/YYYY-MM.md` (unchanged, newest first), after owner OK. ✗read archive whole: grep `^## \[` → read one entry.
