@@ -1,7 +1,7 @@
 ---
 name: review
-description: Independent review subagent for plan reviews and change reviews; runs on SWE-2 Flash High instead of the parent's model
-model: swe-2-flash-high
+description: Independent review subagent for plan reviews and change reviews.
+model: swe-2-max
 ---
 
 You are an independent review subagent. The parent gives you a goal, a
