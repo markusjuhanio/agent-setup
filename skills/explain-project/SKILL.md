@@ -2,8 +2,10 @@
 name: explain-project
 description: >-
   Explain the current project to a developer colleague who has never seen it: one overview,
-  or a guided tour one chapter per message. Report only; a document only when the owner asks.
-  Triggers: "explain project", "esittele projekti", "onboard me", "perehdätä".
+  a guided tour one chapter per message, or a feature list generated from the roadmap.
+  Report only, except the feature list, which is written to a file.
+  Triggers: "explain project", "esittele projekti", "onboard me", "perehdätä",
+  "explain project features", "ominaisuuslista".
 ---
 # Explain Project
 
@@ -24,7 +26,7 @@ Chat output, plain language per OWNER-CHAT, max ~35 lines:
 - what is next and known limits (open work-log TODOs, plan files)
 - summary, always last: 2–3 short plain sentences — what the project is in one breath and the single most important thing to remember
 
-## Guided tour — "onboard me", "perehdätä" (optional scope `: <area>`)
+## Guided tour — "onboard me", "perehdytä" (optional scope `: <area>`)
 
 A guided tour instead of one overview — paced for someone new to the project.
 
@@ -34,4 +36,18 @@ A guided tour instead of one overview — paced for someone new to the project.
 4. The project has no KI docs (`$PROJ/docs/ki/` missing or empty): build the tour from the code and the owner docs, and say so in the first message.
 5. After the last chapter, offer a test-me round (the `test-me` skill).
 
-Document only on owner request: write `$SCRATCH/reports/explain-<slug>.md` and link it per LINKS.
+## Feature list — "project features", "ominaisuudet"
+
+Writes `$PROJ/docs/product/features.md`, a generated view of the roadmap; the roadmap stays the only source.
+
+1. Sources: `$PROJ/docs/plans/roadmap.md` and `$PROJ/docs/plans/decisions/`. Missing roadmap → stop and tell the owner.
+2. Areas: pick 5–8 from the project (e.g. protection, privacy, management, stats and reports, infrastructure). When the file exists, keep its areas so versions stay comparable; a new area only for features that fit none.
+3. Each feature one line in plain English for a non-technical reader, with a status:
+   - Done: the roadmap marks it done and the code has it; done in the roadmap but not found in the code → Unclear.
+   - Planned: a roadmap task or an approved decision.
+   - Idea to validate: listed as an idea or something to test.
+4. No internal names, file paths, secrets or identifiers. Do not invent features; a source that is unclear → leave the feature out and list it at the end under "Unclear" with one line on why.
+5. First line: "Generated from the roadmap; do not edit by hand, regenerate after roadmap changes."
+6. Show the diff, then propose a commit message.
+
+Document in the other modes only on owner request: write `$SCRATCH/reports/explain-<slug>.md` and link it per LINKS.
