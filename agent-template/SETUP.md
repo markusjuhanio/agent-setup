@@ -4,7 +4,7 @@
 2. Ask: "May agent files be added to the repo?" — yes → in-repo, no → off-repo.
 3. Run that mode's setup block below.
 
-Agent files are machine-wide: the rules (`~/agent-setup/global-rules.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`) and scripts (`~/agent-setup/scripts/`) are linked into Devin's global locations. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
+Agent files are machine-wide: the rules (`~/agent-setup/global-rules.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`), subagent profiles (`~/agent-setup/agents/`) and scripts (`~/agent-setup/scripts/`) are linked into Devin's global locations. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
 
 This folder holds the templates to copy: `conventions.md`, `ki-README.md`, `work-log.md` and `gitignore`.
 
