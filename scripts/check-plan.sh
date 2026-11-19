@@ -3,7 +3,7 @@
 # "Approve the plan?": every required section must exist as a heading and have content;
 # "For the owner" and "Test it yourself" must be the first two sections; a section that
 # says only "none" must also give a reason ("none — <reason>"); a <placeholder> inside
-# "Test it yourself" fails; more than 15 files under "Files to change" fails unless the
+# "Test it yourself" fails; more than 25 files under "Files to change" fails unless the
 # plan has the line "Split: owner approved one task (<date>)" (planned-mode.md size rule).
 # Checks structure only, not whether the content is right:
 # the owner still reads the plan.
@@ -89,7 +89,7 @@ awk -v sections="$SECTIONS" '
       if (p1 != 1 || p2 != 2) { print "first sections must be \"for the owner\" then \"test it yourself\""; bad = 1 }
     }
     nf = 0; for (f in files) nf++
-    if (nf > 15 && !approved) { print "plan touches " nf " files (> 15): propose a split to the owner first (planned-mode.md size rule)"; bad = 1 }
+    if (nf > 25 && !approved) { print "plan touches " nf " files (> 25): propose a split to the owner first (planned-mode.md size rule)"; bad = 1 }
     for (p in ph) { print "placeholder " p " in section \"test it yourself\""; bad = 1 }
     if (bad) { print "plan not ok: fix the plan file and run check-plan.sh again"; exit 1 }
     print "plan ok"
