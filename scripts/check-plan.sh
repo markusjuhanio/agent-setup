@@ -30,11 +30,12 @@ awk -v sections="$SECTIONS" '
     s = line
     while (match(s, /<[A-Za-z][A-Za-z0-9_-]*>/)) { ph[substr(s, RSTART, RLENGTH)] = 1; s = substr(s, RSTART + RLENGTH) }
   }
+  # one file per line: only the first file name counts, names in its description do not
   function scanfiles(line,   s, tok) {
     s = line
     while (match(s, /[A-Za-z0-9_.\/-]+\.(ts|js|mjs|cjs|json|md|sh|lua|conf|yml|yaml|toml|txt|service|timer|rules|py)/)) {
       tok = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
-      if (s !~ /^[A-Za-z0-9]/) files[tok] = 1
+      if (s !~ /^[A-Za-z0-9]/) { files[tok] = 1; return }
     }
   }
   BEGIN { n = split(sections, want, "|"); cur = "" }
