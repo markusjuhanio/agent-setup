@@ -44,4 +44,12 @@ Writes `$PROJ/docs/product/features.md`, a generated view of the roadmap; the ro
 
 1. Sources: `$PROJ/docs/plans/roadmap.md` and `$PROJ/docs/plans/decisions/`. Missing roadmap → stop and tell the owner.
 2. Areas: pick 5–8 from the project (e.g. protection, privacy, management, stats and reports, infrastructure). When the file exists, keep its areas so versions stay comparable; a new area only for features that fit none. A scope after ":" (e.g. `features: privacy`) regenerates only that area; the other areas stay as they are.
-3. Each feature one line in plain English for a non-technical reader, with a
+3. Each feature one line in plain English for a non-technical reader, with a status:
+   - Done: the roadmap marks it done and the code has it; done in the roadmap but not found in the code → Unclear.
+   - Planned: a roadmap task or an approved decision.
+   - Idea to validate: listed as an idea or something to test.
+4. No internal names, file paths, secrets or identifiers. Do not invent features; a source that is unclear → leave the feature out and list it at the end under "Unclear" with one line on why.
+5. First line: "Generated from the roadmap; do not edit by hand, regenerate after roadmap changes."
+6. Show the diff, then propose a commit message.
+
+Document in the other modes only on owner request: write `$SCRATCH/reports/explain-<slug>.md` and link it per LINKS.
