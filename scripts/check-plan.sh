@@ -3,7 +3,9 @@
 # "Approve the plan?": every required section must exist as a heading and have content;
 # "For the owner" and "Test it yourself" must be the first two sections; a section that
 # says only "none" must also give a reason ("none — <reason>"); a <placeholder> inside
-# "Test it yourself" fails. Checks structure only, not whether the content is right:
+# "Test it yourself" fails; more than 15 files under "Files to change" fails unless the
+# plan has the line "Split: owner approved one task (<date>)" (planned-mode.md size rule).
+# Checks structure only, not whether the content is right:
 # the owner still reads the plan.
 # Usage: check-plan.sh <plan-file>
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
@@ -28,8 +30,16 @@ awk -v sections="$SECTIONS" '
     s = line
     while (match(s, /<[A-Za-z][A-Za-z0-9_-]*>/)) { ph[substr(s, RSTART, RLENGTH)] = 1; s = substr(s, RSTART + RLENGTH) }
   }
+  function scanfiles(line,   s, tok) {
+    s = line
+    while (match(s, /[A-Za-z0-9_.\/-]+\.(ts|js|mjs|cjs|json|md|sh|lua|conf|yml|yaml|toml|txt|service|timer|rules|py)/)) {
+      tok = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
+      if (s !~ /^[A-Za-z0-9]/) files[tok] = 1
+    }
+  }
   BEGIN { n = split(sections, want, "|"); cur = "" }
   {
+    if (tolower($0) ~ /split:[ \t]*owner approved one task/) approved = 1
     # fence state: opener = a run of ` or ~ (>=3) after leading space; closes only
     # on the same char, at least as long, with nothing but whitespace after it
     if (match($0, /^[ \t]*(`+|~+)/)) {
@@ -59,6 +69,7 @@ awk -v sections="$SECTIONS" '
     t = tolower($0); gsub(/^[ \t>*+-]+|[ \t.`*_]+$/, "", t)
     if (t == "none") bare[cur] = 1
     if (cur == "test it yourself") scanph($0)
+    if (cur == "files to change") scanfiles($0)
   }
   END {
     flush(); bad = 0
@@ -77,6 +88,8 @@ awk -v sections="$SECTIONS" '
       }
       if (p1 != 1 || p2 != 2) { print "first sections must be \"for the owner\" then \"test it yourself\""; bad = 1 }
     }
+    nf = 0; for (f in files) nf++
+    if (nf > 15 && !approved) { print "plan touches " nf " files (> 15): propose a split to the owner first (planned-mode.md size rule)"; bad = 1 }
     for (p in ph) { print "placeholder " p " in section \"test it yourself\""; bad = 1 }
     if (bad) { print "plan not ok: fix the plan file and run check-plan.sh again"; exit 1 }
     print "plan ok"
