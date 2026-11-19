@@ -4,12 +4,14 @@ description: >-
   Explain the current project to a developer colleague who has never seen it: one overview,
   a guided tour one chapter per message, or a feature list generated from the roadmap.
   Report only, except the feature list, which is written to a file.
-  Triggers: "explain project", "esittele projekti", "onboard me", "perehdätä",
-  "explain project features", "ominaisuuslista".
+  Triggers: "explain project", "esittele projekti", "onboard me", "perehdytä",
+  "explain project features", "features", "ominaisuudet", "ominaisuuslista".
 ---
 # Explain Project
 
 Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. KIs/conventions: `$PROJ/docs/ki/`; owner docs: location per `$PROJ/docs/ki/conventions.md` → Owner docs; reports: `$SCRATCH/reports/`.
+
+Mode: the request names features ("features", "ominaisuudet", "ominaisuuslista") → Feature list, even when it starts with "explain project"; "onboard me"/"perehdytä" → Guided tour; otherwise → Overview.
 
 Read `$PROJ/docs/ki/` and the owner docs first, then the code — describe only what those files and the code say; not found → "unknown". Docs and code disagree → describe what the code does and name the mismatch. Never show secrets or identifiers (`conventions.md` → Secrets): use placeholders like `<api-key>`.
 
@@ -36,18 +38,10 @@ A guided tour instead of one overview — paced for someone new to the project.
 4. The project has no KI docs (`$PROJ/docs/ki/` missing or empty): build the tour from the code and the owner docs, and say so in the first message.
 5. After the last chapter, offer a test-me round (the `test-me` skill).
 
-## Feature list — "project features", "ominaisuudet"
+## Feature list — "explain project features", "features", "ominaisuudet", "ominaisuuslista" (optional scope `: <area>`)
 
 Writes `$PROJ/docs/product/features.md`, a generated view of the roadmap; the roadmap stays the only source.
 
 1. Sources: `$PROJ/docs/plans/roadmap.md` and `$PROJ/docs/plans/decisions/`. Missing roadmap → stop and tell the owner.
-2. Areas: pick 5–8 from the project (e.g. protection, privacy, management, stats and reports, infrastructure). When the file exists, keep its areas so versions stay comparable; a new area only for features that fit none.
-3. Each feature one line in plain English for a non-technical reader, with a status:
-   - Done: the roadmap marks it done and the code has it; done in the roadmap but not found in the code → Unclear.
-   - Planned: a roadmap task or an approved decision.
-   - Idea to validate: listed as an idea or something to test.
-4. No internal names, file paths, secrets or identifiers. Do not invent features; a source that is unclear → leave the feature out and list it at the end under "Unclear" with one line on why.
-5. First line: "Generated from the roadmap; do not edit by hand, regenerate after roadmap changes."
-6. Show the diff, then propose a commit message.
-
-Document in the other modes only on owner request: write `$SCRATCH/reports/explain-<slug>.md` and link it per LINKS.
+2. Areas: pick 5–8 from the project (e.g. protection, privacy, management, stats and reports, infrastructure). When the file exists, keep its areas so versions stay comparable; a new area only for features that fit none. A scope after ":" (e.g. `features: privacy`) regenerates only that area; the other areas stay as they are.
+3. Each feature one line in plain English for a non-technical reader, with a
