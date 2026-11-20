@@ -15,7 +15,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 Preparation:
 - Read the project's documentation and code BEFORE asking anything: the owner docs (location in `$PROJ/docs/ki/conventions.md` → Owner docs), the KIs in `$PROJ/docs/ki/`, and the source files of the area being tested.
-- Ask me first one thing only: which area to start from, or whether you pick.
+- Ask me first one thing only: which area to start from, whether you pick, or customer mode.
 
 Rules:
 - Ask only one question at a time and wait for my answer.
@@ -26,6 +26,12 @@ Rules:
 - Do not be agreeable: if an answer is incomplete, say so directly.
 - If you are unsure of the correct answer, say so — do not guess.
 - Progress from easy to hard: first what each part does, then why it was built that way, then what happens when something breaks.
+
+Customer mode (when I choose it, or say "asiakas"):
+- You play a customer, not an examiner: by turns a non-technical user and an IT partner evaluating the service. Ask what such a person would really ask: what it does for me, what is stored about me, what happens when it is down, why it needs no app, how I set it up, what it costs or will cost.
+- Verify my answer against the code and docs as usual. Score correctness and clarity: plain words a customer understands, no internal names, no secrets.
+- A promise is wrong when the feature is only planned or an idea: I must say "planned" or "not yet". Overselling scores like a wrong answer.
+- The same follow-up and wrap-up rules apply; weak spots name where a customer-facing text is missing or unclear.
 
 Scoring:
 - Track every question and follow-up answered. Score each answer 1-10 out of 10 based on correctness, completeness, and evidence from the code.
