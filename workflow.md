@@ -3,7 +3,7 @@
 AXIOM: KI specs ($PROJ/docs/ki/) > source > docs > work log. Verify > comply.
 
 ROOTS: repo = cwd's git toplevel (`git rev-parse --show-toplevel`); `<repo name>` = its basename. Mode test: repo has `docs/ki/conventions.md`.
-- in-repo: `$PROJ` = repo root. `$PROJ/docs/ki/` = KI specs + conventions; `$PROJ/docs/work-log*.md` = work log; `$PROJ/docs/plans/` = design plans; `$PROJ/docs/plans/roadmap.md` = work order (missing → ask owner before creating) — new open items from decision reports, scans, reviews go there. `$SCRATCH` = `$PROJ/.agents/` (git-ignored): `plans/` = task plans, `reports/` = review/scan reports, `.review-ok` = review marker.
+- in-repo: `$PROJ` = repo root. `$PROJ/docs/ki/` = KI specs + conventions; `$PROJ/docs/work-log*.md` = work log; `$PROJ/docs/plans/` = design plans; work order: location per `$PROJ/docs/ki/conventions.md` → Work order (a file such as docs/plans/roadmap.md, an external tracker, or none; missing → ask the owner; not a file → the item goes into the newest work-log entry as an open `[ ]` item and the owner moves it to the tracker) — new open items from decision reports, scans, reviews go there. `$SCRATCH` = `$PROJ/.agents/` (git-ignored): `plans/` = task plans, `reports/` = review/scan reports, `.review-ok` = review marker.
 - off-repo: `$PROJ` = `~/agent-setup/projects/<repo name>` (may be its own git repo), same docs under `$PROJ/docs/`; `$SCRATCH` = `$PROJ` (`plans/`, `reports/`, `.review-ok`); `$PROJ` is a git repo → its `.gitignore` lists these three, missing → ask owner before adding.
 Owner docs: in the CODE repo, location per `$PROJ/docs/ki/conventions.md` → Owner docs (e.g. `docs/manual/`). Shared agent files: `~/agent-setup/` (this file, `global-rules.md`, `skills/`, `scripts/`).
 

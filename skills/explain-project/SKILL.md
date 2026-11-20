@@ -2,7 +2,7 @@
 name: explain-project
 description: >-
   Explain the current project to a developer colleague who has never seen it: one overview,
-  a guided tour one chapter per message, or a feature list generated from the roadmap.
+  a guided tour one chapter per message, or a feature list generated from the work order.
   Report only, except the feature list, which is written to a file.
   Triggers: "explain project", "esittele projekti", "onboard me", "perehdytä",
   "explain project features", "features", "ominaisuudet", "ominaisuuslista".
@@ -40,16 +40,16 @@ A guided tour instead of one overview — paced for someone new to the project.
 
 ## Feature list — "explain project features", "features", "ominaisuudet", "ominaisuuslista" (optional scope `: <area>`)
 
-Writes `$PROJ/docs/product/features.md`, a generated view of the roadmap; the roadmap stays the only source.
+Writes `$PROJ/docs/product/features.md`, a generated view of the work order; the work order stays the only source (no work-order file → the decision docs and the work log are the sources, step 1).
 
-1. Sources: `$PROJ/docs/plans/roadmap.md` and `$PROJ/docs/plans/decisions/`. Missing roadmap → stop and tell the owner.
+1. Sources: the work order (location per `$PROJ/docs/ki/conventions.md` → Work order — a file such as `docs/plans/roadmap.md`) and `$PROJ/docs/plans/decisions/`. No work-order file (Work order `none`, an external tracker, or the named file missing) → build the list from the decision docs and the work log (`$PROJ/docs/work-log.md` + `$PROJ/docs/work-log-archive/`) instead, and say so in the first line.
 2. Areas: pick 5–8 from the project (e.g. protection, privacy, management, stats and reports, infrastructure). When the file exists, keep its areas so versions stay comparable; a new area only for features that fit none. A scope after ":" (e.g. `features: privacy`) regenerates only that area; the other areas stay as they are.
 3. User-visible capabilities only; internal refactors and server upkeep that no user notices are left out. Each feature one line in plain English for a non-technical reader, with a status:
-   - Done: the roadmap marks it done and the code has it, or the code and owner docs show it running today (even when the roadmap lists it as an idea or something to test); done in the roadmap but not found in the code → Unclear.
-   - Planned: a roadmap task or an approved decision.
+   - Done: the work order marks it done and the code has it, or the code and owner docs show it running today (even when the work order lists it as an idea or something to test); done in the work order but not found in the code → Unclear.
+   - Planned: a work-order item or an approved decision.
    - Idea to validate: listed as an idea or something to test; parked items (kept "so nothing is lost") count here, not as Planned.
 4. No internal names, file paths, secrets or identifiers. Do not invent features; a source that is unclear → leave the feature out and list it at the end under "Unclear" with one line on why.
-5. First line: "Generated from the roadmap; do not edit by hand, regenerate after roadmap changes." Format: one `## <area>` heading per area, one `- <feature> — <status>` line per feature, `## Unclear` last.
+5. First line: "Generated from the work order; do not edit by hand, regenerate after work-order changes." No work-order file → "Generated from the decision docs and the work log (no work-order file); do not edit by hand, regenerate after changes." Format: one `## <area>` heading per area, one `- <feature> — <status>` line per feature, `## Unclear` last.
 6. Show the diff, then propose a commit message.
 
 Document in the other modes only on owner request: write `$SCRATCH/reports/explain-<slug>.md` and link it per LINKS.

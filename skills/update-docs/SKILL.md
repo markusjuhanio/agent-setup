@@ -3,7 +3,7 @@ name: update-docs
 description: >-
   Sync the owner docs (location and language per $PROJ/docs/ki/conventions.md → Owner docs;
   they live in the code repo) with the current KIs ($PROJ/docs/ki/) and codebase.
-  Use when the owner asks to update the docs or manual, when a roadmap item (or a split
+  Use when the owner asks to update the docs or manual, when a work-order item (or a split
   series of tasks) is finished, or after a full sync-kis pass. Not after a single task:
   a task updates the owner docs its plan lists.
   ALL owner-docs content MUST be in the language set there.

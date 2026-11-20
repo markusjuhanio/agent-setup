@@ -53,6 +53,10 @@ Project facts the rules and skills rely on. Skills read these sections by name: 
 - Extra rules (on top of `update-docs`): TODO or `none` (e.g. which file gets details, where each kind of change lands).
 - No style rewrites by `test-me` (only `test-me`'s wording and example improvements skip these; every factual update from code or KI changes goes in as usual): TODO or `none`.
 
+## Work order
+
+- Location: TODO — a file such as `docs/plans/roadmap.md`, an external tracker, or `none`.
+
 ## Threat model
 
 - TODO: who can reach the system and from where, what protects it, what is open on purpose. Used by `scan-infra`.

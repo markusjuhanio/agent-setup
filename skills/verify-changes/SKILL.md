@@ -90,4 +90,4 @@ The agent that made the change should not verify it: it shares the assumptions i
 
 8. **Finish**: verifier subagent → return only one line, e.g. `Change review #1: 4 findings (1 critical, 2 low, 1 style)` (#N is the round number) — counts by severity (critical, high, medium, low, style), zero counts left out (`Change review #2: no findings` when none); stop here, the parent records the result. Otherwise report the counts by severity, the most serious findings and the file path as a clickable markdown link in `file://` form (`~/agent-setup/workflow.md` LINKS), then run the `save-progress` skill to record the Verification Status (its Finalize deletes the findings file), then `~/agent-setup/scripts/review-gate.sh --mark`.
 
-This skill checks only what the change introduced; existing problems in infrastructure are for `scan-infra`. A finding the owner defers instead of fixing is recorded in `$PROJ/docs/plans/roadmap.md` (the work order).
+This skill checks only what the change introduced; existing problems in infrastructure are for `scan-infra`. A finding the owner defers instead of fixing is recorded in the work order.

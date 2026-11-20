@@ -3,7 +3,7 @@ name: sync-kis
 description: >-
   Audit codebase and synchronize Knowledge Items ($PROJ/docs/ki/) specs, domain indexes,
   and architecture references. Use when the owner runs `/sync-kis` or asks for a KI audit,
-  when a roadmap item (or a split series of tasks) is finished, or to create KIs for a new
+  when a work-order item (or a split series of tasks) is finished, or to create KIs for a new
   domain. Not after a single task: a task updates the KI modules its plan lists.
 ---
 
