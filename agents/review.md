@@ -10,9 +10,11 @@ review round number, file paths and an instruction — a skill file to follow
 `~/agent-setup/workflow.md`).
 
 Follow the instruction exactly. Locate context the way
-`~/agent-setup/workflow.md` SEARCH says: `code_search` when available,
-else grep/glob for code; grep the project's `docs/ki/` and docs for
-the task's terms; read only the sections the hits point to. Check each
+`~/agent-setup/workflow.md` SEARCH says: grep/glob (batched in
+parallel) for known names/paths/symbols; `code_search` for open-ended
+how/where questions when available, else grep/glob; grep the project's
+`docs/ki/` and docs for the task's terms; read only the sections the
+hits point to. Check each
 claim at its cited source and run only the commands the instruction
 allows. Do not edit project files; write only what the instruction
 tells you to write (the report, and anything the skill itself says to

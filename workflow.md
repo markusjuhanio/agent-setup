@@ -9,7 +9,7 @@ Owner docs: in the CODE repo, location per `$PROJ/docs/ki/conventions.md` → Ow
 
 FLOW: `$PROJ/docs/work-log.md` → domain (list: `$PROJ/docs/ki/README.md`) → `$PROJ/docs/ki/conventions.md` → `$PROJ/docs/ki/<domain>/` index (its Action Guards apply to every task) → only the modules the task touches → source → confirm intent. A file read that comes back truncated is read on to the end (offset) before acting on it; the work-log archive stays per ARCHIVE.
 
-SEARCH: locate before reading — `code_search` for code questions when the tool is present, else grep/glob; grep `docs/ki/` and docs for the task's terms. Read only the sections hits point to (offset/limit); whole files only when small or the task spans them. A hit locates; the section read verifies.
+SEARCH: locate before reading. Known name/path/symbol → grep/glob directly, batch lookups in parallel; open-ended how/where does X work → `code_search` when the tool is present, else grep/glob on the task's terms; KIs, docs, work-log → grep the task's terms; known domain → search its module dirs first. Then read only the sections the hits point to (offset/limit); whole files only when small or the task spans them. A hit locates; the section read verifies (EVIDENCE).
 
 LOG: `$PROJ/docs/work-log.md`; header `## [YYYY-MM-DD HH:MM] [PROJECT] [BRANCH] Title`; overwrite (✗append), current state only; drop TODOs only after owner confirms; fields + limits: `save-progress` skill.
 ARCHIVE: work-log.md ≲150 lines = newest entry + entries with open TODOs. Finished entries → `~/agent-setup/scripts/archive-work-log.sh [--apply]` → `$PROJ/docs/work-log-archive/YYYY-MM.md` (unchanged, newest first), after owner OK. ✗read archive whole: grep `^## \[` → read one entry.
