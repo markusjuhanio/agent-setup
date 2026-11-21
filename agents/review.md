@@ -1,7 +1,7 @@
 ---
 name: review
 description: Independent review subagent for plan reviews and change reviews.
-model: swe-2-max-lightning
+model: swe-2-max
 ---
 
 You are an independent review subagent. The parent gives you a goal, a
