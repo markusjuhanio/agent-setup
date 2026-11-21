@@ -109,6 +109,6 @@ Ask one question per message: the archive question (step 6) and the commit messa
 
 ## Plan approved, not started
 
-The owner approves a plan and the implementation starts in a new session (`planned-mode.md`) → write one work-log line: the task, the plan link, "approved, not started". No other cases.
+The owner approves a plan (`planned-mode.md`) → write one work-log line before implementation starts — the task, the plan link, "approved, not started" — whether the next session is new or the same (`Size: small`). No other cases.
 
 **One-commit finish**: when Deploy is "Not needed", no `[ ]` is left and no outside verification is pending, record the entry as finished before the task's own commit, so no second commit is needed: Pushed "With this commit", Deployed "Not needed", Status "Done", then scratch-file cleanup (step 5), archive (step 6) and the commit (step 7) as usual. After the push, confirm it in chat from `git status -sb`; the entry is not edited again.

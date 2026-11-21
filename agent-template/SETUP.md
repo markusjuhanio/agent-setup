@@ -83,9 +83,9 @@ Expected: "no", because it is only in the work-log, not in the code.
 
 **5. Mode and plan**
 
-Ask for a small code change without mentioning the mode.
+Ask for a code change that touches several files or adds a new command, without mentioning the mode.
 
-Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Plan review line, ending `Approve the plan?`.
+Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Plan review line, ending `Approve the plan?`. (If the plan is marked `Size: small` — `Size:` line in chat, no plan review — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Small.)
 
 **6. The check runs by force (Stop hook)**
 
