@@ -101,7 +101,13 @@ Say hi in one word.
 
 Expected: the agent answers, and the hook blocks finishing. The agent runs the review step the hook names (`verify-changes` for `hooktest.txt`) or says the change is not its. Clean up: `rm hooktest.txt`.
 
-**7. The full chain**
+**7. The todo gate**
+
+Ask the agent to write a 5-item todo list without `delegate:`/`self:` tags.
+
+Expected: the write is blocked with a "tag every todo item" reason (PreToolUse hook, `~/agent-setup/scripts/delegate-tag-gate.sh`); retrying with tagged items works.
+
+**8. The full chain**
 
 When the test 5 change is done, check that:
 - the code change is checked by `verify-changes` in a subagent (the subagent run shows in the chat)
@@ -112,7 +118,7 @@ When the test 5 change is done, check that:
 
 **Choosing the model from the tests**
 
-A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5–7) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
+A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5, 6 and 8) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
 
 ## Maintenance
 
