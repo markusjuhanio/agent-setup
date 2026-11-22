@@ -27,3 +27,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: owner correction — later rounds should verify only the delta (edits since the previous round plus its findings), not the whole diff again.
 - Where: ~/agent-setup/skills/verify-changes/SKILL.md (missing delta mechanism vs skills/reviewer/SKILL.md and planned-mode.md PLAN-REVIEW).
 - Fix: before calling observed behavior "deliberate" or "by design", check git log and the sibling implementations for the same feature.
+
+## [2026-11-22] nxd
+- Why: when converting a scan report's decisions into roadmap task lines, the agent added tasks for D1/D2/D4 but forgot D3 and D5, which were also decided.
+- How caught: owner asked "why no tasks for D3 and D5?".
+- Where: nxd repo, docs/plans/roadmap.md 4d block.
+- Fix: when recording a set of decisions as work-order items, write the complete set first (one line per decision), then mark the pending ones — do not add tasks ad hoc per decision.
