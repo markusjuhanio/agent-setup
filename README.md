@@ -24,7 +24,9 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
 | `planned-mode.md` | The full spec for planned tasks: plan format, review checklist, approval pipeline. |
 | `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
-| `agents/review.md` | Profile for the independent review subagent. |
+| `agents/review.md` | Profile for the independent review subagent (pins `swe-2-max`). |
+| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-flash-medium`). |
+| `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-flash-medium`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
 | `projects/` | Per-repository agent files (work logs, knowledge items). Git-ignored — stays on this machine. |
@@ -117,9 +119,9 @@ ln -sfn ~/agent-setup/global-rules.md ~/.devin/global_rules.md
 # 3. Link the skills directory
 ln -sfn ~/agent-setup/skills ~/.config/devin/skills
 
-# 4. Link the review subagent profile
+# 4. Link the subagent profiles
 mkdir -p ~/.config/devin/agents
-ln -sfn ~/agent-setup/agents/review.md ~/.config/devin/agents/review.md
+ln -sfn ~/agent-setup/agents/*.md ~/.config/devin/agents/
 ```
 
 Then merge this `hooks` block into `~/.config/devin/config.json`, keeping your other settings:

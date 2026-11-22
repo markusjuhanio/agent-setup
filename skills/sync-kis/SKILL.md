@@ -31,7 +31,7 @@ Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` a
    - Cross-reference git changes with work-log rationale to understand the intent behind code edits.
    - For newly introduced domain folders lacking a corresponding `$PROJ/docs/ki/<domain>/`, flag for new domain initialization.
 4. Per-domain scan:
-   - If changes touch 2+ domains and the tool supports subagents, start one read-only exploration subagent (in Devin: `subagent_explore`) per affected domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the changed files in that domain. Ask it to return, per KI module: changed files, what behavior changed (file:line), and KI statements the code now contradicts (quote the KI line + file:line).
+   - If changes touch 2+ domains and the tool supports subagents, start one read-only exploration subagent (in Devin: `scout`) per affected domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the changed files in that domain. Ask it to return, per KI module: changed files, what behavior changed (file:line), and KI statements the code now contradicts (quote the KI line + file:line).
    - Subagent results are leads, not facts: read every cited line yourself before editing a KI.
    - One domain, or no subagent support: do the scan directly.
 
