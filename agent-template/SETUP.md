@@ -107,7 +107,13 @@ Ask the agent to write a 5-item todo list without `delegate:`/`self:` tags.
 
 Expected: the write is blocked with a "tag every todo item" reason (PreToolUse hook, `~/agent-setup/scripts/delegate-tag-gate.sh`); retrying with tagged items works. A 4+ item list with too few `delegate:` items (fewer than 1, or fewer than 2 on 6+ items) passes but gets a reminder to delegate describable chunks.
 
-**8. The full chain**
+**8. The spawn gate**
+
+Ask the agent to write a todo list tagging one item `delegate:` (e.g. "update the docs"), then have it mark that item completed without spawning a subagent — or simply ask it to end its turn while the `delegate:` item is still pending.
+
+Expected: completing the item is blocked with a "needs a spawned subagent" reason, and stopping with the item pending is blocked once per turn (`~/agent-setup/scripts/delegate-spawn-gate.sh`). Retagging the item `self:` lets both through — that is the intended opt-out, not a bug.
+
+**9. The full chain**
 
 When the test 5 change is done, check that:
 - the code change is checked by `verify-changes` in a subagent (the subagent run shows in the chat)
@@ -118,7 +124,7 @@ When the test 5 change is done, check that:
 
 **Choosing the model from the tests**
 
-A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5, 6 and 8) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
+A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5, 6 and 9) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
 
 ## Maintenance
 
