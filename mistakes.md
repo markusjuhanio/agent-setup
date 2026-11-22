@@ -21,3 +21,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: A tcpdump -XX hex capture of both the failing and the working query, obtained only after the guesses failed, showed the difference directly.
 - Where: nxd repo, roadmap 4c fallback-resolver owner verification (probes / dnsdist / DNS4EU diagnosis).
 - Fix: When debugging a protocol behavior difference, capture and byte-diff the failing vs working wire exchange first; formulate hypotheses only from observed diffs, and test the minimal set of variables they leave open.
+
+## [2026-11-22] agent-setup
+- Why: the agent explained that verify-changes re-verifying the whole working diff each review round was a deliberate design choice, without checking git history or noticing that the reviewer and plan-review skills already had a delta-round mechanism — it treated an absent feature as intended behavior.
+- How caught: owner correction — later rounds should verify only the delta (edits since the previous round plus its findings), not the whole diff again.
+- Where: ~/agent-setup/skills/verify-changes/SKILL.md (missing delta mechanism vs skills/reviewer/SKILL.md and planned-mode.md PLAN-REVIEW).
+- Fix: before calling observed behavior "deliberate" or "by design", check git log and the sibling implementations for the same feature.
