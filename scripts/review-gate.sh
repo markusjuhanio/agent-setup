@@ -10,7 +10,7 @@
 # stay gated. In-repo mode (repo has docs/ki/conventions.md) the durable docs are
 # tracked in the code repo, so the single scan covers them; .agents/ scratch is
 # git-ignored and never gated.
-# Work-log files are left out, so save-progress alone never triggers a review.
+# Work-log files and mistakes.md are left out, so save-progress and mistake reports never trigger a review.
 # Usage: review-gate.sh          (Stop hook: reads the hook JSON on stdin)
 #        review-gate.sh --mark   (after a review: record the current changes as reviewed)
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
@@ -37,7 +37,7 @@ else
 fi
 MARK="${TMPDIR:-/tmp}/devin-review-gate-$NAME"
 if [ "$IN_REPO" = 1 ] || [ -d "$PROJ" ]; then MARK="$SCRATCH/.review-ok"; fi
-EXCLUDE=(':(exclude)docs/work-log.md' ':(exclude)docs/work-log-archive')
+EXCLUDE=(':(exclude)docs/work-log.md' ':(exclude)docs/work-log-archive' ':(exclude)mistakes.md')
 # in-repo scratch is never gated — also covers a repo whose .gitignore lacks the .agents lines
 [ "$IN_REPO" = 1 ] && EXCLUDE+=(':(exclude).agents')
 # a repo without commits diffs against the empty tree

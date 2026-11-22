@@ -30,6 +30,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
 | `projects/` | Per-repository agent files (work logs, knowledge items). Git-ignored — stays on this machine. |
+| `mistakes.md` | Log of verified agent mistakes; appended by a background worker, excluded from the review gate. |
 
 ## How it works
 
