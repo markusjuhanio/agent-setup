@@ -33,3 +33,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: owner asked "why no tasks for D3 and D5?".
 - Where: nxd repo, docs/plans/roadmap.md 4d block.
 - Fix: when recording a set of decisions as work-order items, write the complete set first (one line per decision), then mark the pending ones — do not add tasks ad hoc per decision.
+
+## [2026-11-23] nxd
+- Why: while rewriting commands/checks/debug-log.ts, the agent pasted a literal ESC (0x1b) control byte into `const ESC = '<ESC>['` instead of the escape sequence `const ESC = '\u001b';` the original code used.
+- How caught: the agent re-read its own write output seconds later; fixed with a perl one-liner before any check ran.
+- Where: nxd repo, commands/checks/debug-log.ts during roadmap-4d-P1.
+- Fix: when moving code containing escape/control characters, write them as escape sequences (\u001b) and re-read the written lines to confirm no raw control bytes landed.
