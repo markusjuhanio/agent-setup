@@ -86,7 +86,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 7. **Output Confirmation**:
    - Confirm the entry was added
-   - Show a brief summary of what was saved
+   - Walkthrough: plain-English summary of the task's changes for the owner (`~/agent-setup/workflow.md` OWNER-CHAT) — what was done and why, problems hit and how they were solved; scale to the entry: a small save gets a few lines, a finished task gets the full picture
    - If Status is "Done", output "Task finalized" prominently
    - Otherwise briefly say what is missing (open TODOs, not pushed, not deployed, unverified), and end the message with a ready prompt for a later session, in its own code block: `/resume-task <work-log entry title> — next: <the next step>` (e.g. `next: owner test step 2 on mini`)
    - Do not output the full entry (user can read the file)
@@ -106,6 +106,8 @@ When a task implements a step, item or bullet of a decision report or the work o
 7. **Commit**: propose a commit message for the work-log change and wait for the owner; commit and push per `$PROJ/docs/ki/conventions.md` → Git
 
 Ask one question per message: the archive question (step 6) and the commit message (step 7) are separate turns.
+
+Close: after the commit and push are confirmed, give the walkthrough from Procedure step 7 — the plain-English summary of everything the task changed — then "Task finalized" on its own line.
 
 ## Plan approved, not started
 
