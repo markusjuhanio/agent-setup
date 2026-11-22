@@ -3,8 +3,8 @@
 # - PreToolUse: a todo list with 4+ items must tag every item `delegate:` or `self:` —
 #   blocks the call until each item carries a tag, so the delegation decision is made
 #   up front, not skipped silently. Lists under 4 items pass untagged.
-# - PostToolUse: a 4+ item list with zero `delegate:` items passes but returns a
-#   reminder to delegate describable chunks (tests, docs, surveys).
+# - PostToolUse: a 4+ item list needs at least one `delegate:` item (two on 6+ item
+#   lists) or it gets a reminder to delegate describable chunks (tests, docs, surveys).
 # Registered in ~/.config/devin/config.json → hooks → PreToolUse + PostToolUse,
 # matcher "todo_write".
 # Stdin: hook JSON {hook_event_name, tool_input: {todos: [{content, status, ...}]}}.
@@ -24,12 +24,15 @@ contents = [(t.get("content", "") if isinstance(t, dict) else "") for t in todos
 is_tag = lambda s: re.match(r"^\s*(delegate|self)\s*:", s, re.I)
 
 if d.get("hook_event_name") == "PostToolUse":
-    if len(todos) >= 4 and not any(re.match(r"^\s*delegate\s*:", c, re.I) for c in contents):
+    need = 2 if len(todos) >= 6 else 1
+    got = sum(1 for c in contents if re.match(r"^\s*delegate\s*:", c, re.I))
+    if len(todos) >= 4 and got < need:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PostToolUse",
-            "additionalContext": ("0 items tagged delegate: — if a chunk (tests, docs, a survey) is "
-                                  "describable from the plan, tag it delegate: and spawn it in the "
-                                  "background (DELEGATE rule).")}}))
+            "additionalContext": (f"{got} of {len(todos)} items tagged delegate: — if a chunk "
+                                  "(tests, docs, a survey, server files) is describable from "
+                                  "the plan, tag it delegate: and spawn it in the background "
+                                  "(DELEGATE rule).")}}))
     sys.exit(0)
 
 # PreToolUse: every item needs a delegate:/self: tag when the list is big enough
