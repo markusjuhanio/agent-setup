@@ -1,0 +1,172 @@
+# agent-setup
+
+A layer of rules, skills, scripts and hooks that turns a general-purpose AI coding agent ([Devin](https://devin.ai)) into a disciplined engineering partner — in every repository, without copying files into each project.
+
+The agent plans before it codes, shows evidence for every claim, gets an independent review before it says "done", and asks you before anything irreversible. The same setup works in any repo on the machine.
+
+## The problem it solves
+
+AI agents are fast but unreliable by default:
+
+- they state guesses as facts,
+- they claim work is done without proof,
+- they skip review because nothing forces them to,
+- they lose all context when the session ends,
+- they happily run commands that touch production.
+
+This repo adds process around the agent: written rules it must follow, skills for recurring jobs, scripts that block it when a rule is skipped, and per-project memory so it knows your codebase.
+
+## Repository layout
+
+| Path | What it is |
+|---|---|
+| `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
+| `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
+| `planned-mode.md` | The full spec for planned tasks: plan format, review checklist, approval pipeline. |
+| `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
+| `agents/review.md` | Profile for the independent review subagent. |
+| `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
+| `agent-template/` | Templates and a guide for onboarding a new repository. |
+| `projects/` | Per-repository agent files (work logs, knowledge items). Git-ignored — stays on this machine. |
+
+## How it works
+
+### 1. Rules that are always on
+
+`global-rules.md` is linked into Devin's global rules file, so every session in every repo starts with the same non-negotiables:
+
+- **EVIDENCE** — a claim about the code counts as verified only if the agent read the file or ran the command in this session. Everything else is marked unsure.
+- **CANDOR** — the agent must push back on a bad request or a wrong assumption instead of agreeing.
+- **HALT** — one direct question when a real choice appears; no guessing on anything that matters.
+- **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the change (workflow.md).
+- **DELEGATE** — describable chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; hooks make sure a tagged chunk really spawns one.
+- **OWNER-CHAT / HANDOFF** — every message to you is short, plain English, conclusion first (workflow.md).
+
+### 2. Two ways to work
+
+Every task starts with a mode declaration:
+
+- **Direct** — questions, or changes to docs and comments only. Fast path: answer, local checks, review, handoff.
+- **Planned** — any code or config change. The agent writes a plan file first: what changes, why, risks, how you test it. A script validates the plan's structure, an independent subagent reviews it (skipped for plans marked `Size: small`), and only then does it ask "Approve the plan?".
+
+On approval the agent implements, runs its own checks, gets a second independent review (`verify-changes`, which can run tests), hands you a short list of manual test steps, and proposes an exact commit message. You approve the message; it commits. Server-side tests and deploys stay yours.
+
+### 3. Skills
+
+Skills are small procedure manuals the agent loads on demand — triggered by what you ask, not by guessing:
+
+| Skill | What it does |
+|---|---|
+| `verify-changes` | Independent subagent reviews a code change and runs the tests. |
+| `reviewer` | Same, for docs-only changes. |
+| `save-progress` | Writes session state into the project work log; finalizes finished tasks. |
+| `resume-task` | Rebuilds context for a task from the work log. |
+| `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code. |
+| `scan-infra` / `scan-workarounds` | Security scan of infra and config; finds patched-together workarounds. |
+| `qa-cases` | Turns a plan's test material into a manual QA list for Jira. |
+| `decision-report` | A strong model makes a design decision once; a cheaper model implements it later. |
+| `explain-project` / `explain-agent` | Guided tours of a codebase, or of this setup itself. |
+| `create-commit-msg` | Proposes the commit message; nothing else. |
+| `test-me` | Quizzes you on the project so you learn it (`/test`). |
+
+### 4. Enforcement: hooks and scripts
+
+The rules are not just advice — Devin hooks run shell scripts at fixed moments and can block the agent:
+
+- `delegate-tag-gate.sh` — a todo list of 4+ items must tag each item `delegate:` or `self:` up front.
+- `delegate-spawn-gate.sh` — a `delegate:` item cannot be marked done without a real subagent spawn, and the agent cannot end its turn while a `delegate:` chunk has no spawn (once per turn, like the review gate).
+- `review-gate.sh` — on every stop, if the working tree has unreviewed changes, the agent is blocked until the review step runs and records its result (once per turn, so it cannot loop).
+- `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
+- `check-plan.sh` — validates plan structure before the plan-review round.
+- `archive-work-log.sh` — moves finished work-log entries into monthly archives.
+
+The hooks are registered in `~/.config/devin/config.json`; the scripts live here, so all enforcement is versioned in git.
+
+### 5. Per-project memory
+
+Each repository gets agent files in one of two places (`workflow.md` ROOTS decides automatically):
+
+- **in-repo** — `docs/ki/` (knowledge items and conventions) plus `docs/work-log.md`, committed with the code;
+- **off-repo** — `~/agent-setup/projects/<repo name>/`, kept on this machine only.
+
+The work log is the session-to-session memory: objective, plan summary, evidence, verification status, open TODOs. New entries go on top; finished ones are archived monthly. `agent-template/SETUP.md` walks through onboarding a repo and includes a 9-step test that proves the setup actually works on your model.
+
+## The life of a planned task
+
+```
+request → plan file → check-plan.sh → plan review (subagent)
+        → "Approve the plan?" → you approve
+        → implement → local checks → verify-changes (subagent)
+        → your manual tests → commit (approved message) → push
+        → after-push tests → finalize (work log + archive)
+```
+
+You see two approval points — the plan and the commit message — plus guided test steps where only you can check (a phone, a server, a deploy).
+
+## Setup
+
+Requires Devin (Desktop or CLI), git, python3 (the gate scripts parse hook JSON) and bash. Developed on macOS; the scripts are written for bash 3.2 and BSD tools, so they also run on Linux.
+
+```bash
+# 1. Clone to ~/agent-setup — the hooks and skills reference this exact path
+git clone https://github.com/markusjuhanio/agent-setup.git ~/agent-setup
+
+# 2. Link the always-on rules into Devin's global rules file
+ln -sfn ~/agent-setup/global-rules.md ~/.devin/global_rules.md
+
+# 3. Link the skills directory
+ln -sfn ~/agent-setup/skills ~/.config/devin/skills
+
+# 4. Link the review subagent profile
+mkdir -p ~/.config/devin/agents
+ln -sfn ~/agent-setup/agents/review.md ~/.config/devin/agents/review.md
+```
+
+Then merge this `hooks` block into `~/.config/devin/config.json`, keeping your other settings:
+
+```json
+"hooks": {
+  "PreToolUse": [
+    {
+      "matcher": "^todo_write$",
+      "hooks": [
+        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-tag-gate.sh\"", "timeout": 10 },
+        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"", "timeout": 10 }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "^todo_write$",
+      "hooks": [
+        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-tag-gate.sh\"", "timeout": 10 }
+      ]
+    },
+    {
+      "matcher": "^(todo_write|run_subagent|read_subagent)$",
+      "hooks": [
+        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"", "timeout": 10 }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        { "type": "command", "command": "\"$HOME/agent-setup/scripts/review-gate.sh\"", "timeout": 15 },
+        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"", "timeout": 15 }
+      ]
+    }
+  ]
+}
+```
+
+Finally, onboard each repository: open it in Devin and ask "May agent files be added to the repo?" — the answer picks the in-repo or off-repo layout. Then follow [`agent-template/SETUP.md`](agent-template/SETUP.md): copy the templates, fill in the project facts, run `sync-kis`, and run the built-in 9-step test to confirm everything loads.
+
+## Design principles
+
+- **Evidence over confidence.** Unsure is said out loud; nothing is filled in.
+- **Independent review.** The agent that writes the code never marks its own work reviewed — a separate subagent does, and a hook enforces it.
+- **The owner keeps the decisions.** Plans, commit messages, server tests and deploys need your approval.
+- **Plain language.** Everything you read — chat, plans, reports — is short, common-word English.
+- **Everything is files.** Rules are markdown, skills are markdown, gates are bash. Auditable, diffable, versioned — no hidden prompt magic.
