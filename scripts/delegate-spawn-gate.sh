@@ -8,6 +8,15 @@
 #              (each consumed one spawn; counts keep duplicate items apart)
 #   delegate = latest applied todo_write's delegate:-tagged items
 #              [{content, status}] — a list, so identical items count twice
+#   items    = contents of every applied todo_write (any tag) — an all-self
+#              write whose tag-stripped contents overlap the known ones by less
+#              than half is a subagent's own list (hook events share the parent's
+#              session_id): ignored, so a subagent cannot wipe the parent's
+#              delegate state. Residuals: a foreign list sharing half or more of
+#              its items is admitted (self-heals on the parent's next write);
+#              a parent all-self rewrite keeping less than half known contents
+#              is ignored too — escapes: a pure retag write or an empty
+#              todos: [] write, which clears delegate.
 #   seen_todos = a todo_write has been applied this session (gates spawns:
 #              planning survey spawns before the first todo list do not fund
 #              implementation chunks)
@@ -50,6 +59,7 @@ def load():
     st.setdefault("spawns", 0)
     st.setdefault("done", {})
     st.setdefault("delegate", [])
+    st.setdefault("items", [])
     st.setdefault("seen_todos", False)
     return st
 
@@ -64,6 +74,9 @@ def delegate_items(todos):
     return [(t.get("content") or "", t.get("status") or "pending")
             for t in todos
             if isinstance(t, dict) and re.match(r"^\s*delegate\s*:", t.get("content") or "", re.I)]
+
+def strip_tag(content):
+    return re.sub(r"^\s*(?:delegate|self)\s*:", "", content, flags=re.I).strip()
 
 def block(reason):
     print(json.dumps({"decision": "block", "reason": reason}))
@@ -104,11 +117,19 @@ if tool == "todo_write" and event in ("PreToolUse", "PostToolUse"):
     # PostToolUse: only an applied todo_write may change state
     if not (d.get("tool_response") or {}).get("success"):
         sys.exit(0)
+    all_contents = {(t.get("content") or "") for t in todos if isinstance(t, dict)}
+    known = set(st.get("items", []))
+    if st.get("seen_todos") and known and all_contents and not items:
+        inc = {strip_tag(c) for c in all_contents}
+        overlap = inc & {strip_tag(c) for c in known}
+        if len(overlap) * 2 < len(inc):
+            sys.exit(0)   # foreign write (subagent's own list): leave state alone
     done = dict(st.get("done", {}))
     for c, n in completed.items():
         done[c] = max(done.get(c, 0), n)
     st["done"] = done
     st["delegate"] = [{"content": c, "status": s} for c, s in items]
+    st["items"] = sorted(known | all_contents)
     st["seen_todos"] = True
     save(st)
     sys.exit(0)
@@ -129,7 +150,8 @@ if event == "Stop":
                f"completed, {max(available, 0)} spawn(s) left for pending work): {shown}. "
                "Spawn them with run_subagent (background for parallel chunks), or retag "
                "self: the ones the main agent should do — retag self: too while a chunk's "
-               "inputs do not exist yet (DELEGATE rule)."))
+               "inputs do not exist yet; an empty todos: [] write also clears them "
+               "(DELEGATE rule)."))
     sys.exit(0)
 
 sys.exit(0)
