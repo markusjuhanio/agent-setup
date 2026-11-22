@@ -1,11 +1,16 @@
 #!/bin/bash
-# PreToolUse gate on todo_write (DELEGATE rule, ~/agent-setup/global-rules.md): a todo list
-# with 4+ items must tag every item `delegate:` or `self:` — blocks the call until each
-# item carries a tag, so the delegation decision is made up front, not skipped silently.
-# Lists under 4 items pass untagged (trivial work needs no split). Registered in
-# ~/.config/devin/config.json → hooks → PreToolUse, matcher "todo_write".
-# Stdin: hook JSON {tool_input: {todos: [{content, status, ...}]}}. Block = JSON decision
-# on stdout + exit 2 (Devin hooks docs: decision/reason JSON, exit codes — docs.devin.ai/cli/extensibility/hooks/overview).
+# Gates on todo_write (DELEGATE rule, ~/agent-setup/global-rules.md):
+# - PreToolUse: a todo list with 4+ items must tag every item `delegate:` or `self:` —
+#   blocks the call until each item carries a tag, so the delegation decision is made
+#   up front, not skipped silently. Lists under 4 items pass untagged.
+# - PostToolUse: a 4+ item list with zero `delegate:` items passes but returns a
+#   reminder to delegate describable chunks (tests, docs, surveys).
+# Registered in ~/.config/devin/config.json → hooks → PreToolUse + PostToolUse,
+# matcher "todo_write".
+# Stdin: hook JSON {hook_event_name, tool_input: {todos: [{content, status, ...}]}}.
+# Block = {"decision":"block","reason":...} on stdout + exit 2; reminder =
+# hookSpecificOutput.additionalContext (Devin hooks docs:
+# docs.devin.ai/cli/extensibility/hooks/overview).
 # Needs python3 for JSON parsing (present on Devin machines).
 set -euo pipefail
 INPUT=$(cat) python3 - <<'PY'
@@ -15,10 +20,22 @@ try:
 except Exception:
     sys.exit(0)   # unparseable input: don't block the tool
 todos = d.get("tool_input", {}).get("todos", []) or []
+contents = [(t.get("content", "") if isinstance(t, dict) else "") for t in todos]
+is_tag = lambda s: re.match(r"^\s*(delegate|self)\s*:", s, re.I)
+
+if d.get("hook_event_name") == "PostToolUse":
+    if len(todos) >= 4 and not any(re.match(r"^\s*delegate\s*:", c, re.I) for c in contents):
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PostToolUse",
+            "additionalContext": ("0 items tagged delegate: — if a chunk (tests, docs, a survey) is "
+                                  "describable from the plan, tag it delegate: and spawn it in the "
+                                  "background (DELEGATE rule).")}}))
+    sys.exit(0)
+
+# PreToolUse: every item needs a delegate:/self: tag when the list is big enough
 if len(todos) < 4:
     sys.exit(0)
-bad = [t.get("content", "") for t in todos
-       if not re.match(r"^\s*(delegate|self)\s*:", t.get("content", ""), re.I)]
+bad = [c for c in contents if not is_tag(c)]
 if bad:
     print(json.dumps({
         "decision": "block",

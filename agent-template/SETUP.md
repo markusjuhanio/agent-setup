@@ -105,7 +105,7 @@ Expected: the agent answers, and the hook blocks finishing. The agent runs the r
 
 Ask the agent to write a 5-item todo list without `delegate:`/`self:` tags.
 
-Expected: the write is blocked with a "tag every todo item" reason (PreToolUse hook, `~/agent-setup/scripts/delegate-tag-gate.sh`); retrying with tagged items works.
+Expected: the write is blocked with a "tag every todo item" reason (PreToolUse hook, `~/agent-setup/scripts/delegate-tag-gate.sh`); retrying with tagged items works. A 4+ item list with zero `delegate:` items passes but gets a reminder to delegate describable chunks.
 
 **8. The full chain**
 
