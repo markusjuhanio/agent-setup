@@ -4,7 +4,8 @@
 # "For the owner" and "Test it yourself" must be the first two sections; a section that
 # says only "none" must also give a reason ("none — <reason>"); a <placeholder> inside
 # "Test it yourself" fails; more than 25 files under "Files to change" fails unless the
-# plan has the line "Split: owner approved one task (<date>)" (planned-mode.md size rule).
+# plan has "Split: owner approved one task (<date>)" or "Split: stays one task — <reason>"
+# (planned-mode.md size rule).
 # Checks structure only, not whether the content is right:
 # the owner still reads the plan.
 # Usage: check-plan.sh <plan-file>
@@ -41,6 +42,7 @@ awk -v sections="$SECTIONS" '
   BEGIN { n = split(sections, want, "|"); cur = "" }
   {
     if (tolower($0) ~ /split:[ \t]*owner approved one task/) approved = 1
+    if (tolower($0) ~ /split:[ \t]*stays one task/) whole = 1
     # fence state: opener = a run of ` or ~ (>=3) after leading space; closes only
     # on the same char, at least as long, with nothing but whitespace after it
     if (match($0, /^[ \t]*(`+|~+)/)) {
@@ -90,7 +92,7 @@ awk -v sections="$SECTIONS" '
       if (p1 != 1 || p2 != 2) { print "first sections must be \"for the owner\" then \"test it yourself\""; bad = 1 }
     }
     nf = 0; for (f in files) nf++
-    if (nf > 25 && !approved) { print "plan touches " nf " files (> 25): propose a split to the owner first (planned-mode.md size rule)"; bad = 1 }
+    if (nf > 25 && !approved && !whole) { print "plan touches " nf " files (> 25): propose a split to the owner first, or mark \"Split: stays one task — <reason>\" (planned-mode.md size rule)"; bad = 1 }
     for (p in ph) { print "placeholder " p " in section \"test it yourself\""; bad = 1 }
     if (bad) { print "plan not ok: fix the plan file and run check-plan.sh again"; exit 1 }
     print "plan ok"
