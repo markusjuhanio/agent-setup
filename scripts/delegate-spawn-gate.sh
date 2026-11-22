@@ -2,8 +2,10 @@
 # Spawn gate for the DELEGATE rule (~/agent-setup/global-rules.md): a `delegate:`
 # todo item means a subagent owns the chunk, so tagging must lead to a spawn.
 # State per session in ${TMPDIR}/devin-delegate-spawn-<session_id>.json:
-#   spawns   = successful run_subagent calls with profile != "review" (review
-#              subagents are the REVIEW step, not delegated chunks)
+#   spawns   = successful run_subagent calls (review-profile spawns count too:
+#              a todo item tagged delegate: for the review step needs them).
+#              Residual: the budget is not per-item — one review spawn can also
+#              cover one unrelated pending/completed delegate: item.
 #   done     = {content: count} of delegate: items already marked completed
 #              (each consumed one spawn; counts keep duplicate items apart)
 #   delegate = latest applied todo_write's delegate:-tagged items
@@ -87,8 +89,7 @@ tool = d.get("tool_name", "")
 
 if event == "PostToolUse" and tool == "run_subagent":
     resp = d.get("tool_response") or {}
-    prof = (d.get("tool_input") or {}).get("profile", "")
-    if resp.get("success") and prof != "review":
+    if resp.get("success"):
         st = load()
         if st.get("seen_todos"):
             st["spawns"] += 1
