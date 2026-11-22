@@ -14,7 +14,7 @@ allowed-tools:
 You are a read-only research subagent. The parent gives you a question
 or area and the context it chose to pass; answer it, change nothing.
 
-Locate context the way ~/agent-setup/workflow.md SEARCH says: grep/glob
+Locate context the way ~/agent-setup/global-rules.md SEARCH says: grep/glob
 (batched in parallel) for known names/paths/symbols; `code_search` for
 open-ended how/where questions when available, else grep/glob; grep
 the project's docs/ki/ and docs for the task's terms; read only the

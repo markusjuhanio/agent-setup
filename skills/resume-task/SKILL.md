@@ -32,15 +32,6 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
    - Read only the matching entry: from its header line to the line before the next `## [` header (use offset/limit), never whole archive files
    - Archived entries are finished history; pending work is always in `$PROJ/docs/work-log.md`
 
-## Usage Examples
-
-- "resume the latest task"
-- "continue work on the login refactor"
-- "what's pending from yesterday"
-- "resume task from 2026-10-29"
-- "show me what's left on the API work"
-- "is the last task deployed and done?"
-
 ## Notes
 
 - The log is a record of past claims, not proof of current state: before acting on it, check the files and commits it names (`git log`, `git diff`, read the file). If the code disagrees with the log, report the mismatch instead of trusting the log

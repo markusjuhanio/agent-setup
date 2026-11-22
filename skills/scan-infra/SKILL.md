@@ -197,16 +197,5 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 ## Notes
 
-- Always read the actual configuration files to understand context before flagging issues
-- Use ref_snippet tags to reference specific problematic lines
-- Consider the threat model in Ground rules
-- Distinguish between requirements and recommendations
 - If no security issues found, still generate a report stating "No critical or high severity issues found". A short report is a valid result: never pad it with generic checklist items to look thorough
-- Focus on actionable findings with clear remediation steps
-- Respect the operational context - some "insecure" settings may be intentional
-- ALWAYS verify findings before reporting to avoid false positives
-- Check for system-level configs, defaults, and compensating controls
-- When suggesting fixes, keep them minimal and simple - avoid over-engineering solutions
-- This skill scans for EXISTING bugs and security issues in infrastructure code and configs
-- Use verify-changes to check only NEWLY introduced bugs from recent git changes
 - Findings the owner defers to later are recorded in the work order, not only in the report

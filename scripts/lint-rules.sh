@@ -15,11 +15,6 @@ while IFS= read -r f; do
   out=$(LC_ALL=C awk 'length($0) > 1800 { printf "%s:%d: %d bytes (line over 1800)\n", FILENAME, NR, length($0) }' "$f")
   if [ -n "$out" ]; then printf '%s\n' "$out"; bad=1; fi
 done < <(find "$DIR" -name '*.md' -not -path '*/.git/*' -not -path '*/projects/*' | sort)
-# the SEARCH rule lives in both rule files and must stay identical
-s1=$(grep '^SEARCH:' "$DIR/global-rules.md" | head -n 1 || true)
-s2=$(grep '^SEARCH:' "$DIR/workflow.md" | head -n 1 || true)
-if [ "$s1" != "$s2" ]; then
-  printf '%s\n' "SEARCH rule differs between global-rules.md and workflow.md"
-  bad=1
-fi
+# the SEARCH rule must stay in global-rules.md: agents/*.md point subagents to it
+grep -q '^SEARCH:' "$DIR/global-rules.md" || { printf '%s\n' "SEARCH rule missing from global-rules.md"; bad=1; }
 if [ "$bad" = 0 ]; then echo "rules ok"; else exit 1; fi
