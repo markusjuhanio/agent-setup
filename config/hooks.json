@@ -1,0 +1,70 @@
+{
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/plain-english-reminder.sh\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "^todo_write$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/delegate-tag-gate.sh\"",
+          "timeout": 10
+        },
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "PostToolUse": [
+    {
+      "matcher": "^todo_write$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/delegate-tag-gate.sh\"",
+          "timeout": 10
+        }
+      ]
+    },
+    {
+      "matcher": "^(todo_write|run_subagent|read_subagent)$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"",
+          "timeout": 10
+        }
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/review-gate.sh\"",
+          "timeout": 15
+        },
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"",
+          "timeout": 15
+        }
+      ]
+    }
+  ]
+}

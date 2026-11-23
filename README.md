@@ -28,6 +28,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-medium`). |
 | `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-flash-medium`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
+| `config/` | Canonical Devin hooks block, merged into `~/.config/devin/config.json` by `scripts/sync-devin-config.sh`. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
 | `projects/` | Per-repository agent files (work logs, knowledge items). Git-ignored — stays on this machine. |
 | `mistakes.md` | Log of verified agent mistakes; appended, committed and pushed by a background worker, excluded from the review gate. |
@@ -83,7 +84,7 @@ The rules are not just advice — Devin hooks run shell scripts at fixed moments
 - `check-plan.sh` — validates plan structure before the plan-review round.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
 
-The hooks are registered in `~/.config/devin/config.json`; the scripts live here, so all enforcement is versioned in git.
+The hooks are registered in `~/.config/devin/config.json`. The wiring lives here as `config/hooks.json` — `scripts/sync-devin-config.sh` merges it into Devin's config — so the wiring and the scripts are all versioned in git. A `UserPromptSubmit` hook also injects a plain-English reminder into every prompt.
 
 ### 5. Per-project memory
 
@@ -108,7 +109,7 @@ You see two approval points — the plan and the commit message — plus guided 
 
 ## Setup
 
-Requires Devin (Desktop or CLI), git, python3 (the gate scripts parse hook JSON) and bash. Developed on macOS; the scripts are written for bash 3.2 and BSD tools, so they also run on Linux.
+Requires Devin (Desktop or CLI), git, python3 (the gate scripts parse hook JSON), jq (`sync-devin-config.sh`) and bash. Developed on macOS; the scripts are written for bash 3.2 and BSD tools, so they also run on Linux.
 
 ```bash
 # 1. Clone to ~/agent-setup — the hooks and skills reference this exact path
@@ -125,43 +126,11 @@ mkdir -p ~/.config/devin/agents
 ln -sfn ~/agent-setup/agents/*.md ~/.config/devin/agents/
 ```
 
-Then merge this `hooks` block into `~/.config/devin/config.json`, keeping your other settings:
+Then sync the hooks into `~/.config/devin/config.json` (keeps your other settings; run again after any pull that changes `config/hooks.json`):
 
-```json
-"hooks": {
-  "PreToolUse": [
-    {
-      "matcher": "^todo_write$",
-      "hooks": [
-        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-tag-gate.sh\"", "timeout": 10 },
-        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"", "timeout": 10 }
-      ]
-    }
-  ],
-  "PostToolUse": [
-    {
-      "matcher": "^todo_write$",
-      "hooks": [
-        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-tag-gate.sh\"", "timeout": 10 }
-      ]
-    },
-    {
-      "matcher": "^(todo_write|run_subagent|read_subagent)$",
-      "hooks": [
-        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"", "timeout": 10 }
-      ]
-    }
-  ],
-  "Stop": [
-    {
-      "matcher": "",
-      "hooks": [
-        { "type": "command", "command": "\"$HOME/agent-setup/scripts/review-gate.sh\"", "timeout": 15 },
-        { "type": "command", "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"", "timeout": 15 }
-      ]
-    }
-  ]
-}
+```bash
+# 5. Merge config/hooks.json into Devin's config
+~/agent-setup/scripts/sync-devin-config.sh
 ```
 
 Finally, onboard each repository: open it in Devin and ask "May agent files be added to the repo?" — the answer picks the in-repo or off-repo layout. Then follow [`agent-template/SETUP.md`](agent-template/SETUP.md): copy the templates, fill in the project facts, run `sync-kis`, and run the built-in 9-step test to confirm everything loads.
