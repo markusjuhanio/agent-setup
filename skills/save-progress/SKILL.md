@@ -86,7 +86,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 7. **Output Confirmation**:
    - Confirm the entry was added
-   - Walkthrough: plain-English summary of the task's changes for the owner (`~/agent-setup/workflow.md` OWNER-CHAT) — what was done and why, problems hit and how they were solved; scale to the entry: a small save gets a few lines, a finished task gets the full picture
+   - Walkthrough: always print a plain-English summary of the task's changes for the owner (`~/agent-setup/workflow.md` OWNER-CHAT) — what was done and why, problems hit and how they were solved; scale to the entry: a small save gets a few lines, a finished task gets the full picture
    - If Status is "Done", output "Task finalized" prominently
    - Otherwise briefly say what is missing (open TODOs, not pushed, not deployed, unverified), and end the message with a ready prompt for a later session, in its own code block: `/resume-task <work-log entry title> — next: <the next step>` (e.g. `next: owner test step 2 on mini`)
    - Do not output the full entry (user can read the file)
@@ -107,10 +107,10 @@ When a task implements a step, item or bullet of a decision report or the work o
 
 Ask one question per message: the archive question (step 6) and the commit message (step 7) are separate turns.
 
-Close: after the commit and push are confirmed, give the walkthrough from Procedure step 7 — the plain-English summary of everything the task changed — then "Task finalized" on its own line.
+Close: after the commit and push are confirmed, always print the final walkthrough from Procedure step 7 — the plain-English summary of everything the task changed — then "Task finalized" on its own line.
 
 ## Plan approved, not started
 
-The owner approves a plan (`planned-mode.md`) → write one work-log line before implementation starts — the task, the plan link, "approved, not started" — whether the next session is new or the same (`Size: small`). No other cases.
+The owner approves a plan (`planned-mode.md`) → write one work-log line before implementation starts — the task, the plan link, "approved, not started" — whether the next session is new or the same (`Complexity: 1-3`). No other cases.
 
 **One-commit finish**: when Deploy is "Not needed", no `[ ]` is left and no outside verification is pending, record the entry as finished before the task's own commit, so no second commit is needed: Pushed "With this commit", Deployed "Not needed", Status "Done", then scratch-file cleanup (step 5), archive (step 6) and the commit (step 7) as usual. After the push, confirm it in chat from `git status -sb`; the entry is not edited again.

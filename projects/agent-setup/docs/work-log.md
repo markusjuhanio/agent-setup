@@ -1,5 +1,45 @@
 # Work Log
 
+## [2026-11-23 12:25] [agent-setup] [main] Complexity score and earlier walkthroughs
+
+**Objective & Rationale**: Replace the binary small-plan marker with a 1-10 complexity score so the owner can choose an implementation model, and show plain-English walkthroughs before finalization.
+
+**Implementation Plan Summary**:
+- Plan approved, not started: `plans/complexity-score.md` (Complexity 6/10 → normal pipeline); plan review #3 no findings (`reports/plan-review-complexity-score-r3.md`).
+- Replace `Size: small` with `Complexity: N/10 — <reason>`; scores 1-3 keep same-session implementation and skip plan-review subagents.
+- Require the score in `check-plan.sh`; add walkthrough output to HANDOFF and make save-progress print it consistently.
+
+**Walkthrough Summary**:
+- Plan written, checked, and independently reviewed through three rounds; all findings fixed.
+- Replaced `Size: small` with `Complexity: N/10` in the planning rules, plan chat, setup guide, README and progress skill.
+- Added a plain-English walkthrough requirement to implementation handoffs; progress saves and finalization now state it must print.
+- `check-plan.sh` now rejects plans without a valid complexity line.
+
+**Evidence**:
+- Verified: `scripts/check-plan.sh plans/complexity-score.md` printed `plan ok` this session.
+- Verified: plan-review reports for rounds 1-3 were read this session; round 3 reported no findings.
+- Verified: temp-copy validator tests passed — valid plan `plan ok`; missing complexity line failed with the expected message; `bash -n` clean; `lint-rules.sh` printed `rules ok`.
+- Verified: independent change review #1 reported no findings (`reports/verification-findings.md`).
+
+**Execution Rules**: commit messages via create-commit-msg; commit only after owner approval; implementation follows the approved plan.
+
+**Current Status / TODOs**:
+- [x] Plan approved after independent review
+- [x] Implement the complexity score and walkthrough changes
+- [x] Run local validation and independent change review
+- [ ] Hand off with commit proposal
+
+**Blockers**: None
+
+**Files Modified**: `README.md`, `agent-template/SETUP.md`, `planned-mode.md`, `scripts/check-plan.sh`, `skills/save-progress/SKILL.md`, `workflow.md`, this work-log; scratch: `plans/complexity-score*.md`, `reports/plan-review-complexity-score-r*.md`, `reports/verification-findings.md`, `reports/verification-prev.diff`
+**Plan**: `plans/complexity-score.md`
+**Git Context**: None
+
+**Verification Status**: Verified - No Issues
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: In progress
+
 ## [2026-11-22 20:59] [agent-setup] [main] Trim agent files (Option B + one SEARCH copy + drop Antigravity)
 
 **Objective & Rationale**: Fewer tokens per session from the agent-rule files, same behavior — decision report Option B plus owner answers: one SEARCH copy, `test-me` stays user-only, Antigravity rules removed.
