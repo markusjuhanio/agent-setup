@@ -24,8 +24,8 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
 | `planned-mode.md` | The full spec for planned tasks: plan format, review checklist, approval pipeline. |
 | `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
-| `agents/review.md` | Profile for the independent review subagent (pins `swe-2-max`). |
-| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-flash-medium`). |
+| `agents/review.md` | Profile for the independent review subagent (pins `swe-2-high`). |
+| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-medium`). |
 | `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-flash-medium`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
