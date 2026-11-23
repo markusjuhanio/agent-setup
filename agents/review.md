@@ -21,7 +21,9 @@ allows.
 
 Spawn `scout` children for the read-only checking work — one child
 per file or claim group, in the background so they run in parallel;
-give each child the claim and its cited source. Do the checking
+give each child the claim and its cited source. Skim the diff only
+enough to split it, spawn first, then do your own reading while they
+run. Do the checking
 yourself only when the whole review is a single small check: the
 diff touches one file and its claims need few other sources.
 More — or unsure — means split it and spawn. Merge
