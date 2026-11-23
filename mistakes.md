@@ -51,3 +51,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: the commit output listed an extra file ("4 files changed", including the rename) that was not part of the intended change.
 - Where: nxd repo, finalize commit 735aedc; parallel P6 work had staged `server/unbound/pi-hole.conf → resolver.conf`.
 - Fix: before committing, run `git diff --staged --name-only` and check the staged set contains only the intended files; if foreign files are staged, unstage them or commit with `git commit <files>` only.
+
+## [2026-11-23] agent-setup
+- Why: the main agent answered a technical comparison with jargon ("wall-clock lever", "serial merge path", "unbounded context cost") despite the LANGUAGE rule requiring plain English.
+- How caught: owner pushback — "why did u not answer in plain english?".
+- Where: chat answers in this CLI session, especially technical explanations.
+- Fix: re-scan the draft for jargon terms before sending and swap each for a common word.
