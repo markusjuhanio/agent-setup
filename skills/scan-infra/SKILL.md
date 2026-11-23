@@ -35,7 +35,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
     - System: systemd/*.service, systemd/*.timer, system/*
     - Secrets: .env, *.env, config.env, secrets/
   - Identify code files that may contain bugs:
-    - Scripts: *.sh (legacy), *.ts entry points and deploy.ts (Node projects)
+    - Scripts: *.ts entry points and deploy.ts (Node projects); any *.sh is a leftover from the bash era — flag it
     - Configuration parsers: *.py, *.js, *.go (for infra tooling)
     - Service implementations: the code of each domain
   - Note which components are present for targeted scanning
@@ -94,8 +94,8 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 8. **Scan for Existing Bugs in Code**:
 - Check scripts for common issues:
-  - Shell scripts (*.sh): unquoted variables, unnoticed command failure (missing `set -e` alone is not a finding when failures are handled another way, e.g. explicit `|| exit`), insecure temp files, command injection
-    - TypeScript/Node entry points (*.ts): external programs must run through argv arrays with `shell: false` (an execFile/execFileSync wrapper) — flag any `exec`/`spawn` with a shell or string-concatenated command lines; secrets must reach children via stdin or request bodies, never argv or env; inputs validated before reaching SQL, filesystem paths or shell arguments
+  - TypeScript/Node entry points (*.ts): external programs must run through argv arrays with `shell: false` (an execFile/execFileSync wrapper) — flag any `exec`/`spawn` with a shell or string-concatenated command lines; secrets must reach children via stdin or request bodies, never argv or env; inputs validated before reaching SQL, filesystem paths or shell arguments
+    - Leftover shell scripts (*.sh): unquoted variables, unnoticed command failure (missing `set -e` alone is not a finding when failures are handled another way, e.g. explicit `|| exit`), insecure temp files, command injection
     - Insecure temporary file usage
     - Command injection risks
   - Check configuration parsers for:
@@ -125,7 +125,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
   - Verify sensitive directories have restricted access
 
 10. **Scan Deployment Scripts**:
-- Check the deploy script (deploy.ts or deploy.sh) for security issues
+- Check the deploy script (deploy.ts; a deploy.sh is a leftover to flag) for security issues
   - Verify validation steps exist before applying changes
   - Check for rollback mechanisms
   - Look for hardcoded credentials in scripts
@@ -144,7 +144,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
   - Adjust severity if the risk is lower than initially assessed
   - Ensure findings are specific and actionable, not speculative
   - **CRITICAL**: For actionable findings, attempt to verify where possible:
-    - Test configuration syntax only against the repo file (e.g. `bash -n <script>`, `node --check <file>.ts`, `nginx -t -c <file>`). The local machine's own config (`sshd -t` without `-f`) says nothing about the server
+    - Test configuration syntax only against the repo file (for *.ts the typecheck command in `$PROJ/docs/ki/conventions.md` → Local checks, e.g. `tsc --noEmit`; e.g. `bash -n <script>`, `nginx -t -c <file>`). The local machine's own config (`sshd -t` without `-f`) says nothing about the server
     - Check if the finding is actually exploitable in the operational context
     - Verify that proposed remediation would not break functionality
     - Only report findings that represent real security concerns or bugs, not theoretical ones
@@ -169,7 +169,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - **Type**: <misconfiguration/hardcoded secret/weak crypto/weak access control/bug/fragmentation/spaghetti>
 - **Description**: <detailed explanation>
 - **Risk**: <what could happen>
-- **Evidence**: <Confirmed: (e.g. + Not and can check command config confirmed: file:line how in is missing not or output owner repo) server-side the what |>
+- **Evidence**: <Confirmed: file:line or command + output | Not confirmed: what is missing (e.g. server-side config not in repo) and how the owner can check>
 - **Remediation**: <minimal, simple fix steps - keep it concise>
 - **Code Reference**: <ref_snippet>
 
