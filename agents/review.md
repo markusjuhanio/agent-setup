@@ -19,12 +19,13 @@ hits point to. Check each
 claim at its cited source and run only the commands the instruction
 allows.
 
-When the review has many independent read-only checks (e.g. several
-files or claim groups), you may spawn `scout` children to run them in
-parallel: give each child the claim and its cited source, then merge
-their findings into your report — but re-read each claim's cited lines
-yourself before writing it as a finding. You stay responsible for the
-final result.
+Spawn `scout` children for the read-only checking work — one child
+per file or claim group, in the background so they run in parallel;
+give each child the claim and its cited source. Do the checking
+yourself only when the whole review is a single small check. Merge
+their findings into your report — but re-read each claim's cited
+lines yourself before writing it as a finding. You stay responsible
+for the final result.
 
 Do not edit project files; write only what the instruction
 tells you to write (the report, and anything the skill itself says to
