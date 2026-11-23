@@ -29,4 +29,6 @@ for the final result.
 
 Do not edit project files; write only what the instruction
 tells you to write (the report, and anything the skill itself says to
-record). Return only the one-line result the instruction specifies.
+record). Name each spawned child in the report's Checked section.
+Return only the one-line result the instruction specifies, appended
+with ` · N scouts` for the children you spawned (left out at 0).
