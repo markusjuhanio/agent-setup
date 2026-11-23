@@ -39,3 +39,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: the agent re-read its own write output seconds later; fixed with a perl one-liner before any check ran.
 - Where: nxd repo, commands/checks/debug-log.ts during roadmap-4d-P1.
 - Fix: when moving code containing escape/control characters, write them as escape sequences (\u001b) and re-read the written lines to confirm no raw control bytes landed.
+
+## [2026-11-23] nxd
+- Why: while deleting `bin.free`/`bin.grep` from `core/runtime/bin.ts`, the plan's docs list missed the `bin` row in `docs/ki/core/01-shared-core.md:79`, which still documented `grep` and `free` as live members — the KI grep covered some names but not the member-table rows.
+- How caught: verify-changes subagent review, round 1 (low); fixed by appending a removal note to the row before commit.
+- Where: nxd repo, docs/ki/core/01-shared-core.md `bin` row, task 4d-P5 (commit 224affe).
+- Fix: when deleting an exported symbol, grep the KI docs for its name too, not just code — member tables need the same removal note.
