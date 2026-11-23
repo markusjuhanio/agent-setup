@@ -65,7 +65,7 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 | `save-progress` | Writes session state into the project work log; finalizes finished tasks. |
 | `resume-task` | Rebuilds context for a task from the work log. |
 | `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code. |
-| `scan-infra` / `scan-workarounds` | Security scan of infra and config; finds patched-together workarounds. |
+| `scan-infra`| General security scan of infra and config, looks as well for bugs and potential improvements.|
 | `qa-cases` | Turns a plan's test material into a manual QA list for Jira. |
 | `decision-report` | A strong model makes a design decision once; a cheaper model implements it later. |
 | `explain-project` / `explain-agent` | Guided tours of a codebase, or of this setup itself. |
