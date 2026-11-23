@@ -204,7 +204,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - Report number of findings by severity
   - Provide path to findings file
   - Highlight most critical issues
-  - Ask if user wants remediation suggestions or a separate fix skill
+  - End with the handoff line: "To fix findings: new session: plan fixes from <report path>."
 
 ## Notes
 
