@@ -45,3 +45,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: verify-changes subagent review, round 1 (low); fixed by appending a removal note to the row before commit.
 - Where: nxd repo, docs/ki/core/01-shared-core.md `bin` row, task 4d-P5 (commit 224affe).
 - Fix: when deleting an exported symbol, grep the KI docs for its name too, not just code — member tables need the same removal note.
+
+## [2026-11-23] nxd
+- Why: running `git add <specific files>` then `git commit` committed a file belonging to a different in-flight task — `git add` does not clear the index, and a rename belonging to another task was already staged (status showed "RM"), so the commit included it.
+- How caught: the commit output listed an extra file ("4 files changed", including the rename) that was not part of the intended change.
+- Where: nxd repo, finalize commit 735aedc; parallel P6 work had staged `server/unbound/pi-hole.conf → resolver.conf`.
+- Fix: before committing, run `git diff --staged --name-only` and check the staged set contains only the intended files; if foreign files are staged, unstage them or commit with `git commit <files>` only.
