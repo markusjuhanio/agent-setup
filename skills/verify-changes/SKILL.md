@@ -50,7 +50,7 @@ The agent that made the change should not verify it: it shares the assumptions i
 
 2. **Context**: the newest `$PROJ/docs/work-log.md` entry (objective, files, git context) and the plan file it names. Judge whether a change is intended against the goal, not against the log's claims.
 
-3. **Analyze**: read each changed file and its callers or neighbours — for the read-only checking, spawn `scout` children (one per file or claim group, in the background) with the claim and its cited source; re-read the cited lines yourself before writing a finding; command and test runs stay with you. Look for bugs, regressions (changed interfaces with callers not updated, changed behavior that something depends on) and security problems, using the Ground rules list for this kind of code.
+3. **Analyze**: read each changed file and its callers or neighbours — for the read-only checking, spawn `scout` children (one per file or claim group, in the background) with the claim and its cited source; re-read the cited lines yourself before writing a finding; do the checking yourself only when the whole review is a single small check (the diff touches one file and its claims need few other sources); more — or unsure — means split it and spawn; command and test runs stay with you. Look for bugs, regressions (changed interfaces with callers not updated, changed behavior that something depends on) and security problems, using the Ground rules list for this kind of code.
 
 4. **Repo checklist**:
    - Every line under `$PROJ/docs/ki/conventions.md` → Repo checklist (mistakes that have happened in this repo) that applies to the changed files

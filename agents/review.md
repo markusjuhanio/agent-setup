@@ -22,7 +22,9 @@ allows.
 Spawn `scout` children for the read-only checking work — one child
 per file or claim group, in the background so they run in parallel;
 give each child the claim and its cited source. Do the checking
-yourself only when the whole review is a single small check. Merge
+yourself only when the whole review is a single small check: the
+diff touches one file and its claims need few other sources.
+More — or unsure — means split it and spawn. Merge
 their findings into your report — but re-read each claim's cited
 lines yourself before writing it as a finding. You stay responsible
 for the final result.
