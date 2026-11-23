@@ -57,3 +57,15 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: owner pushback — "why did u not answer in plain english?".
 - Where: chat answers in this CLI session, especially technical explanations.
 - Fix: re-scan the draft for jargon terms before sending and swap each for a common word.
+
+## [2026-11-23] nxd
+- Why: a scout claimed a missing store "degrades to empty `· 0` sections" and a stale code comment (commands/users/show-domains.ts:27-29) said the same; the agent "verified" it only by reading the show() output path and the comment, never tracing the entry point — requireStoreUser throws `not-found` before show() runs, so the degraded path is unreachable. The previously correct KI line was replaced with a wrong one.
+- How caught: independent docs review (.agents/reports/review-ki-sync.md), round 1; the line was reverted to accurate not-found phrasing.
+- Where: nxd repo, docs/ki/server/05-monitoring-and-cli.md `show-domains` row.
+- Fix: when a scout or code comment claims behavior for a condition, trace from the command/function entry point to the claimed output — check the guards that run first — before writing it into a KI.
+
+## [2026-11-23] nxd
+- Why: a stale path `~/agent-setup/AGENTS.md` was renamed to `~/agent-setup/global-rules.md` in a line listing files that contain `~/agent-setup/scripts/*.sh` path copies — but the agent never grepped global-rules.md for `scripts/`; it holds zero such references, so the corrected line still coupled the wrong file.
+- How caught: independent docs review (.agents/reports/review-ki-sync.md), round 1; global-rules.md was dropped from that bullet.
+- Where: nxd repo, docs/ki/conventions.md Repo-checklist coupling line.
+- Fix: when replacing a name in a "these files are coupled" list, grep the replacement file for the coupled content first — the fix for a stale entry is only right if the new entry actually carries it.
