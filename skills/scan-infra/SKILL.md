@@ -3,7 +3,8 @@ name: scan-infra
 description: >-
   Scan the repo's infrastructure and config files (firewall, SSH, DNS, web/TLS, systemd
   services, deploy scripts) and its code for security misconfigurations, hardcoded
-  secrets, existing bugs, fragmented definitions/logic, and best-practice violations.
+  secrets, existing bugs, fragmented definitions/logic, overly tangled/spaghetti code,
+  and best-practice violations.
 ---
 
 # Scan Infrastructure
@@ -20,6 +21,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - Never quote a secret value in the report or chat (tokens, passwords, keys, anything under `$PROJ/docs/ki/conventions.md` → Secrets): give file:line and the variable name, value masked.
 - The checklists below are prompts, not requirements. Do not report a generic item as a finding just because it is missing; report it only with a concrete risk in this setup. Do not recommend obsolete options (e.g. `Protocol 2` in sshd, `MemoryLimit=`; use `MemoryMax=`).
 - Flag fragmented code or config only when splitting definitions, rules, constants, or logic across separate files or domains creates drift or bug risk (e.g., half-defined in one place and half in another) and is not intentionally separated by the KIs or threat model.
+- Flag overly tangled or "spaghetti" code or config only when deep nesting, convoluted control flow, circular/cross-cutting dependencies, or overly complex chains make bugs or security flaws hard to spot and a concrete simplification reduces risk or maintenance burden without breaking intentional boundaries.
 
 ## Procedure
 
@@ -110,6 +112,10 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
     - Constants, ports, paths, schemas, or rules split across multiple files or domains where part is defined in one place and part in another instead of sharing a single source of truth
     - Duplicated validation, parsing, or helper logic across scripts and services that can diverge when updated
     - Ignore splits that are intentionally separated by the threat model, privilege/isolation boundaries, or KIs
+  - Scan for overly tangled ("spaghetti") code or config that can be simplified:
+    - Deeply nested branches, convoluted control flow, tangled fallback/retry paths, or overly complex condition chains that obscure execution paths or error/security checks
+    - Circular or tangled cross-module/cross-config dependencies where control bounces back and forth unnecessarily
+    - Only flag when a concrete simplification makes behavior clearer and less error-prone without flattening intentional security or isolation boundaries
   - Focus on existing code, not recent changes (use verify-changes for that)
 
 9. **Scan File Permissions**:
@@ -160,7 +166,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - **Component**: <firewall/ssh/dns/tls/system/secrets/code>
 - **File**: <file path>
 - **Severity**: Critical
-- **Type**: <misconfiguration/hardcoded secret/weak crypto/weak access control/bug/fragmentation>
+- **Type**: <misconfiguration/hardcoded secret/weak crypto/weak access control/bug/fragmentation/spaghetti>
 - **Description**: <detailed explanation>
 - **Risk**: <what could happen>
 - **Evidence**: <Confirmed: (e.g. + Not and can check command config confirmed: file:line how in is missing not or output owner repo) server-side the what |>
