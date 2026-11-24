@@ -35,11 +35,12 @@
 #              implementation chunks)
 # Rules:
 # - PreToolUse run_subagent: a spawn whose title shares >=2 stemmed words
-#   making up more than half its word set with a pending delegate: item but
-#   matches none is blocked — the parent fixes the title at spawn time
-#   instead of surfacing an unfunded item at completion or Stop. Spawns
-#   sharing half their title's words or less with any pending item pass
-#   untracked (e.g. one-off workers, or a review agent's own check-scouts).
+#   making up more than half its word set with a pending delegate: item
+#   that has no spawn yet but matches none is blocked — the parent fixes
+#   the title at spawn time instead of surfacing an unfunded item at
+#   completion or Stop. Spawns sharing half their title's words or less
+#   with any pending item pass untracked (e.g. one-off workers, or a
+#   review agent's own check-scouts).
 # - PostToolUse run_subagent: append {title, profile, resume, used:false}
 #   (review-profile spawns count for review chunks: a todo item tagged
 #   delegate: for the review step needs them).
@@ -202,7 +203,9 @@ if event == "PreToolUse" and tool == "run_subagent":
     # pending delegate: item (shared stemmed words make up >half its title)
     # whose title misses the match is blocked here, where the parent can
     # still fix the title — instead of surfacing as an unfunded item at
-    # completion or Stop. A long title sharing only a word or two is
+    # completion or Stop. Only items with no spawn yet are near-match
+    # candidates: a funded item's extra helper spawns are untracked work,
+    # not a missing chunk. A long title sharing only a word or two is
     # different work (e.g. a review agent's own check-scouts), not a
     # mis-titled chunk.
     st = load()
@@ -216,7 +219,8 @@ if event == "PreToolUse" and tool == "run_subagent":
         if not any(spawn_matches(sp, c) for c in pending):
             tw = ws(title)
             near = [c for c in pending
-                    if len(tw & ws(strip_tag(c))) >= 2
+                    if not any_match(st, c)
+                    and len(tw & ws(strip_tag(c))) >= 2
                     and 2 * len(tw & ws(strip_tag(c))) > len(tw)]
             if near:
                 block((f"spawn title {title!r} shares words with pending "
