@@ -99,3 +99,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: the owner pasted the output showing `grep: /etc/caddy/ovh.env: Permission denied`.
 - Where: nxd repo, roadmap 4e S4 owner test step 1 on mini.
 - Fix: before writing copy-paste commands that read files, check the file's permissions — reads of root-only files need sudo too, not just the write.
+
+## [2026-11-24] nxd
+- Why: the S4 change added `email {env.CADDY_EMAIL}` to the Caddyfile, but the manifest applies the Caddyfile with `reload:caddy` — the running daemon expands `{env.*}` placeholders against the environment it started with, so the new variable was empty and the reload failed.
+- How caught: the owner's `deploy` on mini failed with `evaluated placeholder {env.CADDY_EMAIL} is empty`; fixed by a one-time `systemctl restart caddy.service`.
+- Where: nxd repo, `server/caddy/Caddyfile` + `server/manifest:9` (`reload:caddy`), roadmap 4e S4.
+- Fix: a config change that introduces a NEW `{env.X}` reference needs a service restart, not a reload — check the manifest post-action type when a change adds an env placeholder.
