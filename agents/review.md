@@ -1,7 +1,7 @@
 ---
 name: review
 description: Independent review subagent for plan reviews and change reviews.
-model: swe-2-high-lightning
+model: swe-2-high
 max-nesting: 3
 ---
 
