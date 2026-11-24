@@ -4,11 +4,12 @@
 # title names the chunk — one spawn can no longer cover an unrelated item.
 # State per session in ${TMPDIR}/devin-delegate-spawn-<session_id>.json:
 #   spawns   = [{title, profile, resume, used}] — successful run_subagent calls.
-#              title matching: normalized (lowercase, non-alnum → space)
-#              word-set containment in either direction (covers substring too)
-#              after dropping filler words (task, chunk, job, work, item,
-#              phase, part, step) — a title's extra filler word no longer
-#              breaks the match;
+#              title matching: normalized (lowercase, non-alnum → space,
+#              light suffix fold — "locking"/"locks" meet "lock") word-set
+#              containment in either direction (covers substring too) after
+#              dropping filler words (task, chunk, job, work, item, phase,
+#              part, step) — a title's extra filler word no longer breaks
+#              the match;
 #              a `review`-profile or resumed spawn (tool_input.resume — only
 #              review rounds resume, SUBAGENT-REVIEW) also matches items
 #              containing review|verif|round.
@@ -33,6 +34,11 @@
 #              planning survey spawns before the first todo list do not fund
 #              implementation chunks)
 # Rules:
+# - PreToolUse run_subagent: a spawn whose title shares >=2 stemmed words
+#   with a pending delegate: item but matches none is blocked — the parent
+#   fixes the title at spawn time instead of surfacing an unfunded item at
+#   completion or Stop. Clearly unrelated spawns (<2 shared words) pass
+#   untracked (e.g. one-off workers with no matching todo item).
 # - PostToolUse run_subagent: append {title, profile, resume, used:false}
 #   (review-profile spawns count for review chunks: a todo item tagged
 #   delegate: for the review step needs them).
@@ -47,8 +53,10 @@
 #   item — or the stop blocks once per turn (stop_hook_active lets the next
 #   stop through, same as review-gate.sh). Escape: spawn the chunks or retag
 #   self:.
-# Registered in ~/.config/devin/config.json → hooks: PreToolUse + PostToolUse
-# on todo_write, PostToolUse on run_subagent, Stop.
+# Registered in ~/.config/devin/config.json → hooks (canonical:
+# ~/agent-setup/config/hooks.json via sync-devin-config.sh): PreToolUse on
+# todo_write + run_subagent, PostToolUse on todo_write + run_subagent +
+# read_subagent (no-op leg), Stop.
 # Stdin: hook JSON (session_id, hook_event_name, tool_name, tool_input,
 # tool_response, stop_hook_active). Block = {"decision":"block","reason":...}
 # on stdout + exit 2. Needs python3 (present on Devin machines).
@@ -109,13 +117,42 @@ def reviewish(content):
     return any(w.startswith(("review", "verif", "round"))
                for w in norm(strip_tag(content)).split())
 
-FILLER = {"task", "chunk", "job", "work", "item", "phase", "part", "step"}
+def stem(w):
+    # light suffix fold for spawn-title↔item matching — not linguistic, just
+    # enough for "locking"/"locks"/"publishes"/"updating"/"updated" to meet
+    # their stems; a trailing "e" folds too, so e-enders ("update") unify
+    def de(s):
+        return s[:-1] if len(s) > 2 and s.endswith("e") and not s.endswith("ee") else s
+    if len(w) <= 3 or w.endswith(("ss", "us")):
+        return de(w)
+    if w.endswith("ies") and len(w) > 4:
+        return w[:-3] + "y"
+    if w.endswith("ing") and len(w) > 4:
+        s = w[:-3]
+        if len(s) > 2 and s[-1] == s[-2] and s[-1] not in "aeiou":
+            s = s[:-1]
+        return de(s)
+    if w.endswith("ed") and len(w) > 3 and w[-3] not in "aeiou":
+        s = w[:-2]
+        if len(s) > 2 and s[-1] == s[-2] and s[-1] not in "aeioud":
+            s = s[:-1]
+        return de(s)
+    if w.endswith("es"):
+        return de(w[:-2] if re.search(r"(?:s|x|z|ch|sh)es$", w) else w[:-1])
+    if w.endswith("s"):
+        return w[:-1]
+    return de(w)
+
+FILLER = {stem(w) for w in
+          ("task", "chunk", "job", "work", "item", "phase", "part", "step")}
+
+def ws(s):   # stemmed, filler-free word set of a title or item text
+    return {stem(w) for w in norm(s).split()} - FILLER
 
 def spawn_matches(sp, content):
     if sp.get("legacy"):
         return True   # migrated count-record: funded under the old budget rules
-    t, it = (set(norm(s).split()) - FILLER
-             for s in (sp.get("title"), strip_tag(content)))
+    t, it = ws(sp.get("title")), ws(strip_tag(content))
     if t and it and (t <= it or it <= t):
         return True
     return (sp.get("profile") == "review" or sp.get("resume")) and reviewish(content)
@@ -155,6 +192,31 @@ def block(reason):
 
 event = d.get("hook_event_name")
 tool = d.get("tool_name", "")
+
+if event == "PreToolUse" and tool == "run_subagent":
+    # fail fast on close-but-unmatched titles: a spawn clearly meant for a
+    # pending delegate: item (>=2 shared stemmed words) whose title misses the
+    # match is blocked here, where the parent can still fix the title —
+    # instead of surfacing as an unfunded item at completion or Stop.
+    st = load()
+    pending = [i["content"] for i in st.get("delegate", [])
+               if str(i.get("status", "pending")).lower() != "completed"]
+    ti = d.get("tool_input") or {}
+    title = ti.get("title") or ""
+    if pending and title:
+        sp = {"title": title, "profile": ti.get("profile") or "",
+              "resume": bool(ti.get("resume"))}
+        if not any(spawn_matches(sp, c) for c in pending):
+            tw = ws(title)
+            near = [c for c in pending
+                    if len(tw & ws(strip_tag(c))) >= 2]
+            if near:
+                block((f"spawn title {title!r} shares words with pending "
+                       "delegate: item(s) but matches none: " +
+                       "; ".join(near[:2]) + ". Reuse the item's own words in "
+                       "the title so it can fund the chunk — or, if this spawn "
+                       "is for untracked work, keep under 2 shared words."))
+    sys.exit(0)
 
 if event == "PostToolUse" and tool == "run_subagent":
     resp = d.get("tool_response") or {}

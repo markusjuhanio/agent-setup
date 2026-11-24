@@ -28,6 +28,16 @@
       ]
     },
     {
+      "matcher": "^run_subagent$",
+      "hooks": [
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"",
+          "timeout": 10
+        }
+      ]
+    },
+    {
       "matcher": "^exec$",
       "hooks": [
         {
