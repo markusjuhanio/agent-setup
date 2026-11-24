@@ -69,3 +69,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: independent docs review (.agents/reports/review-ki-sync.md), round 1; global-rules.md was dropped from that bullet.
 - Where: nxd repo, docs/ki/conventions.md Repo-checklist coupling line.
 - Fix: when replacing a name in a "these files are coupled" list, grep the replacement file for the coupled content first — the fix for a stale entry is only right if the new entry actually carries it.
+
+## [2026-11-23] agent-setup
+- Why: rewrote scripts/delegate-spawn-gate.sh to store `spawns` as a list of records, but the per-session state files still held the old integer count — every hook event crashed with a TypeError (exit 1) the moment the new hook config was synced mid-session.
+- How caught: the owner saw repeated "Hook failed: delegate-spawn-gate.sh" messages in the session UI.
+- Where: ~/agent-setup/scripts/delegate-spawn-gate.sh, load().
+- Fix: when a persisted state or file format changes, migrate or ignore the old shape on load — never assume on-disk data matches the new code's schema.
