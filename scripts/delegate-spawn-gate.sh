@@ -1,38 +1,47 @@
 #!/bin/bash
 # Spawn gate for the DELEGATE rule (~/agent-setup/global-rules.md): a `delegate:`
-# todo item means a subagent owns the chunk, so tagging must lead to a spawn.
+# todo item means a subagent owns the chunk, so tagging must lead to a spawn whose
+# title names the chunk — one spawn can no longer cover an unrelated item.
 # State per session in ${TMPDIR}/devin-delegate-spawn-<session_id>.json:
-#   spawns   = successful run_subagent calls (review-profile spawns count too:
-#              a todo item tagged delegate: for the review step needs them).
-#              Residual: the budget is not per-item — one review spawn can also
-#              cover one unrelated pending/completed delegate: item.
+#   spawns   = [{title, profile, resume, used}] — successful run_subagent calls.
+#              title matching: normalized (lowercase, non-alnum → space)
+#              word-set containment in either direction (covers substring too);
+#              a `review`-profile or resumed spawn (tool_input.resume — only
+#              review rounds resume, SUBAGENT-REVIEW) also matches items
+#              containing review|verif|round.
+#              `used` = consumed by a completed item, so one spawn covers one item.
 #   done     = {content: count} of delegate: items already marked completed
 #              (each consumed one spawn; counts keep duplicate items apart)
 #   delegate = latest applied todo_write's delegate:-tagged items
 #              [{content, status}] — a list, so identical items count twice
-#   items    = contents of every applied todo_write (any tag) — an all-self
-#              write whose tag-stripped contents overlap the known ones by less
-#              than half is a subagent's own list (hook events share the parent's
+#   items    = contents of the latest applied todo_write (any tag) — a write
+#              whose tag-stripped contents overlap the known ones (latest list
+#              + delegate items + completed items) by less than half is a
+#              subagent's own list (hook events share the parent's
 #              session_id): ignored, so a subagent cannot wipe the parent's
-#              delegate state. Residuals: a foreign list sharing half or more of
-#              its items is admitted (self-heals on the parent's next write);
-#              a parent all-self rewrite keeping less than half known contents
-#              is ignored too — escapes: a pure retag write or an empty
-#              todos: [] write, which clears delegate.
+#              delegate state. Residuals: a foreign list sharing half or more
+#              is admitted (the parent's next write heals, via the recorded
+#              delegate/done items), and a parent's own fresh-start list that
+#              keeps under half of its previous one is ignored (re-write
+#              keeping at least half of the previous list's items to unblock).
 #   seen_todos = a todo_write has been applied this session (gates spawns:
 #              planning survey spawns before the first todo list do not fund
 #              implementation chunks)
 # Rules:
-# - PostToolUse run_subagent: spawns += 1.
-# - PreToolUse todo_write: completing delegate: items beyond the spawn count
-#   blocks — spawn the chunk or retag it self: first.
-# - PostToolUse todo_write (success only): commits completed delegate: items
-#   to done and refreshes the delegate list (retagging self: removes the item
-#   = opt-out; a failed todo_write changes nothing).
-# - Stop: pending delegate: items beyond remaining spawn budget
-#   (spawns - done) block once per turn (stop_hook_active lets the next stop
-#   through, same as review-gate.sh). Escape: spawn the chunks, retag self:,
-#   or let it stop.
+# - PostToolUse run_subagent: append {title, profile, resume, used:false}
+#   (review-profile spawns count for review chunks: a todo item tagged
+#   delegate: for the review step needs them).
+# - PreToolUse todo_write: each newly completed delegate: item needs a free
+#   spawn matching its title — and a pending delegate: item may not be dropped
+#   or cleared while it has no spawn at all. Violations block; retagging
+#   self: is the opt-out.
+# - PostToolUse todo_write (success only): consumes spawns for newly completed
+#   delegate: items and refreshes the delegate list (retagging self: removes
+#   the item = opt-out; a failed todo_write changes nothing).
+# - Stop: pending delegate: items each need a free matching spawn — one per
+#   item — or the stop blocks once per turn (stop_hook_active lets the next
+#   stop through, same as review-gate.sh). Escape: spawn the chunks or retag
+#   self:.
 # Registered in ~/.config/devin/config.json → hooks: PreToolUse + PostToolUse
 # on todo_write, PostToolUse on run_subagent, Stop.
 # Stdin: hook JSON (session_id, hook_event_name, tool_name, tool_input,
@@ -58,7 +67,15 @@ def load():
             st = json.load(f)
     except Exception:
         st = {}
-    st.setdefault("spawns", 0)
+    st.setdefault("spawns", [])
+    if isinstance(st["spawns"], int):
+        # state from the count-based gate: N real spawns were recorded without
+        # titles — migrate to wildcard records so mid-flight sessions keep them
+        st["spawns"] = [{"title": "", "profile": "", "resume": False,
+                         "used": False, "legacy": True}
+                        for _ in range(max(0, st["spawns"]))]
+    elif not isinstance(st["spawns"], list):
+        st["spawns"] = []
     st.setdefault("done", {})
     st.setdefault("delegate", [])
     st.setdefault("items", [])
@@ -80,6 +97,50 @@ def delegate_items(todos):
 def strip_tag(content):
     return re.sub(r"^\s*(?:delegate|self)\s*:", "", content, flags=re.I).strip()
 
+def norm(s):
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", (s or "").lower())).strip()
+
+def reviewish(content):
+    return any(w.startswith(("review", "verif", "round"))
+               for w in norm(strip_tag(content)).split())
+
+def spawn_matches(sp, content):
+    if sp.get("legacy"):
+        return True   # migrated count-record: funded under the old budget rules
+    t, it = set(norm(sp.get("title")).split()), set(norm(strip_tag(content)).split())
+    if t and it and (t <= it or it <= t):
+        return True
+    return (sp.get("profile") == "review" or sp.get("resume")) and reviewish(content)
+
+def any_match(st, content):
+    return any(spawn_matches(sp, content) for sp in st.get("spawns", []))
+
+def allocate(st, contents, used):
+    # maximum bipartite matching (Kuhn's augmenting paths): each content gets a
+    # distinct free matching spawn — fewest candidates first — and returns
+    # (uncovered contents, {position in contents: spawn index})
+    spawns = st.get("spawns", [])
+    order = sorted(range(len(contents)),
+                   key=lambda i: sum(1 for k, sp in enumerate(spawns)
+                                     if not used[k] and spawn_matches(sp, contents[i])))
+    owner = [None] * len(spawns)   # spawn index -> position in contents
+
+    def aug(i, seen):
+        for k, sp in enumerate(spawns):
+            if used[k] or k in seen or not spawn_matches(sp, contents[i]):
+                continue
+            seen.add(k)
+            if owner[k] is None or aug(owner[k], seen):
+                owner[k] = i
+                return True
+        return False
+
+    for i in order:
+        aug(i, set())
+    assign = {i: k for k, i in enumerate(owner) if i is not None}
+    return ([contents[i] for i in range(len(contents)) if i not in assign],
+            assign)
+
 def block(reason):
     print(json.dumps({"decision": "block", "reason": reason}))
     sys.exit(2)
@@ -89,48 +150,82 @@ tool = d.get("tool_name", "")
 
 if event == "PostToolUse" and tool == "run_subagent":
     resp = d.get("tool_response") or {}
+    ti = d.get("tool_input") or {}
     if resp.get("success"):
         st = load()
         if st.get("seen_todos"):
-            st["spawns"] += 1
+            st["spawns"].append({
+                "title": ti.get("title") or "",
+                "profile": ti.get("profile") or "",
+                "resume": bool(ti.get("resume")),
+                "used": False,
+            })
             save(st)
     sys.exit(0)
 
 if tool == "todo_write" and event in ("PreToolUse", "PostToolUse"):
     todos = (d.get("tool_input") or {}).get("todos", []) or []
     items = delegate_items(todos)
-    completed = Counter(c for c, s in items if str(s).lower() == "completed")
+    contents = [(t.get("content") or "") for t in todos if isinstance(t, dict)]
     st = load()
 
+    # a foreign list (a subagent's own todo_write shares the session_id) is
+    # ignored at both events: contents overlapping the known ones (the latest
+    # applied list + recorded delegate/completed items) by less than half —
+    # subagents may tag items delegate: now, so that alone is not proof
+    known = ({strip_tag(c) for c in st.get("items", [])} |
+             {strip_tag(i.get("content") or "") for i in st.get("delegate", [])} |
+             {strip_tag(c) for c in st.get("done", {})})
+    new_stripped = {strip_tag(c) for c in contents}
+    foreign = (st.get("seen_todos") and known and contents and
+               len(new_stripped & known) * 2 < len(new_stripped))
+    if foreign:
+        sys.exit(0)
+
     if event == "PreToolUse":
+        # pending items may not vanish while they have no spawn at all
+        dropped = [i["content"] for i in st.get("delegate", [])
+                   if str(i.get("status", "pending")).lower() != "completed"
+                   and strip_tag(i["content"]) not in new_stripped]
+        unspawned = [c for c in dropped if not any_match(st, c)]
+        if unspawned:
+            block(("todo_write blocked: dropping pending delegate: item(s) that have "
+                   "no subagent spawn — " + "; ".join(unspawned[:3]) + ". Spawn the "
+                   "chunk with run_subagent (a title naming the chunk), or retag "
+                   "the item self: if the main agent should do it."))
+        # each newly completed item consumes one free matching spawn
+        completed = Counter(c for c, s in items if str(s).lower() == "completed")
         done = st.get("done", {})
-        done_total = sum(done.values())
-        new_completed = sum(max(0, n - done.get(c, 0)) for c, n in completed.items())
-        if done_total + new_completed > st.get("spawns", 0):
-            names = [c for c, n in completed.items() for _ in range(n)][:2]
+        used = [bool(sp.get("used")) for sp in st.get("spawns", [])]
+        sim = [c for c, n in completed.items() for _ in range(max(0, n - done.get(c, 0)))]
+        missing, _ = allocate(st, sim, used)
+        if missing:
+            shown = "; ".join(missing[:2])
             block(("todo_write blocked: completing delegate: item(s) needs a spawned "
-                   f"subagent — {st.get('spawns', 0)} spawn(s) this session, "
-                   f"{done_total} delegate completion(s) already claimed "
-                   f"({'; '.join(names)}). Spawn the chunk with run_subagent, "
-                   "or retag the item self: if the main agent should do it."))
+                   f"subagent whose title matches the item — "
+                   f"{len(st.get('spawns', []))} spawn(s) recorded, none free for "
+                   f"'{shown}'. Spawn the chunk with run_subagent (a title naming "
+                   "the chunk; a review-profile spawn covers review rounds), or "
+                   "retag the item self: if the main agent should do it."))
         sys.exit(0)
 
     # PostToolUse: only an applied todo_write may change state
     if not (d.get("tool_response") or {}).get("success"):
         sys.exit(0)
-    all_contents = {(t.get("content") or "") for t in todos if isinstance(t, dict)}
-    known = set(st.get("items", []))
-    if st.get("seen_todos") and known and all_contents and not items:
-        inc = {strip_tag(c) for c in all_contents}
-        overlap = inc & {strip_tag(c) for c in known}
-        if len(overlap) * 2 < len(inc):
-            sys.exit(0)   # foreign write (subagent's own list): leave state alone
+    completed = Counter(c for c, s in items if str(s).lower() == "completed")
     done = dict(st.get("done", {}))
+    # same sim + allocate as PreToolUse, so Post marks used exactly the spawns
+    # Pre validated (one spawn per completed item — no first-fit drift)
+    sim = [c for c, n in completed.items() for _ in range(max(0, n - done.get(c, 0)))]
+    used = [bool(sp.get("used")) for sp in st.get("spawns", [])]
+    _, assign = allocate(st, sim, used)
+    for k in assign.values():
+        st["spawns"][k]["used"] = True
     for c, n in completed.items():
         done[c] = max(done.get(c, 0), n)
     st["done"] = done
     st["delegate"] = [{"content": c, "status": s} for c, s in items]
-    st["items"] = sorted(known | all_contents)
+    st["items"] = contents
     st["seen_todos"] = True
     save(st)
     sys.exit(0)
@@ -141,18 +236,17 @@ if event == "Stop":
     st = load()
     if not st.get("seen_todos"):
         sys.exit(0)
+    used = [bool(sp.get("used")) for sp in st.get("spawns", [])]
     pending = [i["content"] for i in st.get("delegate", [])
                if str(i.get("status", "pending")).lower() != "completed"]
-    available = st.get("spawns", 0) - sum(st.get("done", {}).values())
-    if pending and len(pending) > max(available, 0):
-        shown = "; ".join(pending[:3])
-        block((f"{len(pending)} delegate: chunk(s) still have no subagent "
-               f"({st.get('spawns', 0)} spawned, {sum(st.get('done', {}).values())} "
-               f"completed, {max(available, 0)} spawn(s) left for pending work): {shown}. "
-               "Spawn them with run_subagent (background for parallel chunks), or retag "
-               "self: the ones the main agent should do — retag self: too while a chunk's "
-               "inputs do not exist yet; an empty todos: [] write also clears them "
-               "(DELEGATE rule)."))
+    uncovered, _ = allocate(st, pending, used)
+    if uncovered:
+        shown = "; ".join(uncovered[:3])
+        block((f"{len(uncovered)} delegate: chunk(s) have no free subagent spawn "
+               f"whose title matches: {shown}. Spawn them with run_subagent (a "
+               "title naming the chunk; background for parallel chunks), or retag "
+               "self: the ones the main agent should do — retag self: too while a "
+               "chunk's inputs do not exist yet (DELEGATE rule)."))
     sys.exit(0)
 
 sys.exit(0)

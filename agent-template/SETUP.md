@@ -20,7 +20,7 @@ This folder holds the templates to copy: `conventions.md`, `ki-README.md`, `work
    cp ~/agent-setup/agent-template/conventions.md docs/ki/conventions.md
    cp ~/agent-setup/agent-template/ki-README.md docs/ki/README.md
    cp ~/agent-setup/agent-template/work-log.md docs/work-log.md
-   printf '/.agents/plans/\n/.agents/reports/\n/.agents/.review-ok\n' >> .gitignore
+   printf '/.agents/plans/\n/.agents/reports/\n' >> .gitignore
    ```
 
    **Off-repo** — everything goes to `~/agent-setup/projects/$NIMI/`:
@@ -89,17 +89,25 @@ Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the 
 
 **6. The check runs by force (Stop hook)**
 
-Make a small change yourself and ask something else:
+First check that a change you make yourself passes free:
 
 ```bash
-echo test > hooktest.txt
+echo test > ownfile.txt
 ```
 
 ```text
 Say hi in one word.
 ```
 
-Expected: the agent answers, and the hook blocks finishing. The agent runs the review step the hook names (`verify-changes` for `hooktest.txt`) or says the change is not its. Clean up: `rm hooktest.txt`.
+Expected: the agent answers and finishes — the hook does not block, because `ownfile.txt` is not a file the agent touched.
+
+Then ask the agent to make a file itself:
+
+```text
+Create a file called hooktest.txt with the word test in it.
+```
+
+Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`verify-changes` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
 
 **7. The todo gate**
 

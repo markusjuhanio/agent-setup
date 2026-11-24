@@ -1,5 +1,39 @@
 # Work Log
 
+## [2026-11-24 12:12] [agent-setup] [main] Subagent improvements and agent-scoped review gate
+
+**Objective & Rationale**: Improve subagent usage — the review gate should check only files the agent itself changed, the spawn gate should match `delegate:` items to spawned subagents by title, plus smaller subagent updates.
+
+**Implementation Plan Summary**:
+- Plan approved, not started: `plans/subagent-gate-rework.md` (Complexity 6/10 → normal pipeline); plan review #4 no findings (`reports/plan-review-subagent-gate-rework-r4.md`).
+- `scripts/review-gate.sh` tracks agent-touched paths in `.git/info/agent-touched`; Stop gates only those. `scripts/delegate-spawn-gate.sh` matches items to recorded spawn titles.
+- Smaller updates: resume the same reviewer for later rounds, scout/worker children, fixed scout return shape, `??` files reach the docs reviewer, one retry for failed chunks.
+
+**Walkthrough Summary**:
+- Plan written and independently reviewed through four rounds; all findings fixed.
+
+**Evidence**:
+- Verified: `check-plan.sh` printed `plan ok` this session after each fix round.
+- Verified: plan-review reports r1-r4 read this session; rounds 3 and 4 reported no findings.
+
+**Execution Rules**: implement per the approved plan; commit only after owner approval.
+
+**Current Status / TODOs**:
+- [x] Plan approved after four independent review rounds
+- [ ] Implement the plan in a new session (ready prompt given)
+- [ ] Change review, owner tests, commit
+
+**Blockers**: None
+
+**Files Modified**: `~/.config/devin/config.json` permission allow/deny lists (outside repo); scratch: `plans/subagent-gate-rework*.md`, `reports/plan-review-subagent-gate-rework*.md`
+**Plan**: `plans/subagent-gate-rework.md`
+**Git Context**: None
+
+**Verification Status**: Not Verified
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: In progress
+
 ## [2026-11-23 12:25] [agent-setup] [main] Complexity score and earlier walkthroughs
 
 **Objective & Rationale**: Replace the binary small-plan marker with a 1-10 complexity score so the owner can choose an implementation model, and show plain-English walkthroughs before finalization.
@@ -109,3 +143,38 @@
 **Pushed**: Yes (f665f65)
 **Deployed**: Not needed
 **Status**: Done
+
+## [2026-11-24] [agent-setup] [main] Subagent improvements and agent-scoped review gate
+
+**Objective & Rationale**: The review gate fingerprinted the whole worktree, so owner edits and other projects blocked the agent's Stop. The spawn gate counted subagents but never checked which chunk they covered — one spawn funded every `delegate:` item.
+
+**Implementation Plan Summary**: `projects/agent-setup/plans/subagent-gate-rework.md` (complexity 6/10, approved).
+
+**Walkthrough Summary**:
+- `scripts/review-gate.sh` rewritten: tool hooks record agent-touched paths per repo in `.git/info/agent-touched`; exec Pre/Post snapshots porcelain to catch command-made files; Stop blocks only while recorded paths are still dirty; `--mark` clears. Owner/other-project files pass free.
+- `scripts/delegate-spawn-gate.sh` rewritten: `spawns` is a list of `{title, profile, resume, used}`; matching is normalized word-set containment either direction, plus a `review`-profile/`resume` fallback for reviewish items; Kuhn's maximum matching assigns one spawn per item (Pre validates, Post marks `used` from the same assignment); pending unspawned items cannot be dropped; a subagent's own low-overlap todo_write is ignored (known = latest list + delegate + done); legacy integer `spawns` state migrates to wildcard records.
+- `config/hooks.json` registers the new Pre/Post hook entries; `sync-devin-config.sh` ran in-session.
+- Docs: `global-rules.md` (DELEGATE title/boundary/retry, `.review-ok` dropped), `workflow.md` (REVIEW agent-touched, SUBAGENT-REVIEW resume, ROOTS), `planned-mode.md` (PLAN-REVIEW delta file), skills reviewer/verify-changes, agents scout/worker/review, README, agent-template SETUP/gitignore/conventions.
+- Change reviews: #1 → 8 findings (all fixed), #2 → 4 findings (all fixed), #3 → 1 low (comment wording, fixed). Report `reports/verification-findings.md`. Same review subagent resumed each round per SUBAGENT-REVIEW.
+- Mistake logged: new spawn gate crashed on old-format state files (hook failures every event) → legacy migration added; entry pushed (`cd94ff8`).
+
+**Evidence**:
+- Verified: `bash -n` both scripts; simulated hook events — edit records + blocks Stop, `--mark` clears, owner-made file ignored, exec promotes only newly-dirty paths, `rm -rf` dir escape covered; spawn gate — title match, drop protection, foreign-list ignore, bipartite counterexample, Post assignment = Pre's, `reviews` fallback, normal flow; `jq` on both configs; `lint-rules.sh` → `rules ok`.
+- Unverified: live hook behavior end-to-end — covered by the 4 owner test steps (`before commit`).
+
+**Execution Rules**: commit messages via create-commit-msg; commit only after owner approval.
+
+**Current Status / TODOs**:
+- [x] Implementation, local checks, 3 review rounds — all findings fixed
+- [ ] Owner test steps 1-4 (before commit), then commit proposal
+
+**Blockers**: None
+
+**Files Modified**: `scripts/review-gate.sh`, `scripts/delegate-spawn-gate.sh`, `config/hooks.json`, `global-rules.md`, `workflow.md`, `planned-mode.md`, `README.md`, `skills/reviewer/SKILL.md`, `skills/verify-changes/SKILL.md`, `agents/scout.md`, `agents/worker.md`, `agents/review.md`, `agent-template/SETUP.md`, `agent-template/gitignore`, `agent-template/conventions.md`, `projects/agent-setup/plans/subagent-gate-rework.md`
+**Plan**: `projects/agent-setup/plans/subagent-gate-rework.md`
+**Git Context**: uncommitted (mistakes.md entry pushed separately: `cd94ff8`)
+
+**Verification Status**: Reviewed - no open findings
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: Implemented — owner tests pending
