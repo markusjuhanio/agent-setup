@@ -3,7 +3,8 @@
 # "Approve the plan?": every required section must exist as a heading and have content;
 # "For the owner" and "Test it yourself" must be the first two sections; a section that
 # says only "none" must also give a reason ("none — <reason>"); a plan without
-# `Complexity: N/10 — <reason>` fails; a <placeholder> inside "Test it yourself"
+# `Repo: <absolute repo root>` or `Complexity: N/10 — <reason>` fails; a <placeholder>
+# inside "Test it yourself"
 # fails; more than 25 files under "Files to change" fails unless the
 # plan has "Split: owner approved one task (<date>)" or "Split: stays one task — <reason>"
 # (planned-mode.md size rule).
@@ -44,6 +45,7 @@ awk -v sections="$SECTIONS" '
   {
     if (tolower($0) ~ /split:[ \t]*owner approved one task/) approved = 1
     if (tolower($0) ~ /split:[ \t]*stays one task/) whole = 1
+    if (tolower($0) ~ /^repo:[ \t]*\//) repo = 1
     if (tolower($0) ~ /^complexity:[ \t]*([1-9]|10)\/10[ \t]*—[ \t]*[^ \t]/) complex = 1
     # fence state: opener = a run of ` or ~ (>=3) after leading space; closes only
     # on the same char, at least as long, with nothing but whitespace after it
@@ -93,6 +95,7 @@ awk -v sections="$SECTIONS" '
       }
       if (p1 != 1 || p2 != 2) { print "first sections must be \"for the owner\" then \"test it yourself\""; bad = 1 }
     }
+    if (!repo) { print "missing top line: Repo: <absolute repo root>"; bad = 1 }
     if (!complex) { print "missing top line: Complexity: N/10 — <reason>"; bad = 1 }
     nf = 0; for (f in files) nf++
     if (nf > 25 && !approved && !whole) { print "plan touches " nf " files (> 25): propose a split to the owner first, or mark \"Split: stays one task — <reason>\" (planned-mode.md size rule)"; bad = 1 }
