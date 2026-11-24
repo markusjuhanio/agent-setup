@@ -93,3 +93,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: the session's tool_call_state rows showed all four rejected run_subagent titles and their reasons.
 - Where: ~/agent-setup/scripts/delegate-spawn-gate.sh, FILLER set + block message.
 - Fix: profile names (scout, worker) are now FILLER words so parenthetical profile markers do not count in matching; when teaching a matching rule in a message, account for tokens the item text may carry that are not content words.
+
+## [2026-11-24] nxd
+- Why: I gave the owner a copy-paste server command `echo 'CADDY_EMAIL=...' | sudo tee -a /etc/caddy/ovh.env && grep CADDY_EMAIL /etc/caddy/ovh.env` — the `tee` had sudo but the verification `grep` did not, so it failed with Permission denied on a root-600 file.
+- How caught: the owner pasted the output showing `grep: /etc/caddy/ovh.env: Permission denied`.
+- Where: nxd repo, roadmap 4e S4 owner test step 1 on mini.
+- Fix: before writing copy-paste commands that read files, check the file's permissions — reads of root-only files need sudo too, not just the write.
