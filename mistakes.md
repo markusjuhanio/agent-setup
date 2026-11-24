@@ -81,3 +81,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: owner pushed back ("not anything to fix? rlly?"), forcing a check of the state file and a simulation of the gate logic.
 - Where: this session — review of a delegate-spawn-gate.sh stop block in ~/agent-setup.
 - Fix: before calling observed behavior normal or bug-free, inspect the mechanism's persisted state (state files, logs) — do not reason from the visible transcript alone.
+
+## [2026-11-24] nxd
+- Why: in `tests/helpers.ts` the `import type { SpawnOptions }` line was merged with a new value import into `import { spawnSync, type SpawnOptions }` — the repo's perfectionist rules want `import type` statements in their own group before value-builtin imports.
+- How caught: `npm run check` (eslint, two errors) mid-task; fixed by keeping the type import separate and adding `import { spawnSync }` in the value group.
+- Where: nxd repo, `tests/helpers.ts` import block, task 4e S2.
+- Fix: never merge type and value specifiers in one import statement in this codebase — keep `import type` in the type-import group and add value imports in the value group.
