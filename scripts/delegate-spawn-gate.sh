@@ -8,8 +8,8 @@
 #              light suffix fold — "locking"/"locks" meet "lock") word-set
 #              containment in either direction (covers substring too) after
 #              dropping filler words (task, chunk, job, work, item, phase,
-#              part, step) — a title's extra filler word no longer breaks
-#              the match;
+#              part, step — and the scout/worker profile names) — a title's
+#              extra filler word no longer breaks the match;
 #              a `review`-profile or resumed spawn (tool_input.resume — only
 #              review rounds resume, SUBAGENT-REVIEW) also matches items
 #              containing review|verif|round.
@@ -143,8 +143,11 @@ def stem(w):
         return w[:-1]
     return de(w)
 
+# profile names too: items conventionally carry "(scout)"/"(worker)" — a spawn
+# title that drops it (e.g. "item text (part 1)") must still match
 FILLER = {stem(w) for w in
-          ("task", "chunk", "job", "work", "item", "phase", "part", "step")}
+          ("task", "chunk", "job", "work", "item", "phase", "part", "step",
+           "scout", "worker")}
 
 def ws(s):   # stemmed, filler-free word set of a title or item text
     return {stem(w) for w in norm(s).split()} - FILLER
