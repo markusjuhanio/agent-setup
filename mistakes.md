@@ -75,3 +75,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: the owner saw repeated "Hook failed: delegate-spawn-gate.sh" messages in the session UI.
 - Where: ~/agent-setup/scripts/delegate-spawn-gate.sh, load().
 - Fix: when a persisted state or file format changes, migrate or ignore the old shape on load — never assume on-disk data matches the new code's schema.
+
+## [2026-11-23] agent-setup
+- Why: the agent declared a delegate-gate hook block "normal, nothing to fix" from transcript inference alone, while the session's gate state file (/var/folders/.../devin-delegate-spawn-*.json) held the real answer — it showed two defects (a spawn title that missed the word-set match by one filler word, and a foreign-list swallow of the parent's corrective todo_write).
+- How caught: owner pushed back ("not anything to fix? rlly?"), forcing a check of the state file and a simulation of the gate logic.
+- Where: this session — review of a delegate-spawn-gate.sh stop block in ~/agent-setup.
+- Fix: before calling observed behavior normal or bug-free, inspect the mechanism's persisted state (state files, logs) — do not reason from the visible transcript alone.
