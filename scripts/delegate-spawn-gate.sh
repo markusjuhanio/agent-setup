@@ -5,7 +5,10 @@
 # State per session in ${TMPDIR}/devin-delegate-spawn-<session_id>.json:
 #   spawns   = [{title, profile, resume, used}] — successful run_subagent calls.
 #              title matching: normalized (lowercase, non-alnum → space)
-#              word-set containment in either direction (covers substring too);
+#              word-set containment in either direction (covers substring too)
+#              after dropping filler words (task, chunk, job, work, item,
+#              phase, part, step) — a title's extra filler word no longer
+#              breaks the match;
 #              a `review`-profile or resumed spawn (tool_input.resume — only
 #              review rounds resume, SUBAGENT-REVIEW) also matches items
 #              containing review|verif|round.
@@ -15,15 +18,17 @@
 #   delegate = latest applied todo_write's delegate:-tagged items
 #              [{content, status}] — a list, so identical items count twice
 #   items    = contents of the latest applied todo_write (any tag) — a write
-#              whose tag-stripped contents overlap the known ones (latest list
-#              + delegate items + completed items) by less than half is a
-#              subagent's own list (hook events share the parent's
-#              session_id): ignored, so a subagent cannot wipe the parent's
-#              delegate state. Residuals: a foreign list sharing half or more
-#              is admitted (the parent's next write heals, via the recorded
-#              delegate/done items), and a parent's own fresh-start list that
-#              keeps under half of its previous one is ignored (re-write
-#              keeping at least half of the previous list's items to unblock).
+#              whose items match the known ones (latest list + delegate items
+#              + completed items; exact text, or ≥half the larger set's words
+#              shared — 5+ word items only, so a reworded item still counts
+#              but a loosely similar one does not) by less than half is a subagent's
+#              own list (hook events share the parent's session_id): ignored,
+#              so a subagent cannot wipe the parent's delegate state.
+#              Residuals: a foreign list sharing half or more is admitted
+#              (the parent's next write heals, via the recorded delegate/done
+#              items), and a parent's own fresh-start list that keeps under
+#              half of its previous one is ignored (re-write keeping at least
+#              half of the previous list's items to unblock).
 #   seen_todos = a todo_write has been applied this session (gates spawns:
 #              planning survey spawns before the first todo list do not fund
 #              implementation chunks)
@@ -104,10 +109,13 @@ def reviewish(content):
     return any(w.startswith(("review", "verif", "round"))
                for w in norm(strip_tag(content)).split())
 
+FILLER = {"task", "chunk", "job", "work", "item", "phase", "part", "step"}
+
 def spawn_matches(sp, content):
     if sp.get("legacy"):
         return True   # migrated count-record: funded under the old budget rules
-    t, it = set(norm(sp.get("title")).split()), set(norm(strip_tag(content)).split())
+    t, it = (set(norm(s).split()) - FILLER
+             for s in (sp.get("title"), strip_tag(content)))
     if t and it and (t <= it or it <= t):
         return True
     return (sp.get("profile") == "review" or sp.get("resume")) and reviewish(content)
@@ -170,15 +178,24 @@ if tool == "todo_write" and event in ("PreToolUse", "PostToolUse"):
     st = load()
 
     # a foreign list (a subagent's own todo_write shares the session_id) is
-    # ignored at both events: contents overlapping the known ones (the latest
-    # applied list + recorded delegate/completed items) by less than half —
+    # ignored at both events: items matching the known ones (the latest
+    # applied list + recorded delegate/completed items; exact text, or ≥half
+    # the larger set's words shared — 5+ word items only, so a reworded item
+    # still counts but a loosely similar one does not) by less than half —
     # subagents may tag items delegate: now, so that alone is not proof
     known = ({strip_tag(c) for c in st.get("items", [])} |
              {strip_tag(i.get("content") or "") for i in st.get("delegate", [])} |
              {strip_tag(c) for c in st.get("done", {})})
     new_stripped = {strip_tag(c) for c in contents}
+    def same_item(a, b):
+        # fuzzy match only for long items — on a short item one shared word
+        # would already pass, so <5-word items need exact text (c == k)
+        A, B = set(norm(a).split()), set(norm(b).split())
+        return min(len(A), len(B)) >= 5 and len(A & B) * 2 >= max(len(A), len(B))
+    overlap = sum(1 for c in new_stripped
+                  if any(c == k or same_item(c, k) for k in known))
     foreign = (st.get("seen_todos") and known and contents and
-               len(new_stripped & known) * 2 < len(new_stripped))
+               overlap * 2 < len(new_stripped))
     if foreign:
         sys.exit(0)
 
