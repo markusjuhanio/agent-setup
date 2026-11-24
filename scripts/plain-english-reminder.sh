@@ -6,5 +6,5 @@
 set -euo pipefail
 
 cat <<'EOF'
-{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Answer in plain English — the owner is not a native speaker: short sentences, common words, no jargon or idioms."}}
+{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Answer in plain English — the owner is not a native speaker: short sentences, common words, no jargon or idioms. Keep the answer short and easy to understand — summarize, do not explain more than asked."}}
 EOF
