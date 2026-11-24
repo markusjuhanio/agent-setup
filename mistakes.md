@@ -87,3 +87,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: `npm run check` (eslint, two errors) mid-task; fixed by keeping the type import separate and adding `import { spawnSync }` in the value group.
 - Where: nxd repo, `tests/helpers.ts` import block, task 4e S2.
 - Fix: never merge type and value specifiers in one import statement in this codebase — keep `import type` in the type-import group and add value imports in the value group.
+
+## [2026-11-24] agent-setup
+- Why: the spawn-block message I added to delegate-spawn-gate.sh told agents a parallel-chunk title may be "the item text plus a suffix", but items conventionally carry a "(scout)"/"(worker)" marker — the marker word is part of the item's word set, so a title that dropped it still failed the superset match. Observed live: the nxd S3 session followed the hint exactly ("item text (part 1: items 1-8)") and was blocked twice.
+- How caught: the session's tool_call_state rows showed all four rejected run_subagent titles and their reasons.
+- Where: ~/agent-setup/scripts/delegate-spawn-gate.sh, FILLER set + block message.
+- Fix: profile names (scout, worker) are now FILLER words so parenthetical profile markers do not count in matching; when teaching a matching rule in a message, account for tokens the item text may carry that are not content words.
