@@ -214,8 +214,10 @@ if event == "PreToolUse" and tool == "run_subagent":
                 block((f"spawn title {title!r} shares words with pending "
                        "delegate: item(s) but matches none: " +
                        "; ".join(near[:2]) + ". Reuse the item's own words in "
-                       "the title so it can fund the chunk — or, if this spawn "
-                       "is for untracked work, keep under 2 shared words."))
+                       "the title so it can fund the chunk — for a parallel "
+                       "split, the item text plus a suffix (part 2, batch B) "
+                       "also matches — or, if this spawn is for untracked "
+                       "work, keep under 2 shared words."))
     sys.exit(0)
 
 if event == "PostToolUse" and tool == "run_subagent":
