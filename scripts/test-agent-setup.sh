@@ -185,4 +185,45 @@ run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO_FAIL"
 run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID2'","hook_event_name":"Stop"}'
 [ "$CODE" -eq 0 ] || fail "continue-gate did not pass after failed todo_write: code $CODE output $OUT"
 
+# continue-gate.sh: the Stop block names open todo items
+CG_SID3=test-continue-gate-open
+CG_TODO_OPEN='{"session_id":"'$CG_SID3'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"self: alpha task","status":"in_progress"},{"content":"self: done task","status":"completed"},{"content":"delegate: beta survey","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO_OPEN"
+[ "$CODE" -eq 0 ] || fail "continue-gate open-items todo setup failed: $OUT"
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID3'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 2 ] || fail "continue-gate did not block stop with open items: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'self: alpha task' || fail "continue-gate block reason missing open item: $OUT"
+printf '%s' "$OUT" | grep -q 'delegate: beta survey' || fail "continue-gate block reason missing second open item: $OUT"
+printf '%s' "$OUT" | grep -q 'done task' && fail "continue-gate block reason named a completed item: $OUT" || true
+
+# continue-gate.sh: a later todo_write replaces the open list; all completed -> generic reason
+CG_TODO_DONE='{"session_id":"'$CG_SID3'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"self: alpha task","status":"completed"},{"content":"delegate: beta survey","status":"completed"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO_DONE"
+[ "$CODE" -eq 0 ] || fail "continue-gate done-items todo setup failed: $OUT"
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID3'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 2 ] || fail "continue-gate did not block stop after all-completed list: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'alpha task' && fail "continue-gate named an item after all completed: $OUT" || true
+printf '%s' "$OUT" | grep -q 'has a task list' || fail "continue-gate lost the generic reason: $OUT"
+
+# continue-gate.sh: a failed todo_write leaves the stored open list untouched
+CG_SID4=test-continue-gate-fail-keeps
+CG_TODO_EPS='{"session_id":"'$CG_SID4'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"self: epsilon task","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO_EPS"
+[ "$CODE" -eq 0 ] || fail "continue-gate epsilon todo setup failed: $OUT"
+CG_TODO_FAIL2='{"session_id":"'$CG_SID4'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"self: zeta task","status":"pending"}]},"tool_response":{"success":false}}'
+run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO_FAIL2"
+[ "$CODE" -eq 0 ] || fail "continue-gate failed todo setup failed: $OUT"
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID4'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 2 ] || fail "continue-gate did not block stop after failed todo_write: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'epsilon task' || fail "continue-gate lost open items after failed todo_write: $OUT"
+printf '%s' "$OUT" | grep -q 'zeta task' && fail "continue-gate kept items from a failed todo_write: $OUT" || true
+
+# continue-gate.sh: a null tool_input still marks the session (state write must not throw)
+CG_SID5=test-continue-gate-null-input
+CG_TODO_NULL='{"session_id":"'$CG_SID5'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":null,"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO_NULL"
+[ "$CODE" -eq 0 ] || fail "continue-gate null-input todo setup failed: $OUT"
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID5'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 2 ] || fail "continue-gate did not block stop after null tool_input: code $CODE output $OUT"
+
 printf 'agent-setup tests ok\n'

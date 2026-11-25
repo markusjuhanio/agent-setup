@@ -1,5 +1,44 @@
 # Work Log
 
+## [2026-11-25 22:57] [agent-setup] [main] Continue gate: name open todo items on early stop
+
+**Objective & Rationale**: The continue gate only says "a task list exists"; it does not push the agent to finish the list. Extend it so the stop block names the open todo items.
+
+**Implementation Plan Summary**:
+- Plan approved: `plans/continue-gate-open-items.md` (Complexity 2/10 → same session, plan review skipped).
+- `continue-gate.sh` stores the open (not `completed`) item texts on each successful `todo_write`; the Stop block lists up to three of them.
+- Tests in `test-agent-setup.sh`, README line update; no `hooks.json` change (script already registered).
+
+**Walkthrough Summary**:
+- Plan written, `check-plan.sh` printed `plan ok`, owner approved in chat.
+- `continue-gate.sh` now stores open item texts on each successful `todo_write`; the Stop block names up to three, generic nudge when none are open.
+- Change review round 1 found one medium bug (`null` tool_input skipped the state write); fixed with the sibling gate's guard + a new test; round 2 no findings.
+
+**Evidence**:
+- Verified: `check-plan.sh` printed `plan ok` this session.
+- Verified: `bash -n` clean and `scripts/test-agent-setup.sh` printed `agent-setup tests ok` this session.
+- Verified: change review round 2 reported no findings (`reports/verification-findings.md`).
+
+**Execution Rules**: implement per the approved plan; commit only after owner approval.
+
+**Current Status / TODOs**:
+- [x] Plan approved
+- [x] Implement continue-gate.sh change, tests, README
+- [x] Local checks + independent change review
+- [ ] Commit proposal
+
+**Blockers**: None
+
+**Files Modified**: `scripts/continue-gate.sh`, `scripts/test-agent-setup.sh`, `README.md`, scratch: `plans/continue-gate-open-items.md`, `docs/work-log.md`
+**Plan**: `plans/continue-gate-open-items.md`
+**Git Context**: None
+**Cycle**: Started 2026-11-25 22:57; Finished -; Plan rounds - (self-check, complexity 2); Change rounds 2; Owner steps 0/0
+
+**Verification Status**: Verified - No Issues
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: In progress
+
 ## [2026-11-25 22:39] [agent-setup] [main] Continue gate: auto-continue on early stop
 
 **Objective & Rationale**: The agent sometimes ends its turn early (e.g. after a command exits 0) and the owner must type `continue`. Add a Stop hook that forces one continuation per turn in sessions with a todo list.

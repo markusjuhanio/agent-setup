@@ -81,7 +81,7 @@ The rules are not just advice — Devin hooks run shell scripts at fixed moments
 - `delegate-tag-gate.sh` — a todo list of 4+ items must tag each item `delegate:` or `self:` up front.
 - `delegate-spawn-gate.sh` — a `delegate:` item cannot be marked done or dropped without a subagent spawn whose title matches the item, and the agent cannot end its turn while a `delegate:` chunk has no matching spawn (once per turn, like the review gate).
 - `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while those agent-touched files are still unreviewed — the owner's own edits and other repos' changes pass free (once per turn, so it cannot loop).
-- `continue-gate.sh` — when a session has run `todo_write`, the first stop each turn is blocked once with a "continue" instruction, so an early stop gets an automatic continue; the second stop passes.
+- `continue-gate.sh` — when a session has run `todo_write`, the first stop each turn is blocked once with a "continue" instruction — naming up to three open todo items when any exist — so an early stop gets an automatic continue; the second stop passes.
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
 - `check-plan.sh` — validates plan structure, listed files and owner-test commands before the plan-review round.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
