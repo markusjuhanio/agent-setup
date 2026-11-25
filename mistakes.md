@@ -111,3 +111,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: the owner said "ei tarvitse git pull"; I verified `server/deploy.ts` lines 394-408 in repo /Users/markus/nxd — `deploy` itself runs `git fetch`, `checkout main` and `merge --ff-only origin/main`, so no separate pull is needed.
 - Where: nxd repo, deploy flow.
 - Fix: verify a tool's actual behavior against its code, not against remembered work-log history — work-log entries show what was done once, not what is required.
+
+## [2026-11-24] nxd
+- Why: while removing wrongly added expectation lines in a test file, I used a placeholder replacement string (`dummy-no-op`) instead of an empty string and corrupted three object closings.
+- How caught: immediate file inspection showed `dummy-no-op` in the test.
+- Where: manual edit during a task implementation.
+- Fix: never use placeholder text as a replacement; re-read the edited hunk before continuing.
