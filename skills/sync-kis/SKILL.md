@@ -26,12 +26,12 @@ Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` a
    - Inspect git log history and diffs for the work log (`git -C "$PROJ" log -p -n 5 docs/work-log.md`) to capture recently completed milestones and changes across commits.
    - Infer intentional architecture modifications, upcoming components, or operational changes recorded across work-log history.
    - RULE: the work log explains intent; it is not a source of facts. A KI states only what the code does now (file:line read this session). Planned work appears only as `Planned` in the domain index, never as current behavior.
-3. Determine diffs:
-   - Run `git status --short`, `git diff --name-only`, and recent `git log --stat` in the code repo to locate modified infrastructure, scripts, configs, or routes; off-repo mode only: run the same in `$PROJ` (`git -C "$PROJ" ...`) for KI and doc changes (in-repo mode: the code-repo commands already cover them).
-   - Cross-reference git changes with work-log rationale to understand the intent behind code edits.
+3. Scope = everything:
+   - The audit validates every statement in every Active domain's KIs against the current code — there is no diff or "last sync" cutoff. `git log`, `git diff` and `git log -p -- <file>` serve only rule 5 (intent on a mismatch) and step 2's work-log read.
+   - Run `git status --short` in the code repo (off-repo mode: also `git -C "$PROJ" status --short`): the audit covers committed state; report uncommitted changes as Unverified.
    - For newly introduced domain folders lacking a corresponding `$PROJ/docs/ki/<domain>/`, flag for new domain initialization.
 4. Per-domain scan:
-   - If changes touch 2+ domains and the tool supports subagents, start one read-only exploration subagent (in Devin: `scout`) per affected domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the changed files in that domain. Ask it to return, per KI module: changed files, what behavior changed (file:line), and KI statements the code now contradicts (quote the KI line + file:line).
+   - If the tool supports subagents and 2+ domains are Active, start one read-only exploration subagent (in Devin: `scout`) per domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the domain's code folders per `$PROJ/docs/ki/conventions.md` → Project. Ask it to return, per KI module: each KI statement the code contradicts (quote the KI line + current file:line) and each code behavior with no KI statement.
    - Subagent results are leads, not facts: read every cited line yourself before editing a KI.
    - One domain, or no subagent support: do the scan directly.
 
@@ -90,7 +90,7 @@ Every domain folder (`$PROJ/docs/ki/<domain>/`) must contain:
    - If a new domain is introduced or status changes (e.g., Planned -> Active), update the domain directory link and summary.
 2. **Work Log Update**:
    - Update `$PROJ/docs/work-log.md` to the current state format per `~/agent-setup/workflow.md` by following the save-progress skill (new entry at the top, archive step 6). Never delete entries or open `[ ]` items.
-   - Always log the sync, also when the result is "no drift": the next sync takes its base commit from the newest sync entry. Write the base and the audited head commit in the entry (e.g. "audited `8f9b0d3`..`bf1b200`").
+   - Always log the sync, also when the result is "no drift". Write the audited head commit in the entry (e.g. "audited `bf1b200`") — every sync validates everything, so no base commit is recorded.
    - With no KI changes, use the save-progress one-commit finish.
 
 ### 5. Check & Report

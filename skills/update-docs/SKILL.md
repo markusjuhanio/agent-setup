@@ -34,11 +34,11 @@ Source of truth order: KI Specs ($PROJ/docs/ki/) > Source Code > owner docs. The
 
 ## Procedure
 
-1. Find what changed:
-   - `git log --stat` and `git diff` in the code repo since the last commit that touched the owner docs (`git log -1 --format=%H -- <owner docs path>`); for KI-side history use `git -C "$PROJ" log`.
-   - Read the affected KI modules in `$PROJ/docs/ki/` and the changed source files.
-2. Map each change to the files and sections it affects (e.g. a new command → the command reference and any quick-reference table; a changed limit → every place that states it; a new failure mode → troubleshooting).
-3. For each affected section: read it, compare against the KI/code, and edit only the outdated lines. Every fact you write must come from a KI line or a source file you read this session; if you cannot confirm a fact, leave the old text and list it under Unverified.
+1. Validate everything:
+   - The pass covers all owner-docs files end to end — no diff cutoff since a past commit. Read every owner-docs file fully, the KI modules that back each section (`$PROJ/docs/ki/`), and the source files the facts come from.
+   - `git log`/`git diff` serve only to judge intent on a mismatch, never to limit the scope.
+2. For each section in every owner-docs file, compare its facts against the KIs and code. Facts the code contradicts → fix in step 3; an owner-visible behavior with no coverage → add it where the topic lives (a new command → the command reference and any quick-reference table; a changed limit → every place that states it; a new failure mode → troubleshooting).
+3. Edit only the outdated lines and add only the missing facts. Every fact you write must come from a KI line or a source file you read this session; if you cannot confirm a fact, leave the old text and list it under Unverified.
 4. Check:
    - No secrets (grep the diff for long hex strings and real-looking tokens).
    - Markdown tables: a `|` inside a cell is escaped as `\|`.
