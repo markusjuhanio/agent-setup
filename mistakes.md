@@ -105,3 +105,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: the owner's `deploy` on mini failed with `evaluated placeholder {env.CADDY_EMAIL} is empty`; fixed by a one-time `systemctl restart caddy.service`.
 - Where: nxd repo, `server/caddy/Caddyfile` + `server/manifest:9` (`reload:caddy`), roadmap 4e S4.
 - Fix: a config change that introduces a NEW `{env.X}` reference needs a service restart, not a reload — check the manifest post-action type when a change adds an env placeholder.
+
+## [2026-11-24] nxd
+- Why: during a quiz I told the owner a `git pull` is needed on the server before running `deploy` — I based this on an old work-log entry showing the owner once ran `git pull` + `sudo deploy`, not on what `deploy` actually does.
+- How caught: the owner said "ei tarvitse git pull"; I verified `server/deploy.ts` lines 394-408 in repo /Users/markus/nxd — `deploy` itself runs `git fetch`, `checkout main` and `merge --ff-only origin/main`, so no separate pull is needed.
+- Where: nxd repo, deploy flow.
+- Fix: verify a tool's actual behavior against its code, not against remembered work-log history — work-log entries show what was done once, not what is required.
