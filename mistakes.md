@@ -117,3 +117,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: immediate file inspection showed `dummy-no-op` in the test.
 - Where: manual edit during a task implementation.
 - Fix: never use placeholder text as a replacement; re-read the edited hunk before continuing.
+
+## [2026-11-24] nxd
+- Why: I started a change review subagent before writing the required owner-facing `Change review #N running.` status line.
+- How caught: self-spotted while re-reading workflow.md during handoff preparation.
+- Where: set-threats implementation in /Users/markus/nxd.
+- Fix: before every review spawn, send the required status line first, then spawn.
