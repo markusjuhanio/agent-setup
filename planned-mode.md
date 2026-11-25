@@ -31,7 +31,7 @@
   - <owner-visible change>
   - <owner-visible change>
 
-  Plan review: <rounds, result> (<report link>)
+  Plan review: <rounds — findings fixed per round, result> (<report link>)
 
   Differs from the work order: <only if any; details in the plan>
 
@@ -40,4 +40,4 @@
   <the Before approving action per OWNER-CHAT — only when set>
   Approve the plan? (only when Before approving is not set)
   ```
-  Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: work-order step or task name + one-line goal. Plan: plan file link (LINKS). Changes: behavior, commands, docs; file/function/test lists stay in the plan file or report. Plan review: rounds + result, report link (LINKS, PLAN-REVIEW); a `Complexity: 1-3` plan omits this line and appends `; same session, plan review skipped` to its `Complexity:` line. Differs from the work order: only when the plan deviates from the work order or docs it follows; details in the plan. Before approving: an owner action needed first (a decision or a manual step), only if any — it closes the message per OWNER-CHAT (a manual step as its own paragraph ending "Paste the output.", a decision as the closing question); "Approve the plan?" only after it is settled. Closing = the single question "Approve the plan?", or the pending Before approving action. Resume state and verification notes go into the plan file, ✗chat.
+  Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: work-order step or task name + one-line goal. Plan: plan file link (LINKS). Changes: behavior, commands, docs; file/function/test lists stay in the plan file or report. Plan review: rounds + findings fixed per round + result + report link (LINKS, PLAN-REVIEW), e.g. `Plan review: 3 rounds — 2 fixed, 1 fixed, 0 left`; "fixed" counts findings closed after each round, "left" = findings still open after the last round; a `Complexity: 1-3` plan omits this line and appends `; same session, plan review skipped` to its `Complexity:` line. Differs from the work order: only when the plan deviates from the work order or docs it follows; details in the plan. Before approving: an owner action needed first (a decision or a manual step), only if any — it closes the message per OWNER-CHAT (a manual step as its own paragraph ending "Paste the output.", a decision as the closing question); "Approve the plan?" only after it is settled. Closing = the single question "Approve the plan?", or the pending Before approving action. Resume state and verification notes go into the plan file, ✗chat.
