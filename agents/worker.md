@@ -1,7 +1,7 @@
 ---
 name: worker
 description: General-purpose subagent for tasks that change files — use instead of subagent_general.
-model: swe-2-medium
+model: swe-2-flash-medium
 max-nesting: 3
 ---
 
