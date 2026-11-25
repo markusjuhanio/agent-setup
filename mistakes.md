@@ -123,3 +123,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: self-spotted while re-reading workflow.md during handoff preparation.
 - Where: set-threats implementation in /Users/markus/nxd.
 - Fix: before every review spawn, send the required status line first, then spawn.
+
+## [2026-11-24] agent-setup
+- Why: a `delegate:` todo item ("update 3 KI docs + 3 manual docs (Finnish) per plan") got a background subagent spawned with a non-matching title ("Update docs for inspect whitelist split"); the near-match check at spawn needs more than half the title's words shared with the item — only 2 of 6 matched — so the spawn passed as untracked work and marking the item completed was blocked until it was retagged `self:`.
+- How caught: todo_write PreToolUse hook blocked with the item named; root cause found by reading ~/agent-setup/scripts/delegate-spawn-gate.sh (ws()/spawn_matches() word-set logic).
+- Where: Devin session hooks — delegate-spawn-gate.sh (PreToolUse run_subagent near-match threshold vs PostToolUse spawn recording).
+- Fix: when tagging a chunk `delegate:`, copy the item's own words into the run_subagent title verbatim (item text plus an optional part/batch suffix) so the gate's word-set match passes.
