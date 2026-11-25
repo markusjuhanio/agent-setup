@@ -1,0 +1,163 @@
+#!/bin/bash
+# Behavioral checks for plan validation and the hook scripts. Uses only temp dirs.
+# Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/.." && pwd)
+W=$(mktemp -d)
+trap 'rm -rf "$W"' EXIT
+REPO=$W/repo
+mkdir -p "$REPO"
+printf 'existing\n' > "$REPO/existing.md"
+
+fail() { echo "FAIL: $*" >&2; exit 1; }
+
+run_cmd() {
+  set +e
+  OUT=$("$@" 2>&1)
+  CODE=$?
+  set -e
+}
+
+run_hook() {  # $1 script, $2 JSON
+  set +e
+  OUT=$(printf '%s' "$2" | "$1" 2>&1)
+  CODE=$?
+  set -e
+}
+
+make_plan() {  # $1 plan path, $2 file line, $3 owner command
+  cat > "$1" <<EOF
+# Fixture plan
+
+Repo: $REPO
+Complexity: 1/10 — fixture plan for check-plan tests
+
+## For the owner
+
+A fixture plan for testing.
+
+## Test it yourself
+
+1. Check the test command — before commit
+
+\`\`\`bash
+$3
+\`\`\`
+
+Expected: the command parses.
+
+## Files to change
+
+**fixture**
+$2
+
+## Docs to update
+
+none — fixture
+
+## Couplings
+
+none — fixture
+
+## Success criteria
+
+- The fixture validates.
+
+## Tests
+
+Run the fixture check.
+
+## Limits
+
+This fixture tests the validator only.
+EOF
+}
+
+# check-plan.sh: valid plan
+P=$W/valid.md
+make_plan "$P" "- [MODIFY] $REPO/existing.md — update the fixture" "echo ok"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -eq 0 ] || fail "valid plan failed: $OUT"
+printf '%s' "$OUT" | grep -q 'plan ok' || fail "valid plan did not print plan ok: $OUT"
+
+# check-plan.sh: missing MODIFY file
+P=$W/missing-modify.md
+make_plan "$P" "- [MODIFY] $REPO/missing.md — update a missing file" "echo ok"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -ne 0 ] || fail "missing MODIFY plan unexpectedly passed"
+printf '%s' "$OUT" | grep -q 'MODIFY path does not exist' || fail "missing MODIFY message missing: $OUT"
+
+# check-plan.sh: missing NEW parent is rejected
+P=$W/missing-parent.md
+make_plan "$P" "- [NEW] $REPO/newdir/file.sh — add a script" "echo ok"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -ne 0 ] || fail "missing NEW parent unexpectedly passed"
+printf '%s' "$OUT" | grep -q 'NEW parent directory does not exist' || fail "missing NEW parent message missing: $OUT"
+
+# check-plan.sh: explicit (create parent) allows an intentional new directory
+P=$W/create-parent.md
+make_plan "$P" "- [NEW] $REPO/newdir/file.sh — add a script (create parent)" "echo ok"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -eq 0 ] || fail "create-parent plan failed: $OUT"
+printf '%s' "$OUT" | grep -q 'plan ok' || fail "create-parent plan did not print plan ok: $OUT"
+
+# check-plan.sh: broken owner-test shell syntax is rejected
+P=$W/bad-command.md
+make_plan "$P" "- [MODIFY] $REPO/existing.md — update the fixture" "if ["
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -ne 0 ] || fail "bad-command plan unexpectedly passed"
+printf '%s' "$OUT" | grep -q 'broken shell syntax' || fail "bad-command message missing: $OUT"
+
+# delegate-tag-gate.sh: a 4-item list with an untagged item blocks
+TAG_INPUT='{"hook_event_name":"PreToolUse","tool_input":{"todos":[{"content":"self: one"},{"content":"self: two"},{"content":"self: three"},{"content":"untagged"}]}}'
+run_hook "$ROOT/scripts/delegate-tag-gate.sh" "$TAG_INPUT"
+[ "$CODE" -eq 2 ] || fail "delegate-tag-gate did not block untagged list: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'tag every todo item' || fail "delegate-tag-gate block reason missing: $OUT"
+
+# delegate-tag-gate.sh: a 4-item list with no delegate item gets the worth-a-spawn reminder
+TAG_INPUT='{"hook_event_name":"PostToolUse","tool_input":{"todos":[{"content":"self: one"},{"content":"self: two"},{"content":"self: three"},{"content":"self: four"}]}}'
+run_hook "$ROOT/scripts/delegate-tag-gate.sh" "$TAG_INPUT"
+[ "$CODE" -eq 0 ] || fail "delegate-tag-gate reminder failed: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'worth a spawn' || fail "delegate-tag-gate reminder did not say worth a spawn: $OUT"
+
+# delegate-spawn-gate.sh: a pending delegate item blocks Stop without a matching spawn
+TMPDIR=$W/tmp
+mkdir -p "$TMPDIR"
+export TMPDIR
+SID=test-delegate-spawn
+SPAWN_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: test chunk","status":"in_progress"},{"content":"self: other","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$SPAWN_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-spawn todo setup failed: $OUT"
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" '{"session_id":"'$SID'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 2 ] || fail "delegate-spawn-gate did not block missing spawn: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'no free subagent spawn' || fail "delegate-spawn block reason missing: $OUT"
+
+# delegate-spawn-gate.sh: a matching recorded spawn lets Stop pass
+SPAWN_CALL='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"test chunk","profile":"worker"},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$SPAWN_CALL"
+[ "$CODE" -eq 0 ] || fail "delegate-spawn record failed: $OUT"
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" '{"session_id":"'$SID'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "delegate-spawn-gate did not pass matching spawn: code $CODE output $OUT"
+
+# review-gate.sh: an agent edit blocks Stop until --mark clears it
+REVIEW_REPO=$W/review-repo
+mkdir -p "$REVIEW_REPO"
+git -C "$REVIEW_REPO" init -q
+printf 'before\n' > "$REVIEW_REPO/a.txt"
+REVIEW_EDIT='{"hook_event_name":"PostToolUse","tool_name":"edit","tool_input":{"file_path":"'$REVIEW_REPO'/a.txt"},"tool_response":{"success":true}}'
+export DEVIN_PROJECT_DIR="$REVIEW_REPO"
+run_hook "$ROOT/scripts/review-gate.sh" "$REVIEW_EDIT"
+[ "$CODE" -eq 0 ] || fail "review-gate edit record failed: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" '{"hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "review-gate Stop failed: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q '"decision": "block"' || fail "review-gate did not emit a block: $OUT"
+printf '%s' "$OUT" | grep -q 'unreviewed' || fail "review-gate block reason missing: $OUT"
+run_cmd "$ROOT/scripts/review-gate.sh" --mark
+[ "$CODE" -eq 0 ] || fail "review-gate --mark failed: $OUT"
+printf '%s' "$OUT" | grep -q 'review recorded' || fail "review-gate --mark output missing: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" '{"hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "review-gate did not pass after --mark: code $CODE output $OUT"
+unset DEVIN_PROJECT_DIR
+
+printf 'agent-setup tests ok\n'

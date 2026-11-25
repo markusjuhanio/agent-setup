@@ -22,7 +22,7 @@ give each child the claim, its cited source and the child's boundary
 enough to split it, spawn first, then do your own reading while they
 run. Do the checking
 yourself only when the whole review is a single small check: the
-diff touches one file and its claims need few other sources.
+diff touches one file and its claims need at most three other sources.
 More — or unsure — means split it and spawn. Merge
 their findings into your report — but re-read each claim's cited
 lines yourself before writing it as a finding. You stay responsible

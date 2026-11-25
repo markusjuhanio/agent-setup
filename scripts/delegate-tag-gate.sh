@@ -4,7 +4,7 @@
 #   blocks the call until each item carries a tag, so the delegation decision is made
 #   up front, not skipped silently. Lists under 4 items pass untagged.
 # - PostToolUse: a 4+ item list needs at least one `delegate:` item (two on 6+ item
-#   lists) or it gets a reminder to delegate describable chunks (tests, docs, surveys).
+#   lists) or it gets a reminder to delegate describable chunks worth a spawn.
 # Registered in ~/.config/devin/config.json → hooks → PreToolUse + PostToolUse,
 # matcher "todo_write".
 # Stdin: hook JSON {hook_event_name, tool_input: {todos: [{content, status, ...}]}}.
@@ -30,9 +30,9 @@ if d.get("hook_event_name") == "PostToolUse":
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PostToolUse",
             "additionalContext": (f"{got} of {len(todos)} items tagged delegate: — if a chunk "
-                                  "(tests, docs, a survey, server files) is describable from "
-                                  "the plan, tag it delegate: and spawn it in the background "
-                                  "(DELEGATE rule).")}}))
+                                  "(tests, docs, a survey, server files) is describable and "
+                                  "worth a spawn, tag it delegate: and spawn it in the "
+                                  "background (DELEGATE rule).")}}))
     sys.exit(0)
 
 # PreToolUse: every item needs a delegate:/self: tag when the list is big enough

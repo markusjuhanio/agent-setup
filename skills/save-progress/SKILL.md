@@ -51,12 +51,15 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
    **Files Modified**: <list of files changed in this session, if any>
    **Plan**: <path of this task's plan file (e.g. `$SCRATCH/plans/2026-11-11-login-refactor.md`), or "None">
    **Git Context**: <relevant commit hashes, branch info, or "None if no commits">
+   **Cycle**: Started <YYYY-MM-DD HH:MM>; Finished <YYYY-MM-DD HH:MM or "-">; Plan rounds <n or "-">; Change rounds <n or "-">; Owner steps <passed>/<total or "-">
 
    **Verification Status**: <check $SCRATCH/reports/verification-findings.md and set to "Not Verified", "Verified - No Issues", "Verified - Issues Found", or "N/A"; docs-only change → the newest $SCRATCH/reports/review-*.md instead: "Reviewed (docs) - no open findings" or "Reviewed (docs) - findings open">
    **Pushed**: <"Yes (<short hash>)" if `git status -sb` shows nothing ahead of origin, "With this commit" for a one-commit finish (see Finalize), "N/A" if the repo has no remote, otherwise "No">
    **Deployed**: <"Yes (<version or hash>)" only from owner-provided output of the confirm command (`$PROJ/docs/ki/conventions.md` → Deploy), "Not needed" for changes outside the paths that need a deploy or when Deploy is `none`, otherwise "No">
    **Status**: <"In progress" or "Done" (Done only via the Finalize procedure)>
    ```
+
+   Cycle guidance: keep the original Started time when updating an entry; set Finished only when Status becomes Done; count owner test steps only for this task.
 
 4. **Check Verification Status**:
    - Check if `$SCRATCH/reports/verification-findings.md` exists

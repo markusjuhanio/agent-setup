@@ -1,5 +1,48 @@
 # Work Log
 
+## [2026-11-25 16:13] [agent-setup] [main] Speed up the task lifecycle without lowering accuracy
+
+**Objective & Rationale**: Reduce waiting, duplicate subagent work and repeated checks while keeping the same review gates.
+
+**Implementation Plan Summary**:
+- Plan approved: `plans/speed-accuracy-process.md` (Complexity 7/10 → normal pipeline); plan review #2 no findings (`reports/plan-review-speed-accuracy-process.md`).
+- Rules now batch only independent read-only owner-test steps, avoid duplicate delegation, use one blocking wait, and scope repeated local checks.
+- `check-plan.sh` now checks listed files and owner-test shell syntax; `test-agent-setup.sh` covers plan validation and hook behavior.
+- Work-log entries now carry a cycle line for start, finish, review rounds, and owner-test progress.
+
+**Walkthrough Summary**:
+- Plan written, checked with `check-plan.sh`, reviewed in two rounds, and approved by the owner.
+- Implementation was already present when this session continued; an independent audit found all 13 plan notes implemented.
+- Local checks passed; independent change review #1 reported no findings.
+
+**Evidence**:
+- Verified: `check-plan.sh` printed `plan ok` this session.
+- Verified: plan-review report round 2 read this session; no findings.
+- Verified: `scripts/test-agent-setup.sh` printed `agent-setup tests ok` this session.
+- Verified: `scripts/lint-rules.sh` printed `rules ok` this session; `git diff --check` passed.
+- Verified: verification report round 1 read this session; no findings (`reports/verification-findings.md`).
+- Unverified: live hook wiring end to end — hook tests simulate hook input in temp directories.
+
+**Execution Rules**: implement per the approved plan; commit only after owner approval; keep the unrelated unstaged `agents/scout.md` and `agents/worker.md` edits out of this task's commit.
+
+**Current Status / TODOs**:
+- [x] Plan approved after two independent review rounds
+- [x] Implement the approved plan
+- [x] Run local validation and independent change review
+- [ ] Hand off with commit proposal
+
+**Blockers**: None
+
+**Files Modified**: `README.md`, `agents/review.md`, `global-rules.md`, `planned-mode.md`, `scripts/check-plan.sh`, `scripts/delegate-tag-gate.sh`, `scripts/test-agent-setup.sh`, `skills/reviewer/SKILL.md`, `skills/save-progress/SKILL.md`, `skills/verify-changes/SKILL.md`, `workflow.md`, this work-log; scratch: `plans/speed-accuracy-process*.md`, `reports/plan-review-speed-accuracy-process*.md`, `reports/verification-*.md`, `reports/verification-input-speed-accuracy.diff`
+**Plan**: `plans/speed-accuracy-process.md`
+**Git Context**: None
+**Cycle**: Started 2026-11-25 15:31; Finished -; Plan rounds 2; Change rounds 1; Owner steps 0/0
+
+**Verification Status**: Verified - No Issues
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: In progress
+
 ## [2026-11-24 12:12] [agent-setup] [main] Subagent improvements and agent-scoped review gate
 
 **Objective & Rationale**: Improve subagent usage — the review gate should check only files the agent itself changed, the spawn gate should match `delegate:` items to spawned subagents by title, plus smaller subagent updates.

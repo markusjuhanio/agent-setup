@@ -8,7 +8,7 @@
 # fails; more than 25 files under "Files to change" fails unless the
 # plan has "Split: owner approved one task (<date>)" or "Split: stays one task — <reason>"
 # (planned-mode.md size rule).
-# Checks structure only, not whether the content is right:
+# Checks structure first, then simple file and command facts:
 # the owner still reads the plan.
 # Usage: check-plan.sh <plan-file>
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
@@ -23,7 +23,7 @@ PLAN=$1
 # heading prefixes, lowercase; a heading matches when its text starts with one of them
 SECTIONS="for the owner|test it yourself|files to change|docs to update|couplings|success criteria|tests|limits"
 
-awk -v sections="$SECTIONS" '
+if ! STRUCT=$(awk -v sections="$SECTIONS" '
   function flush() {
     if (cur == "") return
     if (lines[cur] == 0)                       problem[cur] = "is empty"
@@ -103,4 +103,104 @@ awk -v sections="$SECTIONS" '
     if (bad) { print "plan not ok: fix the plan file and run check-plan.sh again"; exit 1 }
     print "plan ok"
   }
-' "$PLAN"
+' "$PLAN"); then
+  printf '%s\n' "$STRUCT"
+  exit 1
+fi
+
+PLAN=$PLAN python3 - <<'PY'
+import os, re, subprocess, sys
+
+plan = os.environ["PLAN"]
+try:
+    lines = open(plan, encoding="utf-8").read().splitlines()
+except OSError as e:
+    print(f"plan not readable: {e}")
+    sys.exit(1)
+
+problems = []
+repo = None
+for line in lines:
+    m = re.match(r"^Repo:\s*(/\S+)\s*$", line)
+    if m:
+        repo = m.group(1)
+        break
+if repo is not None and not os.path.isdir(repo):
+    problems.append(f"repo path does not exist: {repo}")
+root = os.path.realpath(repo) if repo else None
+
+def section(name):
+    out = []
+    active = False
+    level = 0
+    for line in lines:
+        m = re.match(r"^(#+)\s+(.*)$", line)
+        if m:
+            lvl = len(m.group(1))
+            title = m.group(2).strip().lower()
+            if active and lvl <= level:
+                break
+            if title.startswith(name):
+                active = True
+                level = lvl
+                continue
+        if active:
+            out.append(line)
+    return out
+
+file_line = re.compile(r"^\s*-\s*\[(NEW|MODIFY|DELETE)\]\s+(/\S.*?)\s+—\s*(.+?)\s*$")
+for line in section("files to change"):
+    if not re.match(r"^\s*-\s*\[", line):
+        continue
+    m = file_line.match(line)
+    if not m:
+        problems.append(f"files to change line is not '- [TAG] /absolute/path — change': {line.strip()}")
+        continue
+    tag, path = m.group(1), m.group(2)
+    full = os.path.realpath(path)
+    if root and os.path.commonpath([root, full]) != root:
+        problems.append(f"{tag} path is outside Repo: {path}")
+    if tag in ("MODIFY", "DELETE") and not os.path.exists(path):
+        problems.append(f"{tag} path does not exist: {path}")
+    if tag == "NEW":
+        parent = os.path.dirname(path)
+        if parent and not os.path.isdir(parent) and "(create parent)" not in line.lower():
+            problems.append(f"NEW parent directory does not exist (mark '(create parent)' if intentional): {path}")
+
+in_fence = False
+fence_ch = ""
+fence_len = 0
+cmdno = 0
+for raw in section("test it yourself"):
+    m = re.match(r"^\s*(`{3,}|~{3,})", raw)
+    if m:
+        fence = m.group(1)
+        if not in_fence:
+            in_fence = True
+            fence_ch = fence[0]
+            fence_len = len(fence)
+            continue
+        if fence[0] == fence_ch and len(fence) >= fence_len and not raw[m.end():].strip():
+            in_fence = False
+            continue
+    if not in_fence:
+        continue
+    cmd = raw.strip()
+    if not cmd:
+        continue
+    cmdno += 1
+    p = subprocess.run(["bash", "-n", "/dev/stdin"], input=cmd, text=True,
+                       stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    if p.returncode != 0:
+        err = (p.stderr or p.stdout).strip().splitlines()
+        detail = err[-1] if err else f"exit {p.returncode}"
+        problems.append(f"test command {cmdno} has broken shell syntax: {cmd} ({detail})")
+
+if problems:
+    for p in problems:
+        print(p)
+    print("plan not ok: fix the plan file and run check-plan.sh again")
+    sys.exit(1)
+PY
+
+printf '%s\n' "$STRUCT"

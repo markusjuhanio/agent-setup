@@ -53,7 +53,7 @@ Every task starts with a mode declaration:
 - **Direct** — questions, or changes to docs and comments only. Fast path: answer, local checks, review, handoff.
 - **Planned** — any code or config change. The agent writes a plan file first: what changes, why, risks, how you test it. A script validates the plan's structure, an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and only then does it ask "Approve the plan?".
 
-On approval the agent implements, runs its own checks, gets a second independent review (`verify-changes`, which can run tests), hands you a short list of manual test steps, and proposes an exact commit message. You approve the message; it commits. Server-side tests and deploys stay yours.
+On approval the agent implements, runs its own checks, gets a second independent review (`verify-changes`, which can run tests), hands you a short list of manual test steps — independent read-only steps may be batched into one message, dependent or risky steps stay one per message — and proposes an exact commit message. You approve the message; it commits. Server-side tests and deploys stay yours.
 
 ### 3. Skills
 
@@ -82,8 +82,9 @@ The rules are not just advice — Devin hooks run shell scripts at fixed moments
 - `delegate-spawn-gate.sh` — a `delegate:` item cannot be marked done or dropped without a subagent spawn whose title matches the item, and the agent cannot end its turn while a `delegate:` chunk has no matching spawn (once per turn, like the review gate).
 - `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while those agent-touched files are still unreviewed — the owner's own edits and other repos' changes pass free (once per turn, so it cannot loop).
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
-- `check-plan.sh` — validates plan structure before the plan-review round.
+- `check-plan.sh` — validates plan structure, listed files and owner-test commands before the plan-review round.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
+- `test-agent-setup.sh` — runs behavioral checks for plan validation and the hook scripts.
 
 The hooks are registered in `~/.config/devin/config.json`. The wiring lives here as `config/hooks.json` — `scripts/sync-devin-config.sh` merges it into Devin's config — so the wiring and the scripts are all versioned in git. A `UserPromptSubmit` hook also injects a plain-English reminder into every prompt.
 
