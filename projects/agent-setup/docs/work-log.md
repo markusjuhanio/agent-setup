@@ -1,5 +1,41 @@
 # Work Log
 
+## [2026-11-25 22:39] [agent-setup] [main] Continue gate: auto-continue on early stop
+
+**Objective & Rationale**: The agent sometimes ends its turn early (e.g. after a command exits 0) and the owner must type `continue`. Add a Stop hook that forces one continuation per turn in sessions with a todo list.
+
+**Implementation Plan Summary**:
+- Plan approved, not started: `plans/continue-gate.md` (Complexity 3/10 → same session, plan review skipped).
+- New `scripts/continue-gate.sh`: PostToolUse `todo_write` marks the session; Stop blocks the first stop once per turn.
+- Registered in `config/hooks.json` (PostToolUse `todo_write` + Stop), synced via `sync-devin-config.sh`; tests in `test-agent-setup.sh`; README script list.
+
+**Walkthrough Summary**:
+- Plan written, `check-plan.sh` printed `plan ok`, owner approved in chat.
+
+**Evidence**:
+- Verified: `check-plan.sh` printed `plan ok` this session.
+- Verified: hook JSON fields and the Stop `decision: block` mechanism read from the Devin hook docs this session; same pattern as `delegate-spawn-gate.sh`/`review-gate.sh`.
+
+**Execution Rules**: implement per the approved plan; commit only after owner approval.
+
+**Current Status / TODOs**:
+- [x] Plan approved
+- [ ] Implement continue-gate.sh, hooks.json, tests, README, sync config
+- [ ] Local checks + independent change review
+- [ ] Commit proposal
+
+**Blockers**: None
+
+**Files Modified**: scratch: `plans/continue-gate.md`
+**Plan**: `plans/continue-gate.md`
+**Git Context**: None
+**Cycle**: Started 2026-11-25 22:39; Finished -; Plan rounds - (self-check, complexity 3); Change rounds -; Owner steps 0/0
+
+**Verification Status**: Not Verified
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: In progress
+
 ## [2026-11-25 16:33] [agent-setup] [main] Speed up the task lifecycle without lowering accuracy
 
 **Objective & Rationale**: Reduce waiting, duplicate subagent work and repeated checks while keeping the same review gates.

@@ -160,4 +160,29 @@ run_hook "$ROOT/scripts/review-gate.sh" '{"hook_event_name":"Stop"}'
 [ "$CODE" -eq 0 ] || fail "review-gate did not pass after --mark: code $CODE output $OUT"
 unset DEVIN_PROJECT_DIR
 
+# continue-gate.sh: successful todo_write marks the session, then Stop blocks once
+CG_SID=test-continue-gate
+CG_TODO='{"session_id":"'$CG_SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"self: one","status":"in_progress"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO"
+[ "$CODE" -eq 0 ] || fail "continue-gate todo setup failed: $OUT"
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 2 ] || fail "continue-gate did not block first stop: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q '"decision": "block"' || fail "continue-gate did not emit a block: $OUT"
+
+# continue-gate.sh: the blocked stop's retry (stop_hook_active) passes
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID'","hook_event_name":"Stop","stop_hook_active":true}'
+[ "$CODE" -eq 0 ] || fail "continue-gate did not pass stop_hook_active: code $CODE output $OUT"
+
+# continue-gate.sh: a fresh session without todo_write passes Stop
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"test-continue-fresh","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "continue-gate did not pass fresh session: code $CODE output $OUT"
+
+# continue-gate.sh: a failed todo_write does not mark the session
+CG_SID2=test-continue-gate-fail
+CG_TODO_FAIL='{"session_id":"'$CG_SID2'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"self: one","status":"pending"}]},"tool_response":{"success":false}}'
+run_hook "$ROOT/scripts/continue-gate.sh" "$CG_TODO_FAIL"
+[ "$CODE" -eq 0 ] || fail "continue-gate failed todo setup failed: $OUT"
+run_hook "$ROOT/scripts/continue-gate.sh" '{"session_id":"'$CG_SID2'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "continue-gate did not pass after failed todo_write: code $CODE output $OUT"
+
 printf 'agent-setup tests ok\n'

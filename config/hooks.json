@@ -56,6 +56,11 @@
           "type": "command",
           "command": "\"$HOME/agent-setup/scripts/delegate-tag-gate.sh\"",
           "timeout": 10
+        },
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/continue-gate.sh\"",
+          "timeout": 10
         }
       ]
     },
@@ -92,6 +97,11 @@
         {
           "type": "command",
           "command": "\"$HOME/agent-setup/scripts/delegate-spawn-gate.sh\"",
+          "timeout": 15
+        },
+        {
+          "type": "command",
+          "command": "\"$HOME/agent-setup/scripts/continue-gate.sh\"",
           "timeout": 15
         }
       ]
