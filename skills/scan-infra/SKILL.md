@@ -181,16 +181,22 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
     - <control read this session> — <file:line> (facts only, one line each, no praise; omit the section if empty)
     ```
 
-13. **Severity Guidelines**:
+13. **Review the Report**:
+  - Before output, review the report independently per `~/agent-setup/workflow.md` SUBAGENT-REVIEW: spawn a `review` subagent in the background (title `scan round N`; write "Scan review #N running." first; no subagent → check it yourself + note "review not independent (no subagent)").
+  - Give it the round number, the report path, output path `$SCRATCH/reports/scan-review.md`, and this check: each finding's cited file:line must support its Evidence, Code Reference and severity per `~/agent-setup/skills/scan-infra/SKILL.md` (its Noise filter, Low/Info restraint, Severity Guidelines); a claim that fails or a finding the filter rejects → finding with file:line + minimal fix (fix or drop the entry); "Controls Confirmed" must hold at their file:line; what it cannot confirm → Unverified + the confirming command. It writes to the output path and returns one line `Scan review #N: <findings by severity>`.
+  - Resolve each finding; later rounds resume the same subagent with the round number + updated report path. Until a clean round → `~/agent-setup/scripts/review-gate.sh --mark`.
+
+14. **Severity Guidelines**:
   - **Critical**: Exploitable RCE, world-open critical ports/admin interfaces, hardcoded/leaked secrets, disabled core security controls on exposed assets, or severe bugs causing data loss/corruption
   - **High**: Weak authentication/authorization, unnecessary network exposure, broken trust/isolation boundaries, weak cryptography in active use, or serious bugs
   - **Medium**: Concrete misconfigurations, missing security logging where required by threat model/KIs, overly permissive rules with a realistic risk path, bugs causing incorrect behavior, or brittle workarounds that risk race conditions/silent failures
   - **Low**: Only concrete, low-likelihood issues, minor functional/config bugs, or isolated workarounds with a clear cleanup path — never pure style, missing optional hardening on non-exposed services, or subjective nitpicks
   - **Info**: Only high-signal operational notes needed to interpret scan coverage (e.g., server-side state not in repo); never generic best-practice advice
 
-14. **Output Confirmation**:
+15. **Output Confirmation**:
   - Report number of findings by severity
   - Provide path to findings file
+  - Report review rounds + result; link the review report per LINKS
   - Highlight most critical issues (or confirm none found)
   - End with the handoff line: "To fix findings: new session: plan fixes from <report path>."
 
