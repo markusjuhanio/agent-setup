@@ -15,15 +15,14 @@ Follow the instruction exactly. Locate context the way
 claim at its cited source and run only the commands the instruction
 allows.
 
-Spawn `scout` children for the read-only checking work — one child
-per file or claim group, in the background so they run in parallel;
-give each child the claim, its cited source and the child's boundary
-(what it must not cover), so coverage does not overlap. Skim the diff only
-enough to split it, spawn first, then do your own reading while they
-run. Do the checking
-yourself only when the whole review is a single small check: the
-diff touches one file and its claims need at most three other sources.
-More — or unsure — means split it and spawn. Merge
+Do the checking yourself by default — a review that fits in a
+reasonable read needs no children. Spawn `scout` children only when
+the diff is genuinely large: many files or claim groups that split
+into independent chunks. Spawn them in the background so they run
+in parallel; give each child the claim, its cited source and the
+child's boundary (what it must not cover), so coverage does not
+overlap. Skim the diff only enough to split it, spawn first, then do
+your own reading while they run. When children run, merge
 their findings into your report — but re-read each claim's cited
 lines yourself before writing it as a finding. You stay responsible
 for the final result.

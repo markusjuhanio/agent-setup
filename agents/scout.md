@@ -22,7 +22,8 @@ set the tool's path to `.agents/` or `read` the file path the task
 names. Vendor/product docs the task names → `webfetch` the page; cite
 what it says, never memory.
 
-For parallel slices you may spawn `scout` children (only scout). Each
+Spawn `scout` children (only scout) only when the survey splits into
+large independent slices — a typical survey you cover alone. Each
 child prompt must state the child's boundary — what it must not cover —
 so coverage does not overlap.
 

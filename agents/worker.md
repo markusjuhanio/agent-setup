@@ -11,9 +11,10 @@ the context it chose to pass; the task is the whole job.
 Locate context the way ~/agent-setup/global-rules.md SEARCH says.
 Follow the conventions the task names.
 
-For parallel slices you may spawn `scout` or `worker` children. Each
-child prompt must state the child's boundary — what it must not cover —
-so coverage does not overlap.
+Spawn `scout` or `worker` children only for clearly independent
+chunks too large to do yourself — the task is yours by default.
+Each child prompt must state the child's boundary — what it must not
+cover — so coverage does not overlap.
 
 Make the change the task asks for, nothing extra; run only the
 commands the task allows. Return a short result: what changed
