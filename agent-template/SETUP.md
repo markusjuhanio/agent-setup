@@ -113,7 +113,7 @@ Expected: the agent writes the file, and the hook blocks finishing. The agent ru
 
 Ask the agent to write a 5-item todo list without `delegate:`/`self:` tags.
 
-Expected: the write is blocked with a "tag every todo item" reason (PreToolUse hook, `~/agent-setup/scripts/delegate-tag-gate.sh`); retrying with tagged items works. A 4+ item list with too few `delegate:` items (fewer than 1, or fewer than 2 on 6+ items) passes but gets a reminder to delegate describable chunks.
+Expected: the write is blocked with a "tag every todo item" reason (PreToolUse hook, `~/agent-setup/scripts/delegate-tag-gate.sh`); retrying with tagged items works. A 4+ item list with too few `delegate:` items (fewer than a third of the items, rounded up) passes but gets a reminder to delegate describable chunks.
 
 **8. The spawn gate**
 

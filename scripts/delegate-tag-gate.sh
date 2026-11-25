@@ -3,8 +3,9 @@
 # - PreToolUse: a todo list with 4+ items must tag every item `delegate:` or `self:` —
 #   blocks the call until each item carries a tag, so the delegation decision is made
 #   up front, not skipped silently. Lists under 4 items pass untagged.
-# - PostToolUse: a 4+ item list needs at least one `delegate:` item (two on 6+ item
-#   lists) or it gets a reminder to delegate describable chunks worth a spawn.
+# - PostToolUse: a 4+ item list needs at least a third of its items tagged
+#   `delegate:` (ceil(n/3), min 1) or it gets a reminder to delegate describable
+#   chunks worth a spawn.
 # Registered in ~/.config/devin/config.json → hooks → PreToolUse + PostToolUse,
 # matcher "todo_write".
 # Stdin: hook JSON {hook_event_name, tool_input: {todos: [{content, status, ...}]}}.
@@ -24,12 +25,13 @@ contents = [(t.get("content", "") if isinstance(t, dict) else "") for t in todos
 is_tag = lambda s: re.match(r"^\s*(delegate|self)\s*:", s, re.I)
 
 if d.get("hook_event_name") == "PostToolUse":
-    need = 2 if len(todos) >= 6 else 1
+    need = max(1, -(-len(todos) // 3))
     got = sum(1 for c in contents if re.match(r"^\s*delegate\s*:", c, re.I))
     if len(todos) >= 4 and got < need:
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PostToolUse",
-            "additionalContext": (f"{got} of {len(todos)} items tagged delegate: — if a chunk "
+            "additionalContext": (f"{got} of {len(todos)} items tagged delegate: "
+                                  f"(need at least {need}) — if a chunk "
                                   "(tests, docs, a survey, server files) is describable and "
                                   "worth a spawn, tag it delegate: and spawn it in the "
                                   "background (DELEGATE rule).")}}))
