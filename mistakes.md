@@ -129,3 +129,9 @@ Log of verified agent mistakes, newest last. Each entry: date, repo, why it happ
 - How caught: todo_write PreToolUse hook blocked with the item named; root cause found by reading ~/agent-setup/scripts/delegate-spawn-gate.sh (ws()/spawn_matches() word-set logic).
 - Where: Devin session hooks — delegate-spawn-gate.sh (PreToolUse run_subagent near-match threshold vs PostToolUse spawn recording).
 - Fix: when tagging a chunk `delegate:`, copy the item's own words into the run_subagent title verbatim (item text plus an optional part/batch suffix) so the gate's word-set match passes.
+
+## [2026-11-25] agent-setup
+- Why: a `delegate:` todo item "worker implements the continue-gate plan" could not be marked completed — the spawn gate found the recorded spawn (title "continue-gate plan implementation") did not match the item, so todo_write was blocked and the item had to be retagged `self:`.
+- How caught: PreToolUse todo_write block from delegate-spawn-gate.sh naming the item and "none free"; the gate's stemmer folds "implements" to "implemente" but leaves "implementation" whole, so the two word sets never matched.
+- Where: ~/agent-setup/scripts/delegate-spawn-gate.sh matching vs the parent's spawn title choice (continue-gate task, 2026-11-25).
+- Fix: when naming a run_subagent title for a delegate: item, copy the item's own key words verbatim — do not swap in a different form of the same word ("implementation" for "implements" fails the match).
