@@ -22,3 +22,8 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 2. Match the repo's style from `git log --oneline -10` (short, imperative, lowercase, e.g. `add ...`, `fix ...`, `update ...`). No history yet: use `$PROJ/docs/ki/conventions.md` → Git (commit style).
    Subject: one short lowercase imperative line, one idea, 50–72 characters at most; no semicolons, `+` or comma-joined clauses. Two ideas → name the main one or propose two commits. No body, no trailers (`Co-Authored-By` etc.). No fluff or explanation.
 3. Output ONLY the raw commit message line, one per proposed commit: no commentary, code blocks, backticks, headings or announcements before or after it.
+
+## At commit time (the committing agent, after the owner approves)
+
+- The committed message is exactly what this skill returned and the owner approved — nothing added: no body, no trailers, never "Generated with …" or "Co-Authored-By …" lines. A changed message → ask the owner again. One question per message.
+- Before committing, compare the staged file set (`git diff --staged --name-only`) with the task's intended files; foreign staged files stop the commit and go to the owner.

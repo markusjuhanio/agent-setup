@@ -23,6 +23,8 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
 | `planned-mode.md` | The full spec for planned tasks: plan format, review checklist, approval pipeline. |
+| `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
+| `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/review.md` | Profile for the independent review subagent (pins `swe-2-high`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-medium`). |
@@ -31,7 +33,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `config/` | Canonical Devin hooks block, merged into `~/.config/devin/config.json` by `scripts/sync-devin-config.sh`. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
 | `projects/` | Per-repository agent files (work logs, knowledge items). Git-ignored — stays on this machine. |
-| `mistakes.md` | Log of verified agent mistakes; appended, committed and pushed by a background worker, excluded from the review gate. |
+| `mistakes.md` | Log of verified agent mistakes; appended by the agent itself, excluded from the review gate. |
 
 ## How it works
 
