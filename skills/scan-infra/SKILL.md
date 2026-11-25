@@ -3,7 +3,8 @@ name: scan-infra
 description: >-
   Scan the repo's infrastructure and config files (firewall, SSH, DNS, web/TLS, systemd
   services, deploy scripts) and its code for concrete security misconfigurations, hardcoded
-  secrets, existing bugs, fragmented definitions/logic, and overly tangled code.
+  secrets, existing bugs, fragmented definitions/logic, overly tangled code, and brittle
+  workarounds/hacks.
 ---
 
 # Scan Infrastructure
@@ -15,7 +16,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - Read-only: never change files, never run commands on the server. If a finding needs server output, write the exact command for the owner under Evidence ("Not confirmed").
 - Read the KI index and the security module of each domain you scan (`$PROJ/docs/ki/<domain>/README.md`, `$PROJ/docs/ki/<domain>/03-security*.md`) before flagging anything; a setting the KIs describe as intentional is not a finding unless you show a concrete way to abuse it.
 - Threat model: `$PROJ/docs/ki/conventions.md` → Threat model (who can reach the system and from where, what protects it, what is open on purpose). If it is still `TODO`, ask the owner for it before scanning; without a threat model, severities are guesses. A service that is not reachable from outside is not judged as if it were.
-- **Noise filter (strict):** Do NOT report a finding unless it represents a concrete, plausible risk (unauthorized access, privilege escalation, data/secret exposure, service outage, functional bug, or config drift) in the context of the threat model and KIs. Missing optional hardening, style/naming preferences, or theoretical best practices without a realistic attack or failure path in this setup are NOT findings — drop them completely.
+- **Noise filter (strict):** Do NOT report a finding unless it represents a concrete, plausible risk (unauthorized access, privilege escalation, data/secret exposure, service outage, functional bug, config drift, or brittle operational workaround) in the context of the threat model and KIs. Missing optional hardening, style/naming preferences, or theoretical best practices without a realistic attack, failure, or maintenance hazard in this setup are NOT findings — drop them completely.
 - **Low/Info restraint:** Do not create `Low` or `Info` items for cosmetic issues, minor code cleanup, documentation gaps, or missing hardening on internal/localhost-only components. Omit any severity section (including `Low` and `Informational Notes`) that has 0 items.
 - Web application domains (API, frontend): scan them as a web application: login and sessions, privilege boundaries between the app user and anything it runs with higher rights, dependencies (audit output from the owner or the lock file), HTTP headers and CORS. A domain marked Planned, or with no code in the repo, gets no findings.
 - Skip every step below that has no matching files in the repo, and do not mention skipped steps in the report.
@@ -23,6 +24,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - The checklists below are prompts, not requirements. Do not report a generic item as a finding just because it is missing; report it only with a concrete risk in this setup. Do not recommend obsolete options (e.g. `Protocol 2` in sshd, `MemoryLimit=`; use `MemoryMax=`).
 - Flag fragmented code or config only when splitting definitions, rules, constants, or logic across separate files or domains creates a real drift or bug risk (e.g., half-defined in one place and half in another) and is not intentionally separated by the KIs or threat model.
 - Flag overly tangled or "spaghetti" code or config only when deep nesting, convoluted control flow, circular/cross-cutting dependencies, or overly complex chains hide real bugs or security flaws and a concrete simplification reduces risk without breaking intentional boundaries.
+- Flag brittle workarounds / hacks ("purkka") only when an ad-hoc glue solution (such as timing sleeps instead of readiness checks, fragile regex/grep scraping of structured output, hardcoded runtime overrides, or unnecessary wrapper layers) creates failure or maintenance risk and can be replaced cleanly with a native feature or proper abstraction — ignore intentional workarounds documented in the KIs.
 
 ## Procedure
 
@@ -83,7 +85,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
   - Search for high-entropy/base64-encoded secrets
   - Verify no secrets in git history (using `git log -p` if available)
 
-8. **Scan for Existing Bugs in Code**:
+8. **Scan for Existing Bugs & Workarounds in Code**:
   - Check scripts for common issues:
     - TypeScript/Node entry points (`*.ts`): external programs must run through argv arrays with `shell: false` (an `execFile`/`execFileSync` wrapper) — flag `exec`/`spawn` with a shell or string-concatenated command lines; secrets must reach children via stdin or request bodies, never argv or env; inputs validated before reaching SQL, filesystem paths, or shell arguments
     - Shell scripts (`*.sh`): unquoted variables in dangerous contexts, unnoticed command failure (missing `set -e` alone is not a finding when failures are handled explicitly, e.g. `|| exit`), insecure temp files, command injection
@@ -100,6 +102,12 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
     - Deeply nested branches, convoluted control flow, or tangled fallback/retry paths that hide real error-handling or security bugs
     - Circular or tangled cross-module/cross-config dependencies that make state transitions error-prone
     - Only flag when a concrete simplification prevents bugs without flattening intentional security or isolation boundaries
+  - Scan for brittle workarounds and ad-hoc hacks ("purkka"):
+    - Arbitrary `sleep` delays used to paper over race conditions or startup ordering instead of proper readiness/health checks or systemd ordering (`After=`/`Requires=`)
+    - Fragile string/regex/line-splitting parsing of structured data (JSON, CLI tables, config files) where native parsers or structured flags exist
+    - Re-implementing built-in capabilities of the underlying tool/service (Caddy, systemd, dnsdist, Unbound, UFW) via external wrapper scripts, cron jobs, or `sed`/text-munging patches
+    - Unnecessary pass-through wrappers or multi-hop glue scripts that add indirection without security or isolation value
+    - Only flag when there is a cleaner, standard way to achieve the exact same behavior and the current hack is not documented as intentional in the KIs
   - Focus on existing code, not recent changes (use `verify-changes` for that)
 
 9. **Scan File Permissions**:
@@ -146,7 +154,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
     - **Component**: <firewall/ssh/dns/tls/system/secrets/code>
     - **File**: <file path>
     - **Severity**: Critical
-    - **Type**: <misconfiguration/hardcoded secret/weak crypto/weak access control/bug/fragmentation/spaghetti>
+    - **Type**: <misconfiguration/hardcoded secret/weak crypto/weak access control/bug/fragmentation/spaghetti/workaround>
     - **Description**: <detailed explanation>
     - **Risk**: <concrete impact and how it can be triggered/exploited>
     - **Evidence**: <Confirmed: (e.g. + Not and can check command config confirmed: file:line how in is missing not or output owner repo) server-side the what |>
@@ -176,8 +184,8 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 13. **Severity Guidelines**:
   - **Critical**: Exploitable RCE, world-open critical ports/admin interfaces, hardcoded/leaked secrets, disabled core security controls on exposed assets, or severe bugs causing data loss/corruption
   - **High**: Weak authentication/authorization, unnecessary network exposure, broken trust/isolation boundaries, weak cryptography in active use, or serious bugs
-  - **Medium**: Concrete misconfigurations, missing security logging where required by threat model/KIs, overly permissive rules with a realistic risk path, or bugs causing incorrect behavior
-  - **Low**: Only concrete, low-likelihood issues or minor functional/config bugs with a clear reproduction or risk path — never pure style, missing optional hardening on non-exposed services, or "could be cleaner" notes
+  - **Medium**: Concrete misconfigurations, missing security logging where required by threat model/KIs, overly permissive rules with a realistic risk path, bugs causing incorrect behavior, or brittle workarounds that risk race conditions/silent failures
+  - **Low**: Only concrete, low-likelihood issues, minor functional/config bugs, or isolated workarounds with a clear cleanup path — never pure style, missing optional hardening on non-exposed services, or subjective nitpicks
   - **Info**: Only high-signal operational notes needed to interpret scan coverage (e.g., server-side state not in repo); never generic best-practice advice
 
 14. **Output Confirmation**:
