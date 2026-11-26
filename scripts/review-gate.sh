@@ -15,7 +15,7 @@
 # KI changes stay gated. In-repo mode the durable docs are tracked in the code
 # repo, so the single scan covers them.
 # lint-rules.sh runs on --mark and on a Stop with unreviewed files, not on tool events or clean stops.
-# Work-log files, mistakes.md and (in-repo mode) .agents/ are never gated.
+# Work-log files and (in-repo mode) .agents/ are never gated.
 # Usage: review-gate.sh          (hook: reads the hook JSON on stdin)
 #        review-gate.sh --mark   (after a review: clear the touched set)
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools. Needs python3.
@@ -23,7 +23,7 @@ set -euo pipefail
 
 excluded() {  # $1 = repo top, $2 = repo-relative path → 0 when never gated
   case "$2" in
-    docs/work-log.md|*/docs/work-log.md|docs/work-log-archive/*|*/docs/work-log-archive/*|mistakes.md|*/mistakes.md) return 0 ;;
+    docs/work-log.md|*/docs/work-log.md|docs/work-log-archive/*|*/docs/work-log-archive/*) return 0 ;;
     .agents|.agents/*) [ -f "$1/docs/ki/conventions.md" ] && return 0 ;;
   esac
   return 1
