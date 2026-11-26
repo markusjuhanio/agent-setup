@@ -137,3 +137,9 @@ Procedure (~/agent-setup/global-rules.md MISTAKE-REPORT): the agent appends one 
 - How caught: PreToolUse todo_write block from delegate-spawn-gate.sh naming the item and "none free"; the gate's stemmer folds "implements" to "implemente" but leaves "implementation" whole, so the two word sets never matched.
 - Where: ~/agent-setup/scripts/delegate-spawn-gate.sh matching vs the parent's spawn title choice (continue-gate task, 2026-11-25).
 - Fix: when naming a run_subagent title for a delegate: item, copy the item's own key words verbatim — do not swap in a different form of the same word ("implementation" for "implements" fails the match).
+
+## [2026-11-26] nxd
+- Why: I recommended SWE-2 Flash for the main, review, and worker roles with too much confidence. The work-log shows medium-high complexity, multi-file production DNS work, and I had not tested Flash on this repo's tasks.
+- How caught: owner pushback — "are you sure about the Flash usage?".
+- Where: model recommendation discussion in this session.
+- Fix: when recommending models for a repo, separate measured facts from inference; match model strength to the logged task complexity and present fast-but-weaker choices as a trial, not as a sure default.
