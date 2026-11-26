@@ -1,6 +1,6 @@
 # Work Log
 
-## [2026-11-26 13:29] [agent-setup] [main] Fast review profile plan
+## [2026-11-26 13:31] [agent-setup] [main] Fast review profile plan
 
 **Objective & Rationale**: Add a faster review path for small low-risk reviews while keeping the stronger review profile for larger or risky work.
 
@@ -30,19 +30,19 @@
 - [x] Implement `review-fast`, model/rule/gate/test/doc updates
 - [x] Link `agents/review-fast.md` into `~/.config/devin/agents/` and run `devin doctor`
 - [x] Local checks and change review (2 rounds, round 2 no findings)
-- [ ] Commit and push after owner approval
+- [x] Commit and push after owner approval — `2333c62`
 
 **Blockers**: None
 
 **Files Modified**: `agents/review-fast.md` (new), `agents/review.md`, `delegate.md`, `planned-mode.md`, `scripts/delegate-spawn-gate.sh`, `scripts/test-agent-setup.sh`, `skills/reviewer/SKILL.md`, `skills/scan-infra/SKILL.md`, `skills/verify-changes/SKILL.md`, `README.md`, `projects/agent-setup/docs/work-log.md`; outside repo: `~/.config/devin/agents/review-fast.md` symlink; scratch: `plans/review-fast-profile.md`, `plans/review-fast-profile.prev.md`, `reports/plan-review-review-fast-profile*`, `reports/verification-findings.md`, `reports/verification-prev.diff`
 **Plan**: `plans/review-fast-profile.md`
-**Git Context**: `360dad7` switch agent models (owner commit during planning)
-**Cycle**: Started 2026-11-26 12:39; Finished -; Plan rounds 2; Change rounds 2; Owner steps 0/0
+**Git Context**: `2333c62` add fast review profile for small low-risk reviews; `360dad7` switch agent models (owner commit during planning)
+**Cycle**: Started 2026-11-26 12:39; Finished 2026-11-26 13:31; Plan rounds 2; Change rounds 2; Owner steps 0/0
 
 **Verification Status**: Verified - No Issues
-**Pushed**: No
+**Pushed**: Yes (2333c62)
 **Deployed**: Not needed
-**Status**: In progress
+**Status**: Done
 
 ## [2026-11-26 10:49] [agent-setup] [main] Delegate spawn-title fix
 
@@ -193,7 +193,7 @@
 **Git Context**: None
 
 **Verification Status**: Not Verified
-**Pushed**: No
+**Pushed**: Yes (2333c62)
 **Deployed**: Not needed
 **Status**: In progress
 
@@ -233,7 +233,7 @@
 **Git Context**: None
 
 **Verification Status**: Verified - No Issues
-**Pushed**: No
+**Pushed**: Yes (2333c62)
 **Deployed**: Not needed
 **Status**: In progress
 
@@ -303,6 +303,6 @@
 **Git Context**: uncommitted (mistakes.md entry pushed separately: `cd94ff8`)
 
 **Verification Status**: Reviewed - no open findings
-**Pushed**: No
+**Pushed**: Yes (2333c62)
 **Deployed**: Not needed
 **Status**: Implemented — owner tests pending
