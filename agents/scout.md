@@ -1,7 +1,7 @@
 ---
 name: scout
 description: Read-only codebase/web research and survey — use instead of subagent_explore.
-model: swe-2-flash-high
+model: swe-2-1-low
 max-nesting: 3
 allowed-tools:
   - read
