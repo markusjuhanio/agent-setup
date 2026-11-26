@@ -1,7 +1,9 @@
 #!/bin/bash
 # Spawn gate for the DELEGATE rule (~/agent-setup/global-rules.md): a `delegate:`
 # todo item means a subagent owns the chunk, so tagging must lead to a spawn whose
-# title names the chunk — one spawn can no longer cover an unrelated item.
+# title copies the item's text — one spawn can no longer cover an unrelated item.
+# Titles starting `extra:` are helper spawns for untracked work: they pass the
+# gate and are never recorded, so they cannot fund a delegate: item.
 # State per session in ${TMPDIR}/devin-delegate-spawn-<session_id>.json:
 #   spawns   = [{title, profile, resume, used}] — successful run_subagent calls.
 #              title matching: normalized (lowercase, non-alnum → space,
@@ -12,8 +14,10 @@
 #              extra filler word no longer breaks the match;
 #              a `review`-profile or resumed spawn (tool_input.resume — only
 #              review rounds resume, SUBAGENT-REVIEW) also matches items
-#              containing review|verif|round.
+#              containing review|verif|round; so does any spawn whose title
+#              is itself reviewish (the worker-profile review fallback).
 #              `used` = consumed by a completed item, so one spawn covers one item.
+#              `extra:`-titled spawns are not recorded at all.
 #   done     = {content: count} of delegate: items already marked completed
 #              (each consumed one spawn; counts keep duplicate items apart)
 #   delegate = latest applied todo_write's delegate:-tagged items
@@ -34,16 +38,18 @@
 #              planning survey spawns before the first todo list do not fund
 #              implementation chunks)
 # Rules:
-# - PreToolUse run_subagent: a spawn whose title shares >=2 stemmed words
-#   making up more than half its word set with a pending delegate: item
-#   that has no spawn yet but matches none is blocked — the parent fixes
-#   the title at spawn time instead of surfacing an unfunded item at
-#   completion or Stop. Spawns sharing half their title's words or less
-#   with any pending item pass untracked (e.g. one-off workers, or a
-#   review agent's own check-scouts).
+# - PreToolUse run_subagent: while any pending delegate: item has no free
+#   matching spawn, every non-`extra:` spawn must match one of the pending
+#   items — funded or not, so split parts and retries still pass — or it is
+#   blocked here, where the parent can still fix the title, instead of
+#   surfacing an unfunded item at completion or Stop. Titles starting
+#   `extra:` are untracked helper spawns and always pass; review-profile
+#   and resumed spawns are exempt too (SUBAGENT-REVIEW), so the review
+#   flow cannot deadlock — they are still recorded and can fund review
+#   chunks.
 # - PostToolUse run_subagent: append {title, profile, resume, used:false}
-#   (review-profile spawns count for review chunks: a todo item tagged
-#   delegate: for the review step needs them).
+#   for non-`extra:` titles (review-profile spawns count for review
+#   chunks: a todo item tagged delegate: for the review step needs them).
 # - PreToolUse todo_write: each newly completed delegate: item needs a free
 #   spawn matching its title — and a pending delegate: item may not be dropped
 #   or cleared while it has no spawn at all. Violations block; retagging
@@ -160,7 +166,10 @@ def spawn_matches(sp, content):
     t, it = ws(sp.get("title")), ws(strip_tag(content))
     if t and it and (t <= it or it <= t):
         return True
-    return (sp.get("profile") == "review" or sp.get("resume")) and reviewish(content)
+    if not reviewish(content):
+        return False
+    return (sp.get("profile") == "review" or sp.get("resume")
+            or reviewish(sp.get("title")))
 
 def any_match(st, content):
     return any(spawn_matches(sp, content) for sp in st.get("spawns", []))
@@ -199,37 +208,35 @@ event = d.get("hook_event_name")
 tool = d.get("tool_name", "")
 
 if event == "PreToolUse" and tool == "run_subagent":
-    # fail fast on close-but-unmatched titles: a spawn clearly meant for a
-    # pending delegate: item (shared stemmed words make up >half its title)
-    # whose title misses the match is blocked here, where the parent can
-    # still fix the title — instead of surfacing as an unfunded item at
-    # completion or Stop. Only items with no spawn yet are near-match
-    # candidates: a funded item's extra helper spawns are untracked work,
-    # not a missing chunk. A long title sharing only a word or two is
-    # different work (e.g. a review agent's own check-scouts), not a
-    # mis-titled chunk.
+    # fail fast on wrong titles while a delegate: chunk is unfunded: every
+    # non-`extra:` spawn must match a pending item — funded or not, so split
+    # parts and retries still pass — while the parent copies the item's
+    # text into the title (a suffix like "(part 2)" still matches) or marks
+    # helper work `extra:`. Blocked here,
+    # where the title can still be fixed, instead of surfacing an unfunded
+    # item at completion or Stop. `extra:` titles are untracked helper
+    # spawns; review-profile and resumed spawns are exempt so the review
+    # flow cannot deadlock (PostToolUse still records them for review
+    # chunks).
     st = load()
     pending = [i["content"] for i in st.get("delegate", [])
                if str(i.get("status", "pending")).lower() != "completed"]
+    used = [bool(sp.get("used")) for sp in st.get("spawns", [])]
+    unfunded, _ = allocate(st, pending, used)
     ti = d.get("tool_input") or {}
     title = ti.get("title") or ""
-    if pending and title:
+    if (unfunded and title
+            and not re.match(r"^\s*extra\s*:", title, re.I)
+            and ti.get("profile") != "review" and not ti.get("resume")):
         sp = {"title": title, "profile": ti.get("profile") or "",
               "resume": bool(ti.get("resume"))}
         if not any(spawn_matches(sp, c) for c in pending):
-            tw = ws(title)
-            near = [c for c in pending
-                    if not any_match(st, c)
-                    and len(tw & ws(strip_tag(c))) >= 2
-                    and 2 * len(tw & ws(strip_tag(c))) > len(tw)]
-            if near:
-                block((f"spawn title {title!r} shares words with pending "
-                       "delegate: item(s) but matches none: " +
-                       "; ".join(near[:2]) + ". Reuse the item's own words in "
-                       "the title so it can fund the chunk — for a parallel "
-                       "split, the item text plus a suffix (part 2, batch B) "
-                       "also matches — or, if this spawn is for untracked "
-                       "work, share at most half your title's words."))
+            block((f"spawn title {title!r} matches none of the pending "
+                   "delegate: item(s) that still need a subagent: " +
+                   "; ".join(unfunded[:3]) + ". Copy the todo item's text "
+                   "exactly as the subagent title (a suffix like '(part 2)' "
+                   "still matches), or start the title with 'extra:' for "
+                   "helper work that funds no item."))
     sys.exit(0)
 
 if event == "PostToolUse" and tool == "run_subagent":
@@ -237,7 +244,9 @@ if event == "PostToolUse" and tool == "run_subagent":
     ti = d.get("tool_input") or {}
     if resp.get("success"):
         st = load()
-        if st.get("seen_todos"):
+        if (st.get("seen_todos")
+                and not re.match(r"^\s*extra\s*:",
+                                 ti.get("title") or "", re.I)):
             st["spawns"].append({
                 "title": ti.get("title") or "",
                 "profile": ti.get("profile") or "",
@@ -284,8 +293,9 @@ if tool == "todo_write" and event in ("PreToolUse", "PostToolUse"):
         if unspawned:
             block(("todo_write blocked: dropping pending delegate: item(s) that have "
                    "no subagent spawn — " + "; ".join(unspawned[:3]) + ". Spawn the "
-                   "chunk with run_subagent (a title naming the chunk), or retag "
-                   "the item self: if the main agent should do it."))
+                   "chunk with run_subagent, copying the item's text exactly as "
+                   "the title (helper spawns that fund no item start 'extra:'), "
+                   "or retag the item self: if the main agent should do it."))
         # each newly completed item consumes one free matching spawn
         completed = Counter(c for c, s in items if str(s).lower() == "completed")
         done = st.get("done", {})
@@ -297,9 +307,10 @@ if tool == "todo_write" and event in ("PreToolUse", "PostToolUse"):
             block(("todo_write blocked: completing delegate: item(s) needs a spawned "
                    f"subagent whose title matches the item — "
                    f"{len(st.get('spawns', []))} spawn(s) recorded, none free for "
-                   f"'{shown}'. Spawn the chunk with run_subagent (a title naming "
-                   "the chunk; a review-profile spawn covers review rounds), or "
-                   "retag the item self: if the main agent should do it."))
+                   f"'{shown}'. Spawn the chunk with run_subagent, copying the "
+                   "item's text exactly as the title ('extra:' titles never "
+                   "fund an item; a review-profile spawn covers review rounds), "
+                   "or retag the item self: if the main agent should do it."))
         sys.exit(0)
 
     # PostToolUse: only an applied todo_write may change state
@@ -336,8 +347,9 @@ if event == "Stop":
     if uncovered:
         shown = "; ".join(uncovered[:3])
         block((f"{len(uncovered)} delegate: chunk(s) have no free subagent spawn "
-               f"whose title matches: {shown}. Spawn them with run_subagent (a "
-               "title naming the chunk; background for parallel chunks), or retag "
+               f"whose title matches: {shown}. Spawn them with run_subagent, "
+               "copying each item's text exactly as the title (background for "
+               "parallel chunks; 'extra:' titles never fund an item), or retag "
                "self: the ones the main agent should do — retag self: too while a "
                "chunk's inputs do not exist yet (DELEGATE rule)."))
     sys.exit(0)

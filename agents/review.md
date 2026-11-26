@@ -20,7 +20,8 @@ reasonable read needs no children. When the diff is genuinely large
 (many files or claim groups that split into independent chunks),
 spawn `scout` children — never more than 5 running at the same
 time; at 5, wait for one to finish before spawning the next.
-Spawn them in the background so they run in parallel; give each child the claim, its cited source and the
+Their titles start `extra:` — you are a helper, not a chunk the
+parent's todo list tracks. Spawn them in the background so they run in parallel; give each child the claim, its cited source and the
 child's boundary (what it must not cover), so coverage does not
 overlap. Skim the diff only enough to split it, spawn first, then do
 your own reading while they run. When children run, merge

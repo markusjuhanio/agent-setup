@@ -1,5 +1,47 @@
 # Work Log
 
+## [2026-11-26 10:49] [agent-setup] [main] Delegate spawn-title fix
+
+**Objective & Rationale**: Two repeated mistakes showed rewritten subagent titles can miss the delegate gate until todo completion. Tighten the gate so bad titles fail at spawn time.
+
+**Implementation Plan Summary**:
+- Plan approved: `plans/delegate-spawn-title-fix.md` (Complexity 3/10 → same session, plan review skipped).
+- Delegate items become short titles copied exactly into spawn titles; helper spawns use `extra:`.
+- Add the survey-input example and regression tests for both recorded title failures.
+
+**Walkthrough Summary**:
+- Surveyed live delegation references; found no work-order file, and the owner chose the current work-log as the record.
+- Wrote and checked the plan; owner approved.
+- Implemented the gate change, regression tests, rule text, README text and nested-spawn profile instructions with two workers.
+- Change review found two edge cases; fixed split/retry spawns for funded items and the worker-profile review fallback.
+
+**Evidence**:
+- Verified: the current work-log has no separate work-order file; the owner selected the current work-log as the record in this session.
+- Verified: `check-plan.sh` printed `plan ok` this session.
+- Verified: `bash -n`, `scripts/test-agent-setup.sh`, `scripts/lint-rules.sh` and `git diff --check` passed after the review fixes.
+- Verified: change review round 2 reported no findings (`reports/verification-findings.md`).
+- Verified: `mistakes.md` records two rewritten-title failures; a simulated first failure passed the old gate at spawn and failed only at completion.
+
+**Execution Rules**: implement per the approved plan; commit only after owner approval.
+
+**Current Status / TODOs**:
+- [x] Plan approved
+- [x] Implement gate, rules, profiles and tests
+- [x] Local checks and change review
+- [ ] Commit proposal
+
+**Blockers**: None
+
+**Files Modified**: `README.md`, `agents/review.md`, `agents/scout.md`, `agents/worker.md`, `delegate.md`, `global-rules.md`, `scripts/delegate-spawn-gate.sh`, `scripts/test-agent-setup.sh`, `projects/agent-setup/docs/work-log.md`; scratch: `plans/delegate-spawn-title-fix.md`, `reports/verification-findings.md`, `reports/verification-prev.diff`, `reports/verification-delta.diff`
+**Plan**: `plans/delegate-spawn-title-fix.md`
+**Git Context**: None
+**Cycle**: Started 2026-11-26 10:49; Finished -; Plan rounds -; Change rounds 2; Owner steps 0/0
+
+**Verification Status**: Verified - No Issues
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: In progress
+
 ## [2026-11-26 10:10] [agent-setup] [main] Remove the continue gate
 
 **Objective & Rationale**: The owner says the continue gate is not needed anymore; remove it completely.

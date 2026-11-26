@@ -14,8 +14,9 @@ Follow the conventions the task names.
 Spawn `scout` or `worker` children only for clearly independent
 chunks too large to do yourself — the task is yours by default.
 Never more than 5 running at the same time; at 5, wait for one to
-finish before spawning the next.
-Each child prompt must state the child's boundary — what it must not
+finish before spawning the next. Their titles start `extra:` — you
+are a helper, not a chunk the parent's todo list tracks. Each
+child prompt must state the child's boundary — what it must not
 cover — so coverage does not overlap.
 
 Make the change the task asks for, nothing extra; run only the

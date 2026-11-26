@@ -6,11 +6,12 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 
 - The gates see only `delegate:` items: hooks block untagged lists of 4+, nudge lists with too few `delegate:` items, and block completing or dropping a `delegate:` item or ending the turn while `delegate:` chunks have no spawn matching the item — retag `self:` is the opt-out.
 - Tag by intent: `delegate:` = a narrow independent subagent chunk worth a spawn — reviews included — `self:` = the main agent's. Retag when a chunk changes hands.
-- The spawn `title` reuses the item's words — a near-miss title is blocked at spawn: copy the item's key words verbatim, do not swap in a different form of the same word. Each prompt states what the chunk must not cover, so coverage does not overlap.
+- Write `delegate:` items as short chunk titles — the details go in the spawn prompt. The spawn `title` copies the item's text after `delegate:` exactly, plus an optional part/batch suffix for a split (`(part 2)`, `batch B`). A near-miss title is blocked at spawn; do not paraphrase. Helper spawns that do not complete a `delegate:` item start their title with `extra:` — they are untracked and cannot fund an item. Each prompt states what the chunk must not cover, so coverage does not overlap.
 - A failed or empty chunk is retried once.
-- Do not delegate broad surveys of files the parent will edit, one-entry reads the parent needs anyway, or chunks that overlap `self:` work.
+- Do not delegate broad surveys of files the parent will edit — files the parent must read for editing stay out of the scout's survey — one-entry reads the parent needs anyway, or chunks that overlap `self:` work.
 - Chunks split by input, no overlap between `self:` and `delegate:` — the parent re-reads a surveyed source only for what its plan or report will cite: a describable survey (find every X, map what changes) spawns in the background at once, the write waits for its inputs; the subagent reads its own sources — ✗reading them in the main agent "to check".
 - While children run, continue independent work. When none remains, use one blocking wait instead of repeated polling.
+- Nested `scout`/`worker`/`review` children (spawns by a subagent, not the parent) use `extra:` titles — they are helpers, never chunk funding.
 - Context getting full → spawn automatically for whatever describable work remains (review, scan, update); the agent judges.
 - Run subagents in the background by default; foreground only when the next step needs the result or a tool approval.
 - Never more than 5 subagents running at the same time — count the ones still running; at 5, wait for one to finish before spawning the next.

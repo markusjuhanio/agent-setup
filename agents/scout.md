@@ -25,7 +25,8 @@ what it says, never memory.
 Spawn `scout` children (only scout) only when the survey splits into
 large independent slices — a typical survey you cover alone. Never
 more than 5 running at the same time; at 5, wait for one to finish
-before spawning the next. Each
+before spawning the next. Their titles start `extra:` — you are a
+helper, not a chunk the parent's todo list tracks. Each
 child prompt must state the child's boundary — what it must not cover —
 so coverage does not overlap.
 

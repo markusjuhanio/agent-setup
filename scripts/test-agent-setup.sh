@@ -133,12 +133,90 @@ run_hook "$ROOT/scripts/delegate-spawn-gate.sh" '{"session_id":"'$SID'","hook_ev
 [ "$CODE" -eq 2 ] || fail "delegate-spawn-gate did not block missing spawn: code $CODE output $OUT"
 printf '%s' "$OUT" | grep -q 'no free subagent spawn' || fail "delegate-spawn block reason missing: $OUT"
 
+# delegate-spawn-gate.sh: an exact-title spawn passes PreToolUse while its item is unfunded
+EXACT_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"test chunk","profile":"worker"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$EXACT_SPAWN"
+[ "$CODE" -eq 0 ] || fail "delegate-spawn exact-title PreToolUse blocked: code $CODE output $OUT"
+
 # delegate-spawn-gate.sh: a matching recorded spawn lets Stop pass
 SPAWN_CALL='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"test chunk","profile":"worker"},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$SPAWN_CALL"
 [ "$CODE" -eq 0 ] || fail "delegate-spawn record failed: $OUT"
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" '{"session_id":"'$SID'","hook_event_name":"Stop"}'
 [ "$CODE" -eq 0 ] || fail "delegate-spawn-gate did not pass matching spawn: code $CODE output $OUT"
+
+# delegate-spawn-gate.sh: a paraphrased title is blocked while an unfunded item is pending
+# (recorded failure: "Update docs for inspect whitelist split")
+SID=delegate-title-docs
+DOCS_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: update 3 KI docs + 3 manual docs (Finnish) per plan","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$DOCS_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title docs todo setup failed: $OUT"
+DOCS_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"Update docs for inspect whitelist split","profile":"worker"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$DOCS_SPAWN"
+[ "$CODE" -eq 2 ] || fail "delegate-title docs paraphrase not blocked: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'extra:' || fail "delegate-title docs block reason missing extra: hint: $OUT"
+printf '%s' "$OUT" | grep -qi 'exactly' || fail "delegate-title docs block reason missing exact-copy hint: $OUT"
+
+# delegate-spawn-gate.sh: second recorded paraphrase is blocked too
+# ("continue-gate plan implementation" vs "worker implements the continue-gate plan")
+SID=delegate-title-continue
+CONT_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: worker implements the continue-gate plan","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$CONT_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title continue todo setup failed: $OUT"
+CONT_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"continue-gate plan implementation","profile":"worker"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$CONT_SPAWN"
+[ "$CODE" -eq 2 ] || fail "delegate-title continue paraphrase not blocked: code $CODE output $OUT"
+
+# delegate-spawn-gate.sh: an extra: spawn passes untracked and cannot fund the item
+SID=delegate-title-extra
+EXTRA_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: extra marker chunk","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$EXTRA_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title extra todo setup failed: $OUT"
+EXTRA_PRE='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"extra: check one small fact","profile":"worker"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$EXTRA_PRE"
+[ "$CODE" -eq 0 ] || fail "delegate-title extra PreToolUse blocked: code $CODE output $OUT"
+EXTRA_POST='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"extra: check one small fact","profile":"worker"},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$EXTRA_POST"
+[ "$CODE" -eq 0 ] || fail "delegate-title extra PostToolUse failed: code $CODE output $OUT"
+EXTRA_DONE='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: extra marker chunk","status":"completed"}]}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$EXTRA_DONE"
+[ "$CODE" -eq 2 ] || fail "delegate-title extra spawn wrongly funded the item: code $CODE output $OUT"
+
+# delegate-spawn-gate.sh: review-profile and resumed spawns pass with an unfunded item pending
+SID=delegate-title-review
+REV_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: non-review implementation chunk","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REV_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title review todo setup failed: $OUT"
+REV_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"review the diff for edge cases","profile":"review"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REV_SPAWN"
+[ "$CODE" -eq 0 ] || fail "delegate-title review spawn blocked: code $CODE output $OUT"
+RESUME_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"continue prior review round","profile":"review","resume":"agent-42"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RESUME_SPAWN"
+[ "$CODE" -eq 0 ] || fail "delegate-title resumed spawn blocked: code $CODE output $OUT"
+
+# delegate-spawn-gate.sh: a worker-profile review fallback title still funds a review item
+SID=delegate-title-review-worker
+REVW_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: independent review of the diff","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVW_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title review-worker todo setup failed: $OUT"
+REVW_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"P1 round 1","profile":"worker"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVW_SPAWN"
+[ "$CODE" -eq 0 ] || fail "delegate-title worker review fallback blocked: code $CODE output $OUT"
+
+# delegate-spawn-gate.sh: a split part for a funded item passes while another item is unfunded
+SID=delegate-title-suffix
+SUF_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: port the auth module","status":"pending"},{"content":"delegate: scan the scripts for dead code","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$SUF_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title suffix todo setup failed: $OUT"
+SUF1_PRE='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"port the auth module (part 1)","profile":"worker"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$SUF1_PRE"
+[ "$CODE" -eq 0 ] || fail "delegate-title suffix part 1 PreToolUse blocked: code $CODE output $OUT"
+SUF1_POST='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"port the auth module (part 1)","profile":"worker"},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$SUF1_POST"
+[ "$CODE" -eq 0 ] || fail "delegate-title suffix part 1 PostToolUse failed: code $CODE output $OUT"
+SUF_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"port the auth module (part 2)","profile":"worker"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$SUF_SPAWN"
+[ "$CODE" -eq 0 ] || fail "delegate-title funded split part blocked: code $CODE output $OUT"
 
 # review-gate.sh: an agent edit blocks Stop until --mark clears it
 REVIEW_REPO=$W/review-repo

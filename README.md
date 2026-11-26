@@ -81,7 +81,7 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 The rules are not just advice — Devin hooks run shell scripts at fixed moments and can block the agent:
 
 - `delegate-tag-gate.sh` — a todo list of 4+ items must tag each item `delegate:` or `self:` up front.
-- `delegate-spawn-gate.sh` — a `delegate:` item cannot be marked done or dropped without a subagent spawn whose title matches the item, and the agent cannot end its turn while a `delegate:` chunk has no matching spawn (once per turn, like the review gate).
+- `delegate-spawn-gate.sh` — a `delegate:` item cannot be marked done or dropped without a subagent spawn whose title matches the item, and the agent cannot end its turn while a `delegate:` chunk has no matching spawn (once per turn, like the review gate). The spawn title must copy the item's text after `delegate:` exactly — a near-miss title is blocked at spawn time, while the agent can still fix it; helper spawns titled `extra:` are untracked and cannot fund an item.
 - `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while those agent-touched files are still unreviewed — the owner's own edits and other repos' changes pass free (once per turn, so it cannot loop).
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
 - `check-plan.sh` — validates plan structure, listed files and owner-test commands before the plan-review round.
