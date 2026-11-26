@@ -97,7 +97,7 @@ Format rules:
 
 ## PLAN-REVIEW
 
-Planned mode, after `check-plan.sh` prints `plan ok`, before approval — skipped for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-setup/delegate.md` selects — `review` or `review-fast` when the plan-review conditions there hold; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
+Planned mode, after `check-plan.sh` prints `plan ok`, before approval — skipped for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-setup/delegate.md` selects — `full-review` or `fast-review` when the plan-review conditions there hold; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
 
 Checks:
 

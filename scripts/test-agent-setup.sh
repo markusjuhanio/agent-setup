@@ -206,10 +206,10 @@ SID=delegate-title-review
 REV_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: non-review implementation chunk","status":"pending"}]},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REV_TODOS"
 [ "$CODE" -eq 0 ] || fail "delegate-title review todo setup failed: $OUT"
-REV_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"review the diff for edge cases","profile":"review"}}'
+REV_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"review the diff for edge cases","profile":"full-review"}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REV_SPAWN"
 [ "$CODE" -eq 0 ] || fail "delegate-title review spawn blocked: code $CODE output $OUT"
-RESUME_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"continue prior review round","profile":"review","resume":"agent-42"}}'
+RESUME_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"continue prior review round","profile":"full-review","resume":"agent-42"}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RESUME_SPAWN"
 [ "$CODE" -eq 0 ] || fail "delegate-title resumed spawn blocked: code $CODE output $OUT"
 
@@ -222,26 +222,38 @@ REVW_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"r
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVW_SPAWN"
 [ "$CODE" -eq 0 ] || fail "delegate-title worker review fallback blocked: code $CODE output $OUT"
 
-# delegate-spawn-gate.sh: a review-fast spawn passes with an unfunded non-review item pending
-SID=delegate-title-review-fast
+# delegate-spawn-gate.sh: a fast-review spawn passes with an unfunded non-review item pending
+SID=delegate-title-fast-review
 REVF_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: non-review implementation chunk","status":"pending"}]},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVF_TODOS"
-[ "$CODE" -eq 0 ] || fail "delegate-title review-fast todo setup failed: $OUT"
-REVF_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"small diff check","profile":"review-fast"}}'
+[ "$CODE" -eq 0 ] || fail "delegate-title fast-review todo setup failed: $OUT"
+REVF_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"small diff check","profile":"fast-review"}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVF_SPAWN"
-[ "$CODE" -eq 0 ] || fail "delegate-title review-fast spawn blocked: code $CODE output $OUT"
+[ "$CODE" -eq 0 ] || fail "delegate-title fast-review spawn blocked: code $CODE output $OUT"
 
-# delegate-spawn-gate.sh: a review-fast PostToolUse spawn funds a pending reviewish item
-SID=delegate-title-review-fast-fund
+# delegate-spawn-gate.sh: a fast-review PostToolUse spawn funds a pending reviewish item
+SID=delegate-title-fast-review-fund
 RFF_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: verify the restore output","status":"pending"}]},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RFF_TODOS"
-[ "$CODE" -eq 0 ] || fail "delegate-title review-fast-fund todo setup failed: $OUT"
-RFF_SPAWN='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"P1 helper","profile":"review-fast"},"tool_response":{"success":true}}'
+[ "$CODE" -eq 0 ] || fail "delegate-title fast-review-fund todo setup failed: $OUT"
+RFF_SPAWN='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"P1 helper","profile":"fast-review"},"tool_response":{"success":true}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RFF_SPAWN"
-[ "$CODE" -eq 0 ] || fail "delegate-title review-fast-fund spawn record failed: code $CODE output $OUT"
+[ "$CODE" -eq 0 ] || fail "delegate-title fast-review-fund spawn record failed: code $CODE output $OUT"
 RFF_DONE='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: verify the restore output","status":"completed"}]}}'
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RFF_DONE"
-[ "$CODE" -eq 0 ] || fail "delegate-title review-fast-fund spawn did not fund the item: code $CODE output $OUT"
+[ "$CODE" -eq 0 ] || fail "delegate-title fast-review-fund spawn did not fund the item: code $CODE output $OUT"
+
+# delegate-spawn-gate.sh: pre-rename profile names still count as review profiles
+SID=delegate-title-review-oldnames
+OLDN_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: non-review implementation chunk","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$OLDN_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title oldnames todo setup failed: $OUT"
+OLDN_REVIEW='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"small diff check","profile":"review"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$OLDN_REVIEW"
+[ "$CODE" -eq 0 ] || fail "delegate-title old review spawn blocked: code $CODE output $OUT"
+OLDN_REVIEWFAST='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"small diff check","profile":"review-fast"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$OLDN_REVIEWFAST"
+[ "$CODE" -eq 0 ] || fail "delegate-title old review-fast spawn blocked: code $CODE output $OUT"
 
 # delegate-spawn-gate.sh: a split part for a funded item passes while another item is unfunded
 SID=delegate-title-suffix

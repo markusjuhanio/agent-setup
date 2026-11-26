@@ -11,24 +11,24 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 - Do not delegate broad surveys of files the parent will edit — files the parent must read for editing stay out of the scout's survey — one-entry reads the parent needs anyway, or chunks that overlap `self:` work.
 - Chunks split by input, no overlap between `self:` and `delegate:` — the parent re-reads a surveyed source only for what its plan or report will cite: a describable survey (find every X, map what changes) spawns in the background at once, the write waits for its inputs; the subagent reads its own sources — ✗reading them in the main agent "to check".
 - While children run, continue independent work. When none remains, use one blocking wait instead of repeated polling.
-- Nested `scout`/`worker`/`review` children (spawns by a subagent, not the parent) use `extra:` titles — they are helpers, never chunk funding.
+- Nested `scout`/`worker`/review-profile children (spawns by a subagent, not the parent) use `extra:` titles — they are helpers, never chunk funding.
 - Context getting full → spawn automatically for whatever describable work remains (review, scan, update); the agent judges.
 - Run subagents in the background by default; foreground only when the next step needs the result or a tool approval.
 - Never more than 5 subagents running at the same time — count the ones still running; at 5, wait for one to finish before spawning the next.
 - Coupled core work and work that needs owner answers or mid-work decisions stays with the main agent.
 
-## Review profile — `review` or `review-fast`
+## Review profile — `full-review` or `fast-review`
 
-Change reviews pick a profile before spawning. Scan reviews always use `review`. Plan reviews (PLAN-REVIEW) use `review-fast` only when ALL hold: the plan's Complexity is 5 or lower (1-3 plans skip the review anyway); its "Files to Modify" lists at most 3 files; none is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; every "Manual Verification" step is read-only or local. Any doubt → `review`.
+Change reviews pick a profile before spawning. Scan reviews always use `full-review`. Plan reviews (PLAN-REVIEW) use `fast-review` only when ALL hold: the plan's Complexity is 5 or lower (1-3 plans skip the review anyway); its "Files to Modify" lists at most 3 files; none is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; every "Manual Verification" step is read-only or local. Any doubt → `full-review`.
 
-- `review-fast` — change reviews: only when ALL hold: the diff touches at most 3 files — a Fast-mode change (`~/agent-setup/workflow.md` MODES) may touch at most 5; no changed file is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; the diff is small (about 200 changed lines or fewer — a Fast-mode change: at most 150). Plan reviews: the conditions above. Any doubt → `review`.
-- `review` — everything else: bigger diffs, code that runs commands or touches data, and every review not clearly small and low-risk.
-- `review-fast` unknown to the session (profile list not yet reloaded) → use `review`, not a weaker fallback.
+- `fast-review` — change reviews: only when ALL hold: the diff touches at most 3 files — a Fast-mode change (`~/agent-setup/workflow.md` MODES) may touch at most 5; the diff is small (about 200 changed lines or fewer — a Fast-mode change: at most 150); nothing touches secrets, permissions, auth, or data deletion/migration; no changed file is a script, hook or config that runs commands — unless the whole diff is about 50 changed lines or fewer. Plan reviews: the conditions above. Any doubt → `full-review`.
+- `full-review` — everything else: bigger diffs, code that runs commands or touches data, and every review not clearly small and low-risk.
+- `fast-review` or `full-review` unknown to the session (profile list not yet reloaded — a session started before the rename still lists `review`/`review-fast`, which stay valid) → use the review profile the session does list. No review profile listed at all → the SUBAGENT-REVIEW `worker` fallback.
 
 ## SUBAGENT-REVIEW — spawn rules for review subagents (plan reviews, change reviews, scan reviews)
 
 - One subagent in the background, one at a time. Title `<task> round N` (e.g. `P1 round 2`), never "Plan review #N"/"Change review #N" — the return line already carries that label and the UI prints title and return on one line.
-- `review` profile unknown → run on `worker`, add "(review profile unavailable)" to the result line.
+- No review profile known to the session (`full-review`, `fast-review`, or pre-rename `review`/`review-fast`) → run on `worker`, add "(review profile unavailable)" to the result line.
 - A later round resumes the same subagent (`run_subagent` `resume` — its transcript carries the context; pass only the round number, the previous findings and the delta); spawn fresh only when the earlier agent is gone.
 - Empty return or missing report file → retry once → stop, tell owner. ✗review_own_change_silently.
 - The subagent runs no commands unless its skill says so (reading or searching files is not running a command).

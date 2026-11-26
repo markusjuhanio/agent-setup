@@ -12,7 +12,8 @@
 #              dropping filler words (task, chunk, job, work, item, phase,
 #              part, step — and the scout/worker profile names) — a title's
 #              extra filler word no longer breaks the match;
-#              a `review`/`review-*`-profile or resumed spawn
+#              a review-profile (`review`, `review-*`, `*-review`) or
+#              resumed spawn
 #              (tool_input.resume — only review rounds resume,
 #              SUBAGENT-REVIEW) also matches items containing
 #              review|verif|round; so does any spawn whose title
@@ -62,8 +63,9 @@
 #   item — or the stop blocks once per turn (stop_hook_active lets the next
 #   stop through, same as review-gate.sh). Escape: spawn the chunks or retag
 #   self:.
-# - `review` and any `review-*` profile (review-fast) count as review
-#   spawns everywhere `review` did: PreToolUse exemption, reviewish-item
+# - review profiles (`review`, `review-*`, `*-review` — the `full-review`/
+#   `fast-review` names and the pre-rename ones) count as review spawns
+#   everywhere `review` did: PreToolUse exemption, reviewish-item
 #   funding, spawn recording.
 # Registered in ~/.config/devin/config.json → hooks (canonical:
 # ~/agent-setup/config/hooks.json via sync-devin-config.sh): PreToolUse on
@@ -165,7 +167,8 @@ def ws(s):   # stemmed, filler-free word set of a title or item text
     return {stem(w) for w in norm(s).split()} - FILLER
 
 def is_review_profile(p):
-    return p == "review" or str(p).startswith("review-")
+    p = str(p)
+    return p == "review" or p.startswith("review-") or p.endswith("-review")
 
 def spawn_matches(sp, content):
     if sp.get("legacy"):
@@ -222,9 +225,9 @@ if event == "PreToolUse" and tool == "run_subagent":
     # helper work `extra:`. Blocked here,
     # where the title can still be fixed, instead of surfacing an unfunded
     # item at completion or Stop. `extra:` titles are untracked helper
-    # spawns; review-profile (`review`, `review-*`) and resumed spawns are
-    # exempt so the review flow cannot deadlock (PostToolUse still records
-    # them for review chunks).
+    # spawns; review-profile (`review`, `review-*`, `*-review`) and resumed
+    # spawns are exempt so the review flow cannot deadlock (PostToolUse
+    # still records them for review chunks).
     st = load()
     pending = [i["content"] for i in st.get("delegate", [])
                if str(i.get("status", "pending")).lower() != "completed"]
