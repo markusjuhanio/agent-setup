@@ -1,12 +1,12 @@
 ---
-name: finnish-style
+name: finnish-lang
 description: >-
   Style guide for writing natural, idiomatic, professional Finnish —
   operations manuals, documentation, and answers. Use whenever writing or
   editing Finnish text.
 ---
 
-# Finnish Style (`finnish-style`)
+# Finnish Language (`finnish-lang`)
 
 Apply this guide to all Finnish text you write or edit. Keep commands, file paths, identifiers, and proper names in their original form.
 

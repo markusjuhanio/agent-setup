@@ -75,7 +75,7 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 | `explain-project` / `explain-agent` | Guided tours of a codebase, or of this setup itself. |
 | `create-commit-msg` | Proposes the commit message; nothing else. |
 | `test-me` | Quizzes you on the project so you learn it (`/test`). |
-| `finnish-style` | Style guide for all Finnish text the agent writes; triggers on "suomeksi" and Finnish docs work. |
+| `finnish-lang` | Style guide for all Finnish text the agent writes; triggers on "suomeksi" and Finnish docs work. |
 
 ### 4. Enforcement: hooks and scripts
 
