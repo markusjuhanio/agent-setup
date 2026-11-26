@@ -1,7 +1,7 @@
 ---
 name: review-fast
 description: Fast independent review subagent for small low-risk change and plan reviews.
-model: swe-2-1-low
+model: swe-2-flash-high
 max-nesting: 3
 ---
 
