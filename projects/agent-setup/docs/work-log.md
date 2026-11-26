@@ -28,17 +28,17 @@
 - [x] Plan approved
 - [x] Implement gate, rules, profiles and tests
 - [x] Local checks and change review
-- [ ] Commit proposal
+- [x] Commit and push
 
 **Blockers**: None
 
 **Files Modified**: `README.md`, `agents/review.md`, `agents/scout.md`, `agents/worker.md`, `delegate.md`, `global-rules.md`, `scripts/delegate-spawn-gate.sh`, `scripts/test-agent-setup.sh`, `projects/agent-setup/docs/work-log.md`; scratch: `plans/delegate-spawn-title-fix.md`, `reports/verification-findings.md`, `reports/verification-prev.diff`, `reports/verification-delta.diff`
 **Plan**: `plans/delegate-spawn-title-fix.md`
-**Git Context**: None
+**Git Context**: `2872e81` tighten delegate spawn title gate
 **Cycle**: Started 2026-11-26 10:49; Finished -; Plan rounds -; Change rounds 2; Owner steps 0/0
 
 **Verification Status**: Verified - No Issues
-**Pushed**: No
+**Pushed**: Yes (2872e81)
 **Deployed**: Not needed
 **Status**: In progress
 
