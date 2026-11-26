@@ -144,7 +144,7 @@ Format rules:
    - Native: call `exit_plan_mode`. If the owner edited the plan, follow the approved version exactly.
    - Fallback: show PLAN-CHAT and ask for approval.
 6. On approval: run `save-progress` (Plan approved, not started), then implement.
-7. Implement → local checks → review step (`~/agent-setup/workflow.md` REVIEW) → update the plan's "Proposed Changes" and "Manual Verification" to what was built (each deviation one line; a changed Manual Verification step → the review also checks it does what its check line says and runs as written; the plan file stays until the owner confirms the tests passed) → OWNER-TESTS `before commit` → HANDOFF → on approval commit and push → OWNER-TESTS `after push` → the Finalize question.
+7. Implement → local checks → review step (`~/agent-setup/workflow.md` REVIEW) → update the plan's "Proposed Changes" and "Manual Verification" to what was built (each deviation one line; a changed Manual Verification step → the review also checks it does what its check line says and runs as written; the plan file stays until the owner confirms the tests passed) → OWNER-TESTS `before commit` → HANDOFF → on approval commit and push → OWNER-TESTS `after push` → the Finalize question (merged into the commit question when `~/agent-setup/handoff.md` allows).
 
 ## PLAN-REVIEW
 
