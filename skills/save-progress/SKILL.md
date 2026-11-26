@@ -9,7 +9,7 @@ description: >-
 
 # Save Progress to Work Log
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. `$PROJ/docs/ki/` = KIs + conventions, `$PROJ/docs/work-log*.md` = work log, `$PROJ/docs/plans/` = design plans, `$SCRATCH/plans/` = plan files, `$SCRATCH/reports/` = reports. Owner docs live in the code repo at the location `$PROJ/docs/ki/conventions.md` → Owner docs sets. Scripts: `~/agent-setup/scripts/`.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. `$PROJ/docs/ki/` = KIs + conventions, `$PROJ/docs/work-log*.md` = work log, `$PROJ/docs/plans/` = design plans, `$SCRATCH/plans/` = fallback plan files, `$SCRATCH/reports/` = reports. Owner docs live in the code repo at the location `$PROJ/docs/ki/conventions.md` → Owner docs sets. Scripts: `~/agent-setup/scripts/`.
 
 ## Procedure
 
@@ -49,7 +49,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
    **Blockers**: <one line, or "None">
 
    **Files Modified**: <list of files changed in this session, if any>
-   **Plan**: <path of this task's plan file (e.g. `$SCRATCH/plans/2026-11-11-login-refactor.md`), or "None">
+   **Plan**: <path of this task's plan file (native `~/.devin/plans/...` or fallback `$SCRATCH/plans/...`), or "None">
    **Git Context**: <relevant commit hashes, branch info, or "None if no commits">
    **Cycle**: Started <YYYY-MM-DD HH:MM>; Finished <YYYY-MM-DD HH:MM or "-">; Plan rounds <n or "-">; Change rounds <n or "-">; Owner steps <passed>/<total or "-">
 
@@ -104,7 +104,7 @@ When a task implements a step, item or bullet of a decision report or the work o
 2. **TODOs**: no `[ ]` left in the entry. For each open item ask the owner: done (needs evidence from this session), carry to a new entry, drop (owner's words recorded), or — for work deferred beyond this task — record it in the work order (not a file → the owner records it; the item then drops, his words recorded)
 3. **Deploy**: if the commits touch paths that need a deploy (`$PROJ/docs/ki/conventions.md` → Deploy), ask the owner for the output of the confirm command listed there and require that it shows the pushed commit or version as deployed. Changes outside those paths, or Deploy `none`: "Not needed"
 4. **Outside verification**: every change that can only be checked outside the workspace (server, production, external service) has owner-provided output under Evidence → Verified; otherwise ask for it (one step at a time)
-5. **Record**: set Pushed, Deployed, Verification Status and `**Status**: Done` in the entry; Git Context lists the commits (short hash + subject from `git log --oneline`). Then delete the scratch files: `$SCRATCH/reports/verification-findings.md` (its result now lives in the entry, and a stale copy would be misread as the next task's result) and the plan file named under **Plan** if it is inside `$SCRATCH/plans/`, together with every `*.prev.md` in `$SCRATCH/plans/` and every `*.diff` in `$SCRATCH/reports/` (scratch for the current task only — one task runs at a time, so older ones are leftovers and are deleted too) — a plan stays until the owner confirms its "Test it yourself" results; if they are still pending, ask for them before deleting (a plan with "Nothing to test" deletes as usual); a plan file kept by the tool outside the repo is left alone
+5. **Record**: set Pushed, Deployed, Verification Status and `**Status**: Done` in the entry; Git Context lists the commits (short hash + subject from `git log --oneline`). Then delete the scratch files: `$SCRATCH/reports/verification-findings.md` (its result now lives in the entry, and a stale copy would be misread as the next task's result) and the plan file named under **Plan** if it is inside `$SCRATCH/plans/`, together with every `*.prev.md` in `$SCRATCH/plans/` and every `*.diff` in `$SCRATCH/reports/` (scratch for the current task only — one task runs at a time, so older ones are leftovers and are deleted too) — a plan stays until the owner confirms its "Manual Verification" results; if they are still pending, ask for them before deleting (a plan with "Nothing to test" deletes as usual); a plan file kept by the tool outside the repo is left alone
 6. **Archive**: run `~/agent-setup/scripts/archive-work-log.sh` (dry run) and ask before `--apply`. The newest entry always stays in `$PROJ/docs/work-log.md`; a finished newest entry is archived on the next save, when a newer entry exists
 7. **Commit**: propose a commit message for the work-log change and wait for the owner; commit and push per `$PROJ/docs/ki/conventions.md` → Git
 
@@ -114,6 +114,6 @@ Close: after the commit and push are confirmed, always print the final walkthrou
 
 ## Plan approved, not started
 
-The owner approves a plan (`planned-mode.md`) → write one work-log line before implementation starts — the task, the plan link, "approved, not started" — whether the next session is new or the same (`Complexity: 1-3`). No other cases.
+The owner approves a plan (`planned-mode.md`) → write one work-log line before implementation starts — the task, the plan link, "approved, not started" — whether implementation continues in this session or a later one. No other cases.
 
 **One-commit finish**: when Deploy is "Not needed", no `[ ]` is left and no outside verification is pending, record the entry as finished before the task's own commit, so no second commit is needed: Pushed "With this commit", Deployed "Not needed", Status "Done", then scratch-file cleanup (step 5), archive (step 6) and the commit (step 7) as usual. After the push, confirm it in chat from `git status -sb`; the entry is not edited again.

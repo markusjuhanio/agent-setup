@@ -2,42 +2,142 @@
 
 - Planned: every code or config change that does not fit Fast — the limits and exclusions in `~/agent-setup/workflow.md` MODES; the owner can also force it by writing "plan".
   - Size first: past ~5 commands or ~25 files the count is a signal, not a trigger — split into separate tasks (each its own plan, review and commit) when parts ship, test or roll back independently, or one change review can't cover the diff; ask the owner before planning. A cohesive change stays one plan — the plan says why in a `Split: stays one task — <reason>` line. An approved split is recorded in the work order (not a file → one open `[ ]` item per remaining task in the newest work-log entry): the tasks in order, plus the reasons and constraints that hold across them (what must move together, what may not be deployed in between). Each later plan in the series reads them first and follows them; a plan that must break one asks the owner.
-  - Header: every plan carries a `Repo: <absolute path of the repo root>` line under the title; paths in "Files to change" and "Docs to update" are absolute.
-  - Complexity: every ready plan has a `Complexity: N/10 — <plain-English reason>` line near the top; the score covers execution risk and review risk, not effort alone. Guide: 1-3 isolated, low-risk change; 4-7 several modules, callers or moderate risk; 8-10 architecture, migration, broad coupling or high ambiguity. Scores 1-3 keep implementation in the same session and skip the plan-review subagent — the agent runs the PLAN-REVIEW checklist itself, and the change review stays the only independent check. Scores 4-10 keep the normal pipeline. The score shows in PLAN-CHAT and the owner can override at approval ("full review", "new session"). A low-complexity plan's sections may be one-liners; work that grows past 3 mid-implementation → stop and tell the owner.
+  - Native plan file: when the `write_plan` tool is available, use it from the first draft and keep updating the same file; never keep a second copy. This is the Devin-native plan under `~/.devin/plans/`. When `write_plan` is not available, write the same Markdown to `$SCRATCH/plans/<slug>.md` instead. The native path is outside the repo, so Finalize leaves it alone; a fallback file inside `$SCRATCH/plans/` follows the normal scratch cleanup.
+  - Native approval: when `exit_plan_mode` is available, use it only after `check-plan.sh` passes and the plan review is done. Do not ask "Approve the plan?" in chat first. The owner can review, edit or comment in the native plan view; the approved file content returned by the tool is the source of truth. When `exit_plan_mode` is not available, use the PLAN-CHAT fallback below.
+  - Header: every plan carries a `Repo: <absolute path of the repo root>` line under the summary; paths in "Files to Modify" and "Docs to Update" are absolute.
+  - Complexity: every ready plan has a `Complexity: N/10 — <plain-English reason>` line near the top; the score covers execution risk and review risk, not effort alone. Guide: 1-3 isolated, low-risk change; 4-7 several modules, callers or moderate risk; 8-10 architecture, migration, broad coupling or high ambiguity. Scores 1-3 skip the independent plan-review subagent — the agent runs the PLAN-REVIEW checklist itself, and the change review stays the only independent check. Scores 4-10 keep the independent plan review. The score controls review depth, not the session: after approval implementation continues in the session or environment the owner chose, unless the owner asks for a fresh session. Work that grows past 3 mid-implementation → stop and tell the owner.
   - Context first: todo_write the gather first — survey chunks `delegate:`, the parent's citation reads `self:` (DELEGATE; the gates engage only once a list exists) — then gather per SEARCH — `code_search`/grep locate the files and KI sections the task touches, read those sections; plan claims cite what was read (file:line). A describable survey chunk (find every X, map module Y) goes to a subagent per DELEGATE — the parent keeps the reads its claims cite.
-  - "For the owner" (≤8 lines): What changes 1–2, How 1–2 (a task that adds a new mechanism: up to 4, cause → effect with one concrete example), Why 1, Risks and rollback 1–2, Decisions = questions only the owner can answer, or "none". A decision or risk the owner must weigh before approving also goes first in the section, in a `> **IMPORTANT**` block.
-  - "Test it yourself": the owner's tests after implementation, in order, each marked `before commit` (local, before the commit) or `after push` (server, after the push): one line what it checks + where (Mac or server), one command per numbered step in a code block (several commands → several steps; a pipe or redirect is one command; ✗multi-line scripts; ✗`<placeholder>`-shaped tokens anywhere in the section — real values), one line expected result; an expected exit code is checked by its own next step, `echo $?`.
-    A read-only step that does not depend on another step may carry the mark `independent`; unmarked steps stay serial. Only tests the agent's own checks cannot tell; run guided per OWNER-TESTS; none → "Nothing to test: <reason>".
-  - Agent sections, one heading each, named as here: resume state (only when continuing prior work: objective, done before, pending, unverified, blockers, verification notes); files to change (grouped by area, a bold label each: core, commands, tests, docs …; strict line shape `- [TAG] /absolute/path — change`, tagged `[NEW]`, `[MODIFY]` or `[DELETE]`; a `[NEW]` line that intentionally creates a missing parent ends with `(create parent)`); docs to update (every KI module and owner-docs file the change affects per `$PROJ/docs/ki/conventions.md` → Rules and Owner docs: grep the KIs and owner docs for every name the change touches — commands, scripts, files, settings, warnings — and list each file with a hit as "update" or "no change: <reason>"; or "none" + one-line reason); couplings (each file this change copies knowledge from (COUPLING) + the Repo checklist line, or "none" + one-line reason); success criteria; tests (a fixture for data another program produces — a log, a file, command output — follows its real format, from a real sample or the producer's config, never from what the code under test assumes); limits (what the change will not check, handle or cover, so the owner can decide).
-  - A plan that adds a part to work around another names the simpler alternative and why not. A task naming a decision report follows its recommendation, says where it deviates and why. ✗hide a gap by leaving it out.
-  - Pipeline: `~/agent-setup/scripts/check-plan.sh <plan file>` until `plan ok` → plan review (PLAN-REVIEW; `Complexity: 1-3` plans skip it — the agent self-checks per Complexity) → chat: PLAN-CHAT only → on approval: `save-progress` (Plan approved, not started) → `Complexity: 1-3`: implement in this session; `Complexity: 4-10`: end the session, then the ready prompt for a new session in its own code block: `Implement the approved plan <plan link> (<task>, complexity <N>/10); start from implementation.` → implement → local checks → review step (REVIEW) → update the plan's "For the owner" and "Test it yourself" to what was built (each deviation one line; a changed "Test it yourself" step → the review also checks it does what its check line says and runs as written; the plan file stays until the owner confirms the tests passed) → OWNER-TESTS `before commit` → HANDOFF → on approval commit and push → OWNER-TESTS `after push` → the Finalize question.
 
-- PLAN-REVIEW: Planned mode, after `check-plan.sh` prints `plan ok`, before PLAN-CHAT — skipped for plans marked `Complexity: 1-3` (`planned-mode.md` Complexity: the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-setup/delegate.md` selects — `review` or `review-fast` when the plan-review conditions there hold; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself. Checks: every factual claim about repo/server/tools has a source (file:line, owner output, vendor doc) and matches it — no source = finding; every "Test it yourself" command does what its check line says, runs as written (no placeholders, right flags, sudo where needed) and prints no secret (conventions.md → Secrets; the owner pastes output back); safe step order — data saved before anything is moved/deleted, irreversible steps last with owner confirmation (ACTION-SAFE); "For the owner" matches the plan (risks, lost data, decisions); "For the owner" + "Test it yourself" in OWNER-CHAT plain English — an internal name (function, variable, internal issue number) = finding; a clearly simpler way, or a part that only compensates for another part → finding with the simpler way.
-  Finding = matters for the outcome: wrong/unsafe behavior, a command not doing what it says, unsupported claim, broken rule, text the owner would misunderstand, clearly simpler way. ✗taste/unstated_style/rewording — not findings, no round for them. Unsure → not a finding; decide once, ✗re-argue.
-  Output as `reviewer` skill: full report `$SCRATCH/reports/plan-review-<slug>.md`; one-line return `Plan review #N: X findings (<counts by severity>)` (e.g. `Plan review #2: 1 finding (1 low)`) | `Plan review #N: no findings`. Later rounds resume the same subagent (`run_subagent` `resume` — `~/agent-setup/delegate.md` SUBAGENT-REVIEW): pass the round number, the previous findings and only the delta — a generated diff file of the kept pre-fix plan against the current one (keep the pre-fix plan, e.g. `$SCRATCH/plans/<slug>.prev.md`; save the delta under `$SCRATCH/reports/`), so the reviewer needs no commands. Findings → fix plan → `check-plan.sh` until `plan ok` → review again; none → PLAN-CHAT. Plan changed between PLAN-CHAT and approval → delta round before showing it again; the implementation-time "For the owner"/"Test it yourself" update is not a plan-review round. No subagent → do it yourself; PLAN-CHAT shows 'review not independent (no subagent)'.
+## Plan format
 
-- PLAN-CHAT: after the `Mode: Planned` first line (MODES), chat is only this template — ≤~10 lines, blank lines not counted; one line per label, except Changes: label line + 2–4 "- " lines, one per owner-visible change; ≤~15 words, one clause; parentheses only for file names; empty labels omitted, ✗"none" lines; formatting per `~/agent-setup/handoff.md` Formatting (blank line between paragraphs, ✗trailing spaces — terminal chat ignores markdown hard breaks); details in the plan file:
-  ```
-  Status: plan ready | blocked: <reason>
+Use this order. The owner part ends at the horizontal rule; keep it short and easy to scan. The agent part starts after the rule and carries the implementation detail.
 
-  Task: <step and one-line goal>
+```markdown
+## User Review Required
 
-  Complexity: <N>/10 — <plain-English reason>
+- Only questions, breaking changes, trade-offs or risks the owner must weigh.
+- Omit this whole section when there are none.
+- Use a GitHub alert (`> **IMPORTANT**`, `> **WARNING**` or `> **CAUTION**`) for a critical item.
 
-  Plan: <clickable link>
+## Proposed Changes
 
-  Changes:
-  - <owner-visible change>
-  - <owner-visible change>
-  - <owner-visible change>
+- 2–5 short bullets: what changes, why, and the owner-visible risk or rollback.
+- Write for the owner in plain English. File lists and technical detail stay in the agent part.
 
-  Plan review: <rounds — findings fixed per round, result> (<report link>)
+## Verification Plan
 
-  Differs from the work order: <only if any; details in the plan>
+### Automated Tests
 
-  Before approving: <owner action needed first, only if any>
+- Exact commands the agent will run.
+- Say which tests are existing and which are new.
+- A fixture for data another program produces follows its real format, from a real sample or the producer's config.
 
-  <the Before approving action per OWNER-CHAT — only when set>
-  Approve the plan? (only when Before approving is not set)
-  ```
-  Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: work-order step or task name + one-line goal. Plan: plan file link (LINKS). Changes: behavior, commands, docs; file/function/test lists stay in the plan file or report. Plan review: rounds + findings fixed per round + result + report link (LINKS, PLAN-REVIEW), e.g. `Plan review: 3 rounds — 2 fixed, 1 fixed, 0 left`; "fixed" counts findings closed after each round, "left" = findings still open after the last round; a `Complexity: 1-3` plan omits this line and appends `; same session, plan review skipped` to its `Complexity:` line. Differs from the work order: only when the plan deviates from the work order or docs it follows; details in the plan. Before approving: an owner action needed first (a decision or a manual step), only if any — it closes the message per OWNER-CHAT (a manual step as its own paragraph ending "Paste the output.", a decision as the closing question); "Approve the plan?" only after it is settled. Closing = the single question "Approve the plan?", or the pending Before approving action. Resume state and verification notes go into the plan file, ✗chat.
+### Manual Verification
+
+- Owner tests after implementation, in order; only tests the agent cannot run itself.
+- Each step: what it checks + where (Mac or server), one command in a code block, expected result.
+- Mark each step `before commit` or `after push`; a read-only step that does not depend on another step may also be marked `independent`.
+- No placeholders. An expected exit code is checked by its own next step, `echo $?`.
+- None → `Nothing to test: <reason>`.
+
+---
+
+## Agent Implementation Details
+
+### Implementation Steps
+
+1. Ordered implementation steps for the agent.
+
+### Files to Modify
+
+**area or component**
+
+- [MODIFY] [file basename](file:///absolute/path) — what changes
+- [NEW] [file basename](file:///absolute/path) — what it adds
+- [DELETE] [file basename](file:///absolute/path) — why it is removed
+
+### Docs to Update
+
+- Every affected KI module and owner-docs file, or `none — <reason>`.
+
+### Couplings
+
+- Each file this change copies knowledge from + the Repo checklist line, or `none — <reason>`.
+
+### Success Criteria
+
+- Observable results that mean the change works.
+
+### Limits
+
+- What the change will not check, handle or cover.
+
+### Resume State
+
+- Only when continuing prior work: objective, done before, pending, unverified, blockers, verification notes.
+```
+
+Format rules:
+
+- "Files to Modify" groups files by area with a bold label. Each file line has the exact shape `- [TAG] [basename](file:///absolute/path) — change`, tagged `[NEW]`, `[MODIFY]` or `[DELETE]`; a `[NEW]` line that intentionally creates a missing parent ends with `(create parent)`. Encode spaces in the file URL as `%20`.
+- Docs to update: grep the KIs and owner docs for every name the change touches — commands, scripts, files, settings, warnings — and list each file with a hit as "update" or "no change: <reason>".
+- A plan that adds a part to work around another names the simpler alternative and why not. A task naming a decision report follows its recommendation, says where it deviates and why. ✗hide a gap by leaving it out.
+
+## Pipeline
+
+1. Write or update the plan.
+2. Run `~/agent-setup/scripts/check-plan.sh <plan file>` until it prints `plan ok`.
+3. Run the plan review (PLAN-REVIEW; skipped for `Complexity: 1-3`, whose checklist the agent runs itself).
+4. Add one top metadata line to the plan: `Plan review: no findings` or `Plan review: N findings fixed`; include the report link when there is one. For a skipped review use `Plan review: skipped — Complexity 1-3`.
+5. Approval:
+   - Native: call `exit_plan_mode`. If the owner edited the plan, follow the approved version exactly.
+   - Fallback: show PLAN-CHAT and ask for approval.
+6. On approval: run `save-progress` (Plan approved, not started), then implement.
+7. Implement → local checks → review step (`~/agent-setup/workflow.md` REVIEW) → update the plan's "Proposed Changes" and "Manual Verification" to what was built (each deviation one line; a changed Manual Verification step → the review also checks it does what its check line says and runs as written; the plan file stays until the owner confirms the tests passed) → OWNER-TESTS `before commit` → HANDOFF → on approval commit and push → OWNER-TESTS `after push` → the Finalize question.
+
+## PLAN-REVIEW
+
+Planned mode, after `check-plan.sh` prints `plan ok`, before approval — skipped for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-setup/delegate.md` selects — `review` or `review-fast` when the plan-review conditions there hold; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
+
+Checks:
+
+- Every factual claim about repo/server/tools has a source (file:line, owner output, vendor doc) and matches it — no source = finding.
+- Every Manual Verification command does what its check line says, runs as written (no placeholders, right flags, sudo where needed) and prints no secret (conventions.md → Secrets; the owner pastes output back).
+- Safe step order — data saved before anything is moved/deleted, irreversible steps last with owner confirmation (ACTION-SAFE).
+- "Proposed Changes" matches the agent part (risks, lost data, decisions).
+- The owner part is in OWNER-CHAT plain English — an internal name (function, variable, internal issue number) in the owner part = finding.
+- A clearly simpler way, or a part that only compensates for another part → finding with the simpler way.
+
+Finding = matters for the outcome: wrong/unsafe behavior, a command not doing what it says, unsupported claim, broken rule, text the owner would misunderstand, clearly simpler way. ✗taste/unstated_style/rewording — not findings, no round for them. Unsure → not a finding; decide once, ✗re-argue.
+
+Output as `reviewer` skill: full report `$SCRATCH/reports/plan-review-<slug>.md`; one-line return `Plan review #N: X findings (<counts by severity>)` (e.g. `Plan review #2: 1 finding (1 low)`) | `Plan review #N: no findings`. Later rounds resume the same subagent (`run_subagent` `resume` — `~/agent-setup/delegate.md` SUBAGENT-REVIEW): pass the round number, the previous findings and only the delta — a generated diff file of the kept pre-fix plan against the current one (keep the pre-fix plan, e.g. `$SCRATCH/plans/<slug>.prev.md` for fallback plans or `$SCRATCH/reports/<slug>.prev.md` for native plans; save the delta under `$SCRATCH/reports/`), so the reviewer needs no commands. Findings → fix plan → `check-plan.sh` until `plan ok` → review again; none → approval. Plan changed between approval request and approval → delta round before showing it again; the implementation-time "Proposed Changes"/"Manual Verification" update is not a plan-review round. No subagent → do it yourself; the approval request shows 'review not independent (no subagent)'.
+
+## PLAN-CHAT fallback
+
+Use only when `exit_plan_mode` is not available. After the `Mode: Planned` first line (MODES), chat is only this template — ≤~10 lines, blank lines not counted; one line per label, except Changes: label line + 2–4 "- " lines, one per owner-visible change; ≤~15 words, one clause; parentheses only for file names; empty labels omitted, ✗"none" lines; formatting per `~/agent-setup/handoff.md` Formatting (blank line between paragraphs, ✗trailing spaces — terminal chat ignores markdown hard breaks); details in the plan file:
+
+```
+Status: plan ready | blocked: <reason>
+
+Task: <step and one-line goal>
+
+Complexity: <N>/10 — <plain-English reason>
+
+Plan: <clickable link>
+
+Changes:
+- <owner-visible change>
+- <owner-visible change>
+- <owner-visible change>
+
+Plan review: <rounds — findings fixed per round, result> (<report link>)
+
+Differs from the work order: <only if any; details in the plan>
+
+Before approving: <owner action needed first, only if any>
+
+<the Before approving action per OWNER-CHAT — only when set>
+Approve the plan? (only when Before approving is not set)
+```
+
+Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: work-order step or task name + one-line goal. Plan: plan file link (LINKS). Changes: behavior, commands, docs; file/function/test lists stay in the plan file or report. Plan review: rounds + findings fixed per round + result + report link (LINKS, PLAN-REVIEW), e.g. `Plan review: 3 rounds — 2 fixed, 1 fixed, 0 left`; "fixed" counts findings closed after each round, "left" = findings still open after the last round; a `Complexity: 1-3` plan omits this line and appends `; same checklist, independent plan review skipped` to its `Complexity:` line. Differs from the work order: only when the plan deviates from the work order or docs it follows; details in the plan. Before approving: an owner action needed first (a decision or a manual step), only if any — it closes the message per OWNER-CHAT (a manual step as its own paragraph ending "Paste the output.", a decision as the closing question); "Approve the plan?" only after it is settled. Closing = the single question "Approve the plan?", or the pending Before approving action. Resume state and verification notes go into the plan file, ✗chat.

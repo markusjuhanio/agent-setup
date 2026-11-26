@@ -19,7 +19,7 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 
 ## Review profile — `review` or `review-fast`
 
-Change reviews pick a profile before spawning. Scan reviews always use `review`. Plan reviews (PLAN-REVIEW) use `review-fast` only when ALL hold: the plan's Complexity is 5 or lower (1-3 plans skip the review anyway); its "Files to change" lists at most 3 files; none is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; every "Test it yourself" step is read-only or local. Any doubt → `review`.
+Change reviews pick a profile before spawning. Scan reviews always use `review`. Plan reviews (PLAN-REVIEW) use `review-fast` only when ALL hold: the plan's Complexity is 5 or lower (1-3 plans skip the review anyway); its "Files to Modify" lists at most 3 files; none is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; every "Manual Verification" step is read-only or local. Any doubt → `review`.
 
 - `review-fast` — change reviews: only when ALL hold: the diff touches at most 3 files — a Fast-mode change (`~/agent-setup/workflow.md` MODES) may touch at most 5; no changed file is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; the diff is small (about 200 changed lines or fewer — a Fast-mode change: at most 150). Plan reviews: the conditions above. Any doubt → `review`.
 - `review` — everything else: bigger diffs, code that runs commands or touches data, and every review not clearly small and low-risk.

@@ -33,7 +33,7 @@ Formatting: Status and the closing (question or pending owner action) are their 
 - Plan: plan file link (LINKS), first label line.
 - Walkthrough: plain-English behavior, commands and docs that changed; file/function/test lists stay in the plan or report.
 - Change review: rounds + result (findings fixed/open, or "review not independent (no subagent)") + report link.
-- Test: >1 step and a plan → `N steps left` + link to the plan's "Test it yourself" (N = steps still to run); else steps inline; a step changed during the work says what and why; runnable as written (full path for scripts not on PATH, where to run; guided per OWNER-TESTS).
+- Test: >1 step and a plan → `N steps left` + link to the plan's "Manual Verification" (N = steps still to run); else steps inline; a step changed during the work says what and why; runnable as written (full path for scripts not on PATH, where to run; guided per OWNER-TESTS).
 - Owner docs: owner docs are written in the language `$PROJ/docs/ki/conventions.md` → Owner docs sets, and the owner reads that language — every changed sentence is quoted with file:line: up to 2 inline here, more in `$SCRATCH/reports/owner-docs-<name>.md` linked from the handoff.
 - Closing = single question: the open decision if any, else "Commit with this message?" — unless a before-commit Test step remains: then end with the next step (own paragraph per OWNER-CHAT/OWNER-TESTS, one per message); the question only after all such steps passed.
 

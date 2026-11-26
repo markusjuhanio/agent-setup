@@ -54,7 +54,7 @@ Every task starts with a mode declaration:
 
 - **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
 - **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines, never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record.
-- **Planned** — every other code or config change. The agent writes a plan file first: what changes, why, risks, how you test it. A script validates the plan's structure, an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and only then does it ask "Approve the plan?".
+- **Planned** — every other code or config change. The agent writes a plan file first: what changes, why, risks, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. The plan starts with a short owner part (Proposed Changes and Verification Plan); technical detail sits under Agent Implementation Details. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
 
 On approval a planned task is implemented with its own checks, a second independent review (`code-reviewer`, which can run tests), a short list of manual test steps — up to five independent read-only steps may share one message, dependent or risky steps stay one per message — and an exact commit message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
 
@@ -85,7 +85,7 @@ The rules are not just advice — Devin hooks run shell scripts at fixed moments
 - `delegate-spawn-gate.sh` — a `delegate:` item cannot be marked done or dropped without a subagent spawn whose title matches the item, and the agent cannot end its turn while a `delegate:` chunk has no matching spawn (once per turn, like the review gate). The spawn title must copy the item's text after `delegate:` exactly — a near-miss title is blocked at spawn time, while the agent can still fix it; helper spawns titled `extra:` are untracked and cannot fund an item.
 - `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while those agent-touched files are still unreviewed — the owner's own edits and other repos' changes pass free (once per turn, so it cannot loop).
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
-- `check-plan.sh` — validates plan structure, listed files and owner-test commands before the plan-review round.
+- `check-plan.sh` — validates plan structure, listed files, agent-test commands and owner-test commands before the plan-review round.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
 - `test-agent-setup.sh` — runs behavioral checks for plan validation and the hook scripts.
 
@@ -106,7 +106,7 @@ A planned task:
 
 ```
 request → plan file → check-plan.sh → plan review (subagent)
-        → "Approve the plan?" → you approve
+        → native plan approval, or "Approve the plan?" in chat → you approve
         → implement → local checks → code-reviewer (subagent)
         → your manual tests → commit (approved message) → push
         → after-push tests → finalize (work log + archive)

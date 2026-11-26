@@ -7,12 +7,12 @@ description: >-
 ---
 # QA Cases
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. Plan file: the one named under **Plan** in the newest `$PROJ/docs/work-log.md` entry (`$SCRATCH/plans/`); reports: `$SCRATCH/reports/`.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. Plan file: the one named under **Plan** in the newest `$PROJ/docs/work-log.md` entry (native under `~/.devin/plans/`, fallback under `$SCRATCH/plans/`); reports: `$SCRATCH/reports/`.
 
 Input — read the plan file and the task's tests:
-- "Test it yourself" → the positive cases
-- success criteria and limits → more cases, and the edge of what is covered
-- the plan's tests section and the test files the change added → case ideas; a case that only repeats an automated test adds nothing for a manual run
+- "Manual Verification" → the positive cases
+- Success Criteria and Limits → more cases, and the edge of what is covered
+- the plan's Automated Tests section and the test files the change added → case ideas; a case that only repeats an automated test adds nothing for a manual run
 
 No plan named in the work log → ask which task before writing.
 

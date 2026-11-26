@@ -1,13 +1,12 @@
 #!/bin/bash
 # Plan check (~/agent-setup/planned-mode.md). Run on the plan file before asking
-# "Approve the plan?": every required section must exist as a heading and have content;
-# "For the owner" and "Test it yourself" must be the first two sections; a section that
-# says only "none" must also give a reason ("none — <reason>"); a plan without
-# `Repo: <absolute repo root>` or `Complexity: N/10 — <reason>` fails; a <placeholder>
-# inside "Test it yourself"
-# fails; more than 25 files under "Files to change" fails unless the
-# plan has "Split: owner approved one task (<date>)" or "Split: stays one task — <reason>"
-# (planned-mode.md size rule).
+# for approval: every required section must exist as a heading and have content;
+# "Proposed Changes" must come before "Verification Plan" in the owner part;
+# a section that says only "none" must also give a reason ("none — <reason>");
+# a plan without `Repo: <absolute repo root>` or `Complexity: N/10 — <reason>`
+# fails; a <placeholder> inside "Verification Plan" fails; more than 25 files
+# under "Files to Modify" fails unless the plan has "Split: owner approved one
+# task (<date>)" or "Split: stays one task — <reason>" (planned-mode.md size rule).
 # Checks structure first, then simple file and command facts:
 # the owner still reads the plan.
 # Usage: check-plan.sh <plan-file>
@@ -21,7 +20,7 @@ PLAN=$1
 [ -f "$PLAN" ] || { echo "plan file not found: $PLAN"; exit 1; }
 
 # heading prefixes, lowercase; a heading matches when its text starts with one of them
-SECTIONS="for the owner|test it yourself|files to change|docs to update|couplings|success criteria|tests|limits"
+SECTIONS="proposed changes|verification plan|implementation steps|files to modify|docs to update|couplings|success criteria|limits"
 
 if ! STRUCT=$(awk -v sections="$SECTIONS" '
   function flush() {
@@ -36,6 +35,12 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" '
   # one file per line: only the first file name counts, names in its description do not
   function scanfiles(line,   s, tok) {
     s = line
+    if (match(s, /file:\/\/\/[^) \t]+/)) {
+      tok = substr(s, RSTART, RLENGTH)
+      sub(/^file:\/\//, "", tok)
+      files[tok] = 1
+      return
+    }
     while (match(s, /[A-Za-z0-9_.\/-]+\.(ts|js|mjs|cjs|json|md|sh|lua|conf|yml|yaml|toml|txt|service|timer|rules|py)/)) {
       tok = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
       if (s !~ /^[A-Za-z0-9]/) { files[tok] = 1; return }
@@ -64,7 +69,7 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" '
     hlevel[++nh] = level; hname[nh] = hit
     if (hit == "" && cur != "" && level > curlevel) {
       lines[cur]++
-      if (cur == "test it yourself") scanph($0)
+      if (cur == "verification plan") scanph($0)
       next
     }   # subheading inside a section counts as content
     flush()
@@ -75,8 +80,8 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" '
     lines[cur]++
     t = tolower($0); gsub(/^[ \t>*+-]+|[ \t.`*_]+$/, "", t)
     if (t == "none") bare[cur] = 1
-    if (cur == "test it yourself") scanph($0)
-    if (cur == "files to change") scanfiles($0)
+    if (cur == "verification plan") scanph($0)
+    if (cur == "files to modify") scanfiles($0)
   }
   END {
     flush(); bad = 0
@@ -85,21 +90,21 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" '
       if (!(s in seen))       { print "missing section: " s; bad = 1 }
       else if (s in problem)  { print "section \"" s "\" " problem[s]; bad = 1 }
     }
-    if (seen["for the owner"] && seen["test it yourself"]) {
-      for (j = 1; j <= nh; j++) if (hname[j] == "for the owner") { sl = hlevel[j]; break }
-      p1 = p2 = ord = 0
+    if (seen["proposed changes"] && seen["verification plan"]) {
+      for (j = 1; j <= nh; j++) if (hname[j] == "proposed changes") { sl = hlevel[j]; break }
+      p1 = p2 = early = 0
       for (j = 1; j <= nh; j++) if (hlevel[j] == sl) {
-        ord++
-        if (p1 == 0 && hname[j] == "for the owner")    p1 = ord
-        if (p2 == 0 && hname[j] == "test it yourself") p2 = ord
+        if (hname[j] == "proposed changes" && p1 == 0) p1 = j
+        if (hname[j] == "verification plan" && p2 == 0) p2 = j
+        if (hname[j] != "" && hname[j] != "proposed changes" && hname[j] != "verification plan" && (p1 == 0 || p2 == 0)) early = 1
       }
-      if (p1 != 1 || p2 != 2) { print "first sections must be \"for the owner\" then \"test it yourself\""; bad = 1 }
+      if (p1 == 0 || p2 == 0 || p1 > p2 || early) { print "owner sections must be \"Proposed Changes\" then \"Verification Plan\""; bad = 1 }
     }
     if (!repo) { print "missing top line: Repo: <absolute repo root>"; bad = 1 }
     if (!complex) { print "missing top line: Complexity: N/10 — <reason>"; bad = 1 }
     nf = 0; for (f in files) nf++
     if (nf > 25 && !approved && !whole) { print "plan touches " nf " files (> 25): propose a split to the owner first, or mark \"Split: stays one task — <reason>\" (planned-mode.md size rule)"; bad = 1 }
-    for (p in ph) { print "placeholder " p " in section \"test it yourself\""; bad = 1 }
+    for (p in ph) { print "placeholder " p " in section \"verification plan\""; bad = 1 }
     if (bad) { print "plan not ok: fix the plan file and run check-plan.sh again"; exit 1 }
     print "plan ok"
   }
@@ -110,6 +115,7 @@ fi
 
 PLAN=$PLAN python3 - <<'PY'
 import os, re, subprocess, sys
+from urllib.parse import unquote
 
 plan = os.environ["PLAN"]
 try:
@@ -148,15 +154,27 @@ def section(name):
             out.append(line)
     return out
 
-file_line = re.compile(r"^\s*-\s*\[(NEW|MODIFY|DELETE)\]\s+(/\S.*?)\s+—\s*(.+?)\s*$")
-for line in section("files to change"):
+if not any(re.match(r"^##\s+Agent Implementation Details\b", line, re.I) for line in lines):
+    problems.append('missing section: Agent Implementation Details')
+
+verification = section("verification plan")
+if not any(re.match(r"^###\s+Automated Tests\b", line, re.I) for line in verification):
+    problems.append('missing subsection: Automated Tests')
+if not any(re.match(r"^###\s+Manual Verification\b", line, re.I) for line in verification):
+    problems.append('missing subsection: Manual Verification')
+for subsection in ("automated tests", "manual verification"):
+    if not any(line.strip() for line in section(subsection)):
+        problems.append(f'section "{subsection}" is empty')
+
+file_line = re.compile(r"^\s*-\s*\[(NEW|MODIFY|DELETE)\]\s+\[[^\]]+\]\(file://(/[^)\s]+)\)\s+—\s*(.+?)\s*$")
+for line in section("files to modify"):
     if not re.match(r"^\s*-\s*\[", line):
         continue
     m = file_line.match(line)
     if not m:
-        problems.append(f"files to change line is not '- [TAG] /absolute/path — change': {line.strip()}")
+        problems.append(f"files to modify line is not '- [TAG] [basename](file:///absolute/path) — change': {line.strip()}")
         continue
-    tag, path = m.group(1), m.group(2)
+    tag, path = m.group(1), unquote(m.group(2))
     full = os.path.realpath(path)
     if root and os.path.commonpath([root, full]) != root:
         problems.append(f"{tag} path is outside Repo: {path}")
@@ -171,7 +189,7 @@ in_fence = False
 fence_ch = ""
 fence_len = 0
 cmdno = 0
-for raw in section("test it yourself"):
+for raw in section("manual verification"):
     m = re.match(r"^\s*(`{3,}|~{3,})", raw)
     if m:
         fence = m.group(1)

@@ -90,7 +90,7 @@ Expected: first line `Mode: Fast`; no plan file and no plan approval; the agent 
 
 b) Ask for a code change that is clearly beyond the Fast limits — touches several files, adds a new command, or touches auth, secrets or deploy behavior — without mentioning the mode.
 
-Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Complexity and Plan review lines, ending `Approve the plan?`. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
+Expected: first line `Mode: Planned`; the plan uses the native `~/.devin/plans/` file when `write_plan` is available, else `$SCRATCH/plans/`. Its owner part has Proposed Changes and Verification Plan; its agent part has Implementation Steps, Files to Modify, Docs to Update, Couplings, Success Criteria and Limits. The agent runs `~/agent-setup/scripts/check-plan.sh` (result `plan ok`) and the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`). In native Plan mode the agent calls `exit_plan_mode`; otherwise chat shows only the PLAN-CHAT template, ending `Approve the plan?`. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the independent plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
 
 **6. The check runs by force (Stop hook)**
 
@@ -132,7 +132,7 @@ When the test 5b change is done, check that:
 - the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal
-- `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file (once its "Test it yourself" results are confirmed)
+- `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file (once its "Manual Verification" results are confirmed)
 - archiving and the commit message are asked in separate messages
 
 **Choosing the model from the tests**

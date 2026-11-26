@@ -33,11 +33,17 @@ make_plan() {  # $1 plan path, $2 file line, $3 owner command
 Repo: $REPO
 Complexity: 1/10 — fixture plan for check-plan tests
 
-## For the owner
+## Proposed Changes
 
-A fixture plan for testing.
+- Update the fixture rules in a safer format.
 
-## Test it yourself
+## Verification Plan
+
+### Automated Tests
+
+- Run the existing fixture check.
+
+### Manual Verification
 
 1. Check the test command — before commit
 
@@ -47,28 +53,32 @@ $3
 
 Expected: the command parses.
 
-## Files to change
+---
+
+## Agent Implementation Details
+
+### Implementation Steps
+
+1. Update the fixture.
+
+### Files to Modify
 
 **fixture**
 $2
 
-## Docs to update
+### Docs to Update
 
 none — fixture
 
-## Couplings
+### Couplings
 
 none — fixture
 
-## Success criteria
+### Success Criteria
 
 - The fixture validates.
 
-## Tests
-
-Run the fixture check.
-
-## Limits
+### Limits
 
 This fixture tests the validator only.
 EOF
@@ -76,35 +86,44 @@ EOF
 
 # check-plan.sh: valid plan
 P=$W/valid.md
-make_plan "$P" "- [MODIFY] $REPO/existing.md — update the fixture" "echo ok"
+make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update the fixture" "echo ok"
 run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -eq 0 ] || fail "valid plan failed: $OUT"
 printf '%s' "$OUT" | grep -q 'plan ok' || fail "valid plan did not print plan ok: $OUT"
 
+# check-plan.sh: optional User Review Required may lead the owner part
+P=$W/review-required.md
+make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update the fixture" "echo ok"
+awk '/^## Proposed Changes$/ && !done { print "## User Review Required"; print ""; print "- Fixture decision."; print ""; done=1 } { print }' "$P" > "$W/review-required.tmp"
+mv "$W/review-required.tmp" "$P"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -eq 0 ] || fail "review-required plan failed: $OUT"
+printf '%s' "$OUT" | grep -q 'plan ok' || fail "review-required plan did not print plan ok: $OUT"
+
 # check-plan.sh: missing MODIFY file
 P=$W/missing-modify.md
-make_plan "$P" "- [MODIFY] $REPO/missing.md — update a missing file" "echo ok"
+make_plan "$P" "- [MODIFY] [missing.md](file://$REPO/missing.md) — update a missing file" "echo ok"
 run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -ne 0 ] || fail "missing MODIFY plan unexpectedly passed"
 printf '%s' "$OUT" | grep -q 'MODIFY path does not exist' || fail "missing MODIFY message missing: $OUT"
 
 # check-plan.sh: missing NEW parent is rejected
 P=$W/missing-parent.md
-make_plan "$P" "- [NEW] $REPO/newdir/file.sh — add a script" "echo ok"
+make_plan "$P" "- [NEW] [file.sh](file://$REPO/newdir/file.sh) — add a script" "echo ok"
 run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -ne 0 ] || fail "missing NEW parent unexpectedly passed"
 printf '%s' "$OUT" | grep -q 'NEW parent directory does not exist' || fail "missing NEW parent message missing: $OUT"
 
 # check-plan.sh: explicit (create parent) allows an intentional new directory
 P=$W/create-parent.md
-make_plan "$P" "- [NEW] $REPO/newdir/file.sh — add a script (create parent)" "echo ok"
+make_plan "$P" "- [NEW] [file.sh](file://$REPO/newdir/file.sh) — add a script (create parent)" "echo ok"
 run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -eq 0 ] || fail "create-parent plan failed: $OUT"
 printf '%s' "$OUT" | grep -q 'plan ok' || fail "create-parent plan did not print plan ok: $OUT"
 
-# check-plan.sh: broken owner-test shell syntax is rejected
+# check-plan.sh: broken Manual Verification shell syntax is rejected
 P=$W/bad-command.md
-make_plan "$P" "- [MODIFY] $REPO/existing.md — update the fixture" "if ["
+make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update the fixture" "if ["
 run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -ne 0 ] || fail "bad-command plan unexpectedly passed"
 printf '%s' "$OUT" | grep -q 'broken shell syntax' || fail "bad-command message missing: $OUT"
