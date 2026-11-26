@@ -53,7 +53,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
    **Git Context**: <relevant commit hashes, branch info, or "None if no commits">
    **Cycle**: Started <YYYY-MM-DD HH:MM>; Finished <YYYY-MM-DD HH:MM or "-">; Plan rounds <n or "-">; Change rounds <n or "-">; Owner steps <passed>/<total or "-">
 
-   **Verification Status**: <check $SCRATCH/reports/verification-findings.md and set to "Not Verified", "Verified - No Issues", "Verified - Issues Found", or "N/A"; docs-only change → the newest $SCRATCH/reports/review-*.md instead: "Reviewed (docs) - no open findings" or "Reviewed (docs) - findings open">
+   **Verification Status**: <check $SCRATCH/reports/verification-findings.md and set to "Not Verified", "Verified - No Issues", "Verified - Issues Found", or "N/A"; docs-only change → the newest $SCRATCH/reports/review-*.md instead: "Reviewed (docs) - no open findings" or "Reviewed (docs) - findings open"; REVIEW-exempt tiny docs diff (self-check) → "Reviewed (docs) - self-check">
    **Pushed**: <"Yes (<short hash>)" if `git status -sb` shows nothing ahead of origin, "With this commit" for a one-commit finish (see Finalize), "N/A" if the repo has no remote, otherwise "No">
    **Deployed**: <"Yes (<version or hash>)" only from owner-provided output of the confirm command (`$PROJ/docs/ki/conventions.md` → Deploy), "Not needed" for changes outside the paths that need a deploy or when Deploy is `none`, otherwise "No">
    **Status**: <"In progress" or "Done" (Done only via the Finalize procedure)>
@@ -68,7 +68,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
      - If Critical or High severity issues found: set to "Verified - Issues Found"
      - If only Medium/Low/Style issues or no issues: set to "Verified - No Issues"
      - If no verification was relevant (e.g., no code changes): set to "N/A"
-   - Only docs or *.md changed → the `reviewer` skill ran instead of code-reviewer (no verification-findings.md): read the newest `$SCRATCH/reports/review-*.md` → no findings: "Reviewed (docs) - no open findings"; findings listed: "Reviewed (docs) - findings open"; no report: "Not Verified"
+   - Only docs or *.md changed → the `reviewer` skill ran instead of code-reviewer (no verification-findings.md): read the newest `$SCRATCH/reports/review-*.md` → no findings: "Reviewed (docs) - no open findings"; findings listed: "Reviewed (docs) - findings open"; no report: "Not Verified" — unless REVIEW exempted the change as a tiny docs diff (self-check, HANDOFF `skipped — tiny docs diff`): "Reviewed (docs) - self-check"
    - Determine "Pushed": run `git status -sb`; "Yes (<hash>)" only when the branch is not ahead of origin and the tree is clean
    - Determine "Deployed": never assume; use only output the owner pasted this session from the confirm command in `$PROJ/docs/ki/conventions.md` → Deploy, and only when it shows the pushed commit or version is the deployed one
 
@@ -98,7 +98,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 Marks the newest work-log entry done after checking it really is. Stop at the first failed check, say what is missing and wait.
 
-When a task implements a step, item or bullet of a decision report or the work order, mark that entry done there (date and commit subject) in the same commit; the work order is not a file → the owner marks it. These marks are a docs change: run the review step (REVIEW → `reviewer`) right after step 5 Record, before the archive question.
+When a task implements a step, item or bullet of a decision report or the work order, mark that entry done there (date and commit subject) in the same commit; the work order is not a file → the owner marks it. These marks are a docs change: run the review step (REVIEW → `reviewer`, unless REVIEW exempts it as a tiny docs diff) right after step 5 Record, before the archive question.
 
 1. **Git**: `git status -sb` → clean tree and not ahead of origin. Otherwise list uncommitted or unpushed changes; committing and pushing follow `$PROJ/docs/ki/conventions.md` → Git
 2. **TODOs**: no `[ ]` left in the entry. For each open item ask the owner: done (needs evidence from this session), carry to a new entry, drop (owner's words recorded), or — for work deferred beyond this task — record it in the work order (not a file → the owner records it; the item then drops, his words recorded)

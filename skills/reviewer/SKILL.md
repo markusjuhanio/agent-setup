@@ -2,8 +2,9 @@
 name: reviewer
 description: >-
   Independent subagent review of a change before telling the owner the work is done.
-  Use when only docs or *.md files changed, before HANDOFF (~/agent-setup/workflow.md REVIEW),
-  or when the owner asks. Code and config changes use code-reviewer instead.
+  Use for docs or *.md-only changes when ~/agent-setup/workflow.md REVIEW requires
+  a review (it exempts tiny docs diffs), before HANDOFF, or when the owner asks.
+  Code and config changes use code-reviewer instead.
 ---
 
 # Reviewer

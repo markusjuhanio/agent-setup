@@ -2,7 +2,7 @@
 
 A layer of rules, skills, scripts and hooks that turns a general-purpose AI coding agent ([Devin](https://devin.ai)) into a disciplined engineering partner — in every repository, without copying files into each project.
 
-The agent plans before it codes, shows evidence for every claim, gets an independent review before it says "done", and asks you before anything irreversible. The same setup works in any repo on the machine.
+The agent plans before it codes, shows evidence for every claim, gets an independent review before it says "done" (a tiny docs-only diff gets a self-check instead), and asks you before anything irreversible. The same setup works in any repo on the machine.
 
 ## The problem it solves
 
@@ -44,7 +44,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 - **EVIDENCE** — a claim about the code counts as verified only if the agent read the file or ran the command in this session. Everything else is marked unsure.
 - **CANDOR** — the agent must push back on a bad request or a wrong assumption instead of agreeing.
 - **HALT** — one direct question when a real choice appears; no guessing on anything that matters.
-- **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the change (workflow.md).
+- **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the change; a tiny docs-only diff (~10 lines) gets the agent's own re-read instead (workflow.md).
 - **DELEGATE** — describable chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; hooks make sure a tagged chunk really spawns one.
 - **OWNER-CHAT / HANDOFF** — every message to you is short, plain English, conclusion first (workflow.md).
 
@@ -147,7 +147,7 @@ Finally, onboard each repository: open it in Devin and ask "May agent files be a
 ## Design principles
 
 - **Evidence over confidence.** Unsure is said out loud; nothing is filled in.
-- **Independent review.** The agent that writes the code never marks its own work reviewed — a separate subagent does, and a hook enforces it.
+- **Independent review.** The agent that writes the code never marks its own work reviewed — a separate subagent does, and a hook enforces it. One exception: a tiny docs-only diff (~10 changed lines), which the agent re-reads itself.
 - **The owner keeps the decisions.** Plans, commit messages, server tests and deploys need your approval.
 - **Plain language.** Everything you read — chat, plans, reports — is short, common-word English.
 - **Everything is files.** Rules are markdown, skills are markdown, gates are bash. Auditable, diffable, versioned — no hidden prompt magic.
