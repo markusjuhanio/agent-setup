@@ -53,7 +53,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 
 Every task starts with a mode declaration:
 
-- **Direct** — questions, or changes to docs and comments only. Fast path: answer, local checks, review, handoff.
+- **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
 - **Planned** — any code or config change. The agent writes a plan file first: what changes, why, risks, how you test it. A script validates the plan's structure, an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and only then does it ask "Approve the plan?".
 
 On approval the agent implements, runs its own checks, gets a second independent review (`code-reviewer`, which can run tests), hands you a short list of manual test steps — independent read-only steps may be batched into one message, dependent or risky steps stay one per message — and proposes an exact commit message. You approve the message; it commits. Server-side tests and deploys stay yours.

@@ -14,7 +14,7 @@
 # mode only, ~/agent-setup/projects/<repo name> when it is its own git repo, so
 # KI changes stay gated. In-repo mode the durable docs are tracked in the code
 # repo, so the single scan covers them.
-# lint-rules.sh runs on the Stop/--mark path only, not on tool events.
+# lint-rules.sh runs on --mark and on a Stop with unreviewed files, not on tool events or clean stops.
 # Work-log files, mistakes.md and (in-repo mode) .agents/ are never gated.
 # Usage: review-gate.sh          (hook: reads the hook JSON on stdin)
 #        review-gate.sh --mark   (after a review: clear the touched set)
@@ -169,7 +169,6 @@ case "$EV" in
 esac
 
 # Stop path
-"$HOME/agent-setup/scripts/lint-rules.sh" >&2
 [ "$STOPA" = 1 ] && exit 0
 resolve || exit 0
 PEND=$(pending "$REPO" "$GITDIR")
@@ -179,6 +178,8 @@ if [ "$PROJ_GIT" = 1 ]; then
 }$p2"
 fi
 [ -n "$PEND" ] || exit 0
+
+"$HOME/agent-setup/scripts/lint-rules.sh" >&2
 
 step=reviewer
 while IFS= read -r rel; do

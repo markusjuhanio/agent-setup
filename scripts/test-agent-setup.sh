@@ -250,6 +250,7 @@ run_hook "$ROOT/scripts/review-gate.sh" "$REVIEW_EDIT"
 [ "$CODE" -eq 0 ] || fail "review-gate edit record failed: $OUT"
 run_hook "$ROOT/scripts/review-gate.sh" '{"hook_event_name":"Stop"}'
 [ "$CODE" -eq 0 ] || fail "review-gate Stop failed: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q 'rules ok' || fail "review-gate pending Stop skipped lint: $OUT"
 printf '%s' "$OUT" | grep -q '"decision": "block"' || fail "review-gate did not emit a block: $OUT"
 printf '%s' "$OUT" | grep -q 'unreviewed' || fail "review-gate block reason missing: $OUT"
 run_cmd "$ROOT/scripts/review-gate.sh" --mark
@@ -257,6 +258,7 @@ run_cmd "$ROOT/scripts/review-gate.sh" --mark
 printf '%s' "$OUT" | grep -q 'review recorded' || fail "review-gate --mark output missing: $OUT"
 run_hook "$ROOT/scripts/review-gate.sh" '{"hook_event_name":"Stop"}'
 [ "$CODE" -eq 0 ] || fail "review-gate did not pass after --mark: code $CODE output $OUT"
+[ -z "$OUT" ] || fail "review-gate clean Stop did not skip lint: $OUT"
 unset DEVIN_PROJECT_DIR
 
 printf 'agent-setup tests ok\n'
