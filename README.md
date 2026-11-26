@@ -25,7 +25,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, review checklist, approval pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
-| `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
+| `skills/` | 15 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-high`). |
 | `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-medium`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-1-low`). |
@@ -77,6 +77,7 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 | `create-commit-msg` | Proposes the commit message; nothing else. |
 | `test-me` | Quizzes you on the project so you learn it (`/test`). |
 | `finnish-lang` | Style guide for all Finnish text the agent writes; triggers on "suomeksi" and Finnish docs work. |
+| `model-benchmark` | Benchmarks CLI models on repository questions in 3 rounds with cooldowns (`/model-benchmark`). |
 
 ### 4. Enforcement: hooks and scripts
 
