@@ -143,3 +143,9 @@ Procedure (~/agent-setup/global-rules.md MISTAKE-REPORT): the agent appends one 
 - How caught: owner pushback — "are you sure about the Flash usage?".
 - Where: model recommendation discussion in this session.
 - Fix: when recommending models for a repo, separate measured facts from inference; match model strength to the logged task complexity and present fast-but-weaker choices as a trial, not as a sure default.
+
+## [2026-11-26] nxd
+- Why: the review diff file was written by hand-copying `git diff` output into the write tool instead of redirecting the command output — one context line came out wrong (`perehdytä` typed as `perehdätä`).
+- How caught: the change-review subagent flagged the diff file's context line as not matching the real file (listed under Unverified).
+- Where: scratch report `$SCRATCH/reports/review-prev.diff` (reviewer skill procedure step 1).
+- Fix: generate report/diff files by redirecting command output (`git diff -U5 > file`), never by retyping output into a file.
