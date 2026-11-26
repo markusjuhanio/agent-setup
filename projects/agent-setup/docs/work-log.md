@@ -1,5 +1,49 @@
 # Work Log
 
+## [2026-11-26 13:29] [agent-setup] [main] Fast review profile plan
+
+**Objective & Rationale**: Add a faster review path for small low-risk reviews while keeping the stronger review profile for larger or risky work.
+
+**Implementation Plan Summary**:
+- Plan approved and implemented: `plans/review-fast-profile.md` (Complexity 4/10 → normal pipeline).
+- Add `agents/review-fast.md` on `swe-2-flash-high`; keep `review` on `swe-2-1-medium`.
+- Update `delegate.md`, review skills, plan/scan review wording, spawn gate, tests and README so the agent chooses the profile by scope.
+
+**Walkthrough Summary**:
+- Plan written, `plan ok`, reviewed in 2 rounds (round 2 no findings), owner approved; owner committed `360dad7` during planning (`review` already `swe-2-1-medium`).
+- Implemented in-session: profile files by the parent; tests, README and the two review skills by three worker subagents; gate `review-*` handling, `delegate.md` selection rules, `planned-mode.md` and byte-shorter `scan-infra` edit (17904 → 17885 bytes) by the parent.
+- Linked `review-fast.md` into `~/.config/devin/agents/`; `devin doctor` lists all 4 profiles, 3 checks passed.
+- Change review round 1: 2 low findings — `review-fast` wrongly advertised plan reviews (removed, plan/scan reviews stay `review`-only) and the funding test's spawn title `round helper` was itself reviewish so it could not isolate profile funding (renamed to `P1 helper`).
+- Change review round 2: no findings.
+
+**Evidence**:
+- Verified: plan review reports `reports/plan-review-review-fast-profile.md` and delta `reports/plan-review-review-fast-profile.delta.diff`.
+- Verified: `bash -n`, `scripts/test-agent-setup.sh` → `agent-setup tests ok`, `lint-rules.sh` → `rules ok`, `git diff --check` clean this session.
+- Verified: change review round 2 no findings — `reports/verification-findings.md` this session.
+- Verified: `devin doctor` — `4 profile(s) loaded: review, review-fast, scout, worker`, `3 passed, 0 warning(s), 0 failure(s)`; symlink confirmed with `ls -l` this session.
+- Unverified: whether a running Devin session can spawn `review-fast` without restart — `devin doctor` proves the file loads, not the live profile list.
+
+**Execution Rules**: implement per the approved plan; keep the `scan-infra/SKILL.md` edit net-neutral or shorter; commit only after owner approval.
+
+**Current Status / TODOs**:
+- [x] Plan written, checked, reviewed and approved
+- [x] Implement `review-fast`, model/rule/gate/test/doc updates
+- [x] Link `agents/review-fast.md` into `~/.config/devin/agents/` and run `devin doctor`
+- [x] Local checks and change review (2 rounds, round 2 no findings)
+- [ ] Commit and push after owner approval
+
+**Blockers**: None
+
+**Files Modified**: `agents/review-fast.md` (new), `agents/review.md`, `delegate.md`, `planned-mode.md`, `scripts/delegate-spawn-gate.sh`, `scripts/test-agent-setup.sh`, `skills/reviewer/SKILL.md`, `skills/scan-infra/SKILL.md`, `skills/verify-changes/SKILL.md`, `README.md`, `projects/agent-setup/docs/work-log.md`; outside repo: `~/.config/devin/agents/review-fast.md` symlink; scratch: `plans/review-fast-profile.md`, `plans/review-fast-profile.prev.md`, `reports/plan-review-review-fast-profile*`, `reports/verification-findings.md`, `reports/verification-prev.diff`
+**Plan**: `plans/review-fast-profile.md`
+**Git Context**: `360dad7` switch agent models (owner commit during planning)
+**Cycle**: Started 2026-11-26 12:39; Finished -; Plan rounds 2; Change rounds 2; Owner steps 0/0
+
+**Verification Status**: Verified - No Issues
+**Pushed**: No
+**Deployed**: Not needed
+**Status**: In progress
+
 ## [2026-11-26 10:49] [agent-setup] [main] Delegate spawn-title fix
 
 **Objective & Rationale**: Two repeated mistakes showed rewritten subagent titles can miss the delegate gate until todo completion. Tighten the gate so bad titles fail at spawn time.

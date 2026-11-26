@@ -12,9 +12,10 @@
 #              dropping filler words (task, chunk, job, work, item, phase,
 #              part, step — and the scout/worker profile names) — a title's
 #              extra filler word no longer breaks the match;
-#              a `review`-profile or resumed spawn (tool_input.resume — only
-#              review rounds resume, SUBAGENT-REVIEW) also matches items
-#              containing review|verif|round; so does any spawn whose title
+#              a `review`/`review-*`-profile or resumed spawn
+#              (tool_input.resume — only review rounds resume,
+#              SUBAGENT-REVIEW) also matches items containing
+#              review|verif|round; so does any spawn whose title
 #              is itself reviewish (the worker-profile review fallback).
 #              `used` = consumed by a completed item, so one spawn covers one item.
 #              `extra:`-titled spawns are not recorded at all.
@@ -61,6 +62,9 @@
 #   item — or the stop blocks once per turn (stop_hook_active lets the next
 #   stop through, same as review-gate.sh). Escape: spawn the chunks or retag
 #   self:.
+# - `review` and any `review-*` profile (review-fast) count as review
+#   spawns everywhere `review` did: PreToolUse exemption, reviewish-item
+#   funding, spawn recording.
 # Registered in ~/.config/devin/config.json → hooks (canonical:
 # ~/agent-setup/config/hooks.json via sync-devin-config.sh): PreToolUse on
 # todo_write + run_subagent, PostToolUse on todo_write + run_subagent +
@@ -160,6 +164,9 @@ FILLER = {stem(w) for w in
 def ws(s):   # stemmed, filler-free word set of a title or item text
     return {stem(w) for w in norm(s).split()} - FILLER
 
+def is_review_profile(p):
+    return p == "review" or str(p).startswith("review-")
+
 def spawn_matches(sp, content):
     if sp.get("legacy"):
         return True   # migrated count-record: funded under the old budget rules
@@ -168,7 +175,7 @@ def spawn_matches(sp, content):
         return True
     if not reviewish(content):
         return False
-    return (sp.get("profile") == "review" or sp.get("resume")
+    return (is_review_profile(sp.get("profile")) or sp.get("resume")
             or reviewish(sp.get("title")))
 
 def any_match(st, content):
@@ -215,9 +222,9 @@ if event == "PreToolUse" and tool == "run_subagent":
     # helper work `extra:`. Blocked here,
     # where the title can still be fixed, instead of surfacing an unfunded
     # item at completion or Stop. `extra:` titles are untracked helper
-    # spawns; review-profile and resumed spawns are exempt so the review
-    # flow cannot deadlock (PostToolUse still records them for review
-    # chunks).
+    # spawns; review-profile (`review`, `review-*`) and resumed spawns are
+    # exempt so the review flow cannot deadlock (PostToolUse still records
+    # them for review chunks).
     st = load()
     pending = [i["content"] for i in st.get("delegate", [])
                if str(i.get("status", "pending")).lower() != "completed"]
@@ -227,7 +234,8 @@ if event == "PreToolUse" and tool == "run_subagent":
     title = ti.get("title") or ""
     if (unfunded and title
             and not re.match(r"^\s*extra\s*:", title, re.I)
-            and ti.get("profile") != "review" and not ti.get("resume")):
+            and not is_review_profile(ti.get("profile"))
+            and not ti.get("resume")):
         sp = {"title": title, "profile": ti.get("profile") or "",
               "resume": bool(ti.get("resume"))}
         if not any(spawn_matches(sp, c) for c in pending):

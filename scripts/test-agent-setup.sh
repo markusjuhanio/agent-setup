@@ -203,6 +203,27 @@ REVW_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"r
 run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVW_SPAWN"
 [ "$CODE" -eq 0 ] || fail "delegate-title worker review fallback blocked: code $CODE output $OUT"
 
+# delegate-spawn-gate.sh: a review-fast spawn passes with an unfunded non-review item pending
+SID=delegate-title-review-fast
+REVF_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: non-review implementation chunk","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVF_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title review-fast todo setup failed: $OUT"
+REVF_SPAWN='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"run_subagent","tool_input":{"title":"small diff check","profile":"review-fast"}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$REVF_SPAWN"
+[ "$CODE" -eq 0 ] || fail "delegate-title review-fast spawn blocked: code $CODE output $OUT"
+
+# delegate-spawn-gate.sh: a review-fast PostToolUse spawn funds a pending reviewish item
+SID=delegate-title-review-fast-fund
+RFF_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: verify the restore output","status":"pending"}]},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RFF_TODOS"
+[ "$CODE" -eq 0 ] || fail "delegate-title review-fast-fund todo setup failed: $OUT"
+RFF_SPAWN='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"run_subagent","tool_input":{"title":"P1 helper","profile":"review-fast"},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RFF_SPAWN"
+[ "$CODE" -eq 0 ] || fail "delegate-title review-fast-fund spawn record failed: code $CODE output $OUT"
+RFF_DONE='{"session_id":"'$SID'","hook_event_name":"PreToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: verify the restore output","status":"completed"}]}}'
+run_hook "$ROOT/scripts/delegate-spawn-gate.sh" "$RFF_DONE"
+[ "$CODE" -eq 0 ] || fail "delegate-title review-fast-fund spawn did not fund the item: code $CODE output $OUT"
+
 # delegate-spawn-gate.sh: a split part for a funded item passes while another item is unfunded
 SID=delegate-title-suffix
 SUF_TODOS='{"session_id":"'$SID'","hook_event_name":"PostToolUse","tool_name":"todo_write","tool_input":{"todos":[{"content":"delegate: port the auth module","status":"pending"},{"content":"delegate: scan the scripts for dead code","status":"pending"}]},"tool_response":{"success":true}}'

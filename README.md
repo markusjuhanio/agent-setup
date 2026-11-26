@@ -26,9 +26,10 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
-| `agents/review.md` | Profile for the independent review subagent (pins `swe-2-high`). |
-| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-medium`). |
-| `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-flash-medium`). |
+| `agents/review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-medium`). |
+| `agents/review-fast.md` | Profile for fast reviews of small low-risk changes (pins `swe-2-flash-high`). |
+| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-1-low`). |
+| `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-1-low`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
 | `config/` | Canonical Devin hooks block, merged into `~/.config/devin/config.json` by `scripts/sync-devin-config.sh`. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |

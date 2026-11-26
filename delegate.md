@@ -17,6 +17,14 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 - Never more than 5 subagents running at the same time — count the ones still running; at 5, wait for one to finish before spawning the next.
 - Coupled core work and work that needs owner answers or mid-work decisions stays with the main agent.
 
+## Review profile — `review` or `review-fast`
+
+Change reviews pick a profile before spawning. Plan reviews (PLAN-REVIEW) and scan reviews always use `review`.
+
+- `review-fast` (`swe-2-flash-high`) — only when ALL hold: the diff touches at most 3 files; no changed file is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; the diff is small (about 200 changed lines or fewer). Any doubt → `review`.
+- `review` (`swe-2-1-medium`) — everything else: bigger diffs, code that runs commands or touches data, and every review not clearly small and low-risk.
+- `review-fast` unknown to the session (profile list not yet reloaded) → use `review`, not a weaker fallback.
+
 ## SUBAGENT-REVIEW — spawn rules for review subagents (plan reviews, change reviews, scan reviews)
 
 - One subagent in the background, one at a time. Title `<task> round N` (e.g. `P1 round 2`), never "Plan review #N"/"Change review #N" — the return line already carries that label and the UI prints title and return on one line.
