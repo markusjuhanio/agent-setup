@@ -68,7 +68,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
      - If Critical or High severity issues found: set to "Verified - Issues Found"
      - If only Medium/Low/Style issues or no issues: set to "Verified - No Issues"
      - If no verification was relevant (e.g., no code changes): set to "N/A"
-   - Only docs or *.md changed → the `reviewer` skill ran instead of verify-changes (no verification-findings.md): read the newest `$SCRATCH/reports/review-*.md` → no findings: "Reviewed (docs) - no open findings"; findings listed: "Reviewed (docs) - findings open"; no report: "Not Verified"
+   - Only docs or *.md changed → the `reviewer` skill ran instead of code-reviewer (no verification-findings.md): read the newest `$SCRATCH/reports/review-*.md` → no findings: "Reviewed (docs) - no open findings"; findings listed: "Reviewed (docs) - findings open"; no report: "Not Verified"
    - Determine "Pushed": run `git status -sb`; "Yes (<hash>)" only when the branch is not ahead of origin and the tree is clean
    - Determine "Deployed": never assume; use only output the owner pasted this session from the confirm command in `$PROJ/docs/ki/conventions.md` → Deploy, and only when it shows the pushed commit or version is the deployed one
 

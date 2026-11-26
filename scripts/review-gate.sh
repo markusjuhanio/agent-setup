@@ -182,7 +182,7 @@ fi
 
 step=reviewer
 while IFS= read -r rel; do
-  case "$rel" in docs/*|*.md) ;; *) step=verify-changes ;; esac
+  case "$rel" in docs/*|*.md) ;; *) step=code-reviewer ;; esac
 done <<EOF
 $PEND
 EOF

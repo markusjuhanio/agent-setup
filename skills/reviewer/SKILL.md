@@ -3,7 +3,7 @@ name: reviewer
 description: >-
   Independent subagent review of a change before telling the owner the work is done.
   Use when only docs or *.md files changed, before HANDOFF (~/agent-setup/workflow.md REVIEW),
-  or when the owner asks. Code and config changes use verify-changes instead.
+  or when the owner asks. Code and config changes use code-reviewer instead.
 ---
 
 # Reviewer

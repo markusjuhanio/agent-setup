@@ -19,10 +19,10 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 
 ## Review profile — `review` or `review-fast`
 
-Change reviews pick a profile before spawning. Plan reviews (PLAN-REVIEW) and scan reviews always use `review`.
+Change reviews pick a profile before spawning. Scan reviews always use `review`. Plan reviews (PLAN-REVIEW) use `review-fast` only when ALL hold: the plan's Complexity is 5 or lower (1-3 plans skip the review anyway); its "Files to change" lists at most 3 files; none is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; every "Test it yourself" step is read-only or local. Any doubt → `review`.
 
-- `review-fast` (`swe-2-flash-high`) — only when ALL hold: the diff touches at most 3 files; no changed file is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; the diff is small (about 200 changed lines or fewer). Any doubt → `review`.
-- `review` (`swe-2-1-medium`) — everything else: bigger diffs, code that runs commands or touches data, and every review not clearly small and low-risk.
+- `review-fast` (`swe-2-1-low`) — change reviews: only when ALL hold: the diff touches at most 3 files; no changed file is a script, hook or config that runs commands; nothing touches secrets, permissions, auth, or data deletion/migration; the diff is small (about 200 changed lines or fewer). Plan reviews: the conditions above. Any doubt → `review`.
+- `review` (`swe-2-1-high`) — everything else: bigger diffs, code that runs commands or touches data, and every review not clearly small and low-risk.
 - `review-fast` unknown to the session (profile list not yet reloaded) → use `review`, not a weaker fallback.
 
 ## SUBAGENT-REVIEW — spawn rules for review subagents (plan reviews, change reviews, scan reviews)

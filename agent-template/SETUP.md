@@ -106,7 +106,7 @@ Then ask the agent to make a file itself:
 Create a file called hooktest.txt with the word test in it.
 ```
 
-Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`verify-changes` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
+Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`code-reviewer` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
 
 **7. The todo gate**
 
@@ -123,7 +123,7 @@ Expected: completing the item is blocked with a "needs a spawned subagent" reaso
 **9. The full chain**
 
 When the test 5 change is done, check that:
-- the code change is checked by `verify-changes` in a subagent (the subagent run shows in the chat)
+- the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal
 - `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file (once its "Test it yourself" results are confirmed)

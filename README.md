@@ -26,8 +26,8 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
-| `agents/review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-medium`). |
-| `agents/review-fast.md` | Profile for fast reviews of small low-risk changes (pins `swe-2-flash-high`). |
+| `agents/review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-high`). |
+| `agents/review-fast.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-low`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-1-low`). |
 | `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-1-low`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
@@ -56,7 +56,7 @@ Every task starts with a mode declaration:
 - **Direct** — questions, or changes to docs and comments only. Fast path: answer, local checks, review, handoff.
 - **Planned** — any code or config change. The agent writes a plan file first: what changes, why, risks, how you test it. A script validates the plan's structure, an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and only then does it ask "Approve the plan?".
 
-On approval the agent implements, runs its own checks, gets a second independent review (`verify-changes`, which can run tests), hands you a short list of manual test steps — independent read-only steps may be batched into one message, dependent or risky steps stay one per message — and proposes an exact commit message. You approve the message; it commits. Server-side tests and deploys stay yours.
+On approval the agent implements, runs its own checks, gets a second independent review (`code-reviewer`, which can run tests), hands you a short list of manual test steps — independent read-only steps may be batched into one message, dependent or risky steps stay one per message — and proposes an exact commit message. You approve the message; it commits. Server-side tests and deploys stay yours.
 
 ### 3. Skills
 
@@ -64,7 +64,7 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 
 | Skill | What it does |
 |---|---|
-| `verify-changes` | Independent subagent reviews a code change and runs the tests. |
+| `code-reviewer` | Independent subagent reviews a code change and runs the tests. |
 | `reviewer` | Same, for docs-only changes. |
 | `save-progress` | Writes session state into the project work log; finalizes finished tasks. |
 | `resume-task` | Rebuilds context for a task from the work log. |
@@ -105,7 +105,7 @@ The work log is the session-to-session memory: objective, plan summary, evidence
 ```
 request → plan file → check-plan.sh → plan review (subagent)
         → "Approve the plan?" → you approve
-        → implement → local checks → verify-changes (subagent)
+        → implement → local checks → code-reviewer (subagent)
         → your manual tests → commit (approved message) → push
         → after-push tests → finalize (work log + archive)
 ```

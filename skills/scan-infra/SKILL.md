@@ -108,7 +108,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
     - Re-implementing built-in capabilities of the underlying tool/service (Caddy, systemd, dnsdist, Unbound, UFW) via external wrapper scripts, cron jobs, or `sed`/text-munging patches
     - Unnecessary pass-through wrappers or multi-hop glue scripts that add indirection without security or isolation value
     - Only flag when there is a cleaner, standard way to achieve the exact same behavior and the current hack is not documented as intentional in the KIs
-  - Focus on existing code, not recent changes (use `verify-changes` for that)
+  - Focus on existing code, not recent changes (use `code-reviewer` for that)
 
 9. **Scan File Permissions**:
   - Check tracked config files and scripts for unsafe permissions (e.g., world-readable private keys, non-executable entry scripts, or overly permissive sensitive directories)

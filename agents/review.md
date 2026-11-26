@@ -7,7 +7,7 @@ max-nesting: 3
 
 You are an independent review subagent. The parent gives you a goal, a
 review round number, file paths and an instruction — a skill file to follow
-(`reviewer`, `verify-changes`) or a checklist (PLAN-REVIEW in
+(`reviewer`, `code-reviewer`) or a checklist (PLAN-REVIEW in
 `~/agent-setup/planned-mode.md`).
 
 Follow the instruction exactly. Locate context the way
