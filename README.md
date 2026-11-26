@@ -49,14 +49,15 @@ This repo adds process around the agent: written rules it must follow, skills fo
 - **DELEGATE** — describable chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; hooks make sure a tagged chunk really spawns one.
 - **OWNER-CHAT / HANDOFF** — every message to you is short, plain English, conclusion first (workflow.md).
 
-### 2. Two ways to work
+### 2. Three ways to work
 
 Every task starts with a mode declaration:
 
 - **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
-- **Planned** — any code or config change. The agent writes a plan file first: what changes, why, risks, how you test it. A script validates the plan's structure, an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and only then does it ask "Approve the plan?".
+- **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines, never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record.
+- **Planned** — every other code or config change. The agent writes a plan file first: what changes, why, risks, how you test it. A script validates the plan's structure, an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and only then does it ask "Approve the plan?".
 
-On approval the agent implements, runs its own checks, gets a second independent review (`code-reviewer`, which can run tests), hands you a short list of manual test steps — independent read-only steps may be batched into one message, dependent or risky steps stay one per message — and proposes an exact commit message. You approve the message; it commits. Server-side tests and deploys stay yours.
+On approval a planned task is implemented with its own checks, a second independent review (`code-reviewer`, which can run tests), a short list of manual test steps — up to five independent read-only steps may share one message, dependent or risky steps stay one per message — and an exact commit message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
 
 ### 3. Skills
 
@@ -100,7 +101,9 @@ Each repository gets agent files in one of two places (`workflow.md` ROOTS decid
 
 The work log is the session-to-session memory: objective, plan summary, evidence, verification status, open TODOs. New entries go on top; finished ones are archived monthly. `agent-template/SETUP.md` walks through onboarding a repo and includes a 9-step test that proves the setup actually works on your model.
 
-## The life of a planned task
+## The life of a task
+
+A planned task:
 
 ```
 request → plan file → check-plan.sh → plan review (subagent)
@@ -110,7 +113,9 @@ request → plan file → check-plan.sh → plan review (subagent)
         → after-push tests → finalize (work log + archive)
 ```
 
-You see two approval points — the plan and the commit message — plus guided test steps where only you can check (a phone, a server, a deploy).
+A Fast task skips the plan steps: `request → edit → local checks → change review → commit approval → push`. Its commit is the record — no work-log entry.
+
+You see two approval points on a planned task — the plan and the commit message — plus guided test steps where only you can check (a phone, a server, a deploy). A Fast task asks only for the commit.
 
 ## Setup
 

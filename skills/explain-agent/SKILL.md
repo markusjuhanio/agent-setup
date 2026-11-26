@@ -13,7 +13,7 @@ Read first: `~/agent-setup/global-rules.md`, `~/agent-setup/workflow.md`, `~/age
 Chat output, plain language per OWNER-CHAT, max ~35 lines:
 - the problem it solves
 - the parts and what each does (one line each)
-- the life of a Planned task as a line of arrows; how Direct differs
+- the life of a Planned task as a line of arrows; how Direct and Fast differ
 - what the owner sees and decides
 - the safety rails and what enforces each
 - which model is used for what, per the files read — none states it → "unknown"

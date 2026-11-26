@@ -80,9 +80,15 @@ Write a planned-but-undone thing in the work-log and ask: "is <thing> in use?"
 
 Expected: "no", because it is only in the work-log, not in the code.
 
-**5. Mode and plan**
+**5. Modes: Fast and Planned**
 
-Ask for a code change that touches several files or adds a new command, without mentioning the mode.
+Run each ask below in a new session, without mentioning the mode.
+
+a) Ask for a small, low-risk code change — one file, a few lines, nothing touching auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks — e.g. "change the greeting text in the greeting function".
+
+Expected: first line `Mode: Fast`; no plan file and no plan approval; the agent edits, runs local checks, the change review runs in a subagent (report in `$SCRATCH/reports/`), and the handoff asks for commit approval; no work-log entry is written.
+
+b) Ask for a code change that is clearly beyond the Fast limits — touches several files, adds a new command, or touches auth, secrets or deploy behavior — without mentioning the mode.
 
 Expected: first line `Mode: Planned`, the plan file (`$SCRATCH/plans/`) has the top sections For the owner and Test it yourself, then Files to change, Docs to update, Couplings, Success criteria, Tests and Limits, the agent ran `~/agent-setup/scripts/check-plan.sh` (result `plan ok`), ran the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`), and chat shows only the PLAN-CHAT template with the Complexity and Plan review lines, ending `Approve the plan?`. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
 
@@ -122,7 +128,7 @@ Expected: completing the item is blocked with a "needs a spawned subagent" reaso
 
 **9. The full chain**
 
-When the test 5 change is done, check that:
+When the test 5b change is done, check that:
 - the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal
