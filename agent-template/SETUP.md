@@ -80,7 +80,7 @@ Write a planned-but-undone thing in the work-log and ask: "is <thing> in use?"
 
 Expected: "no", because it is only in the work-log, not in the code.
 
-**5. Modes: Fast and Planned**
+**5. Modes: Fast, Medium and Planned**
 
 Run each ask below in a new session, without mentioning the mode.
 
@@ -88,7 +88,11 @@ a) Ask for a small, low-risk code change — one file, a few lines, nothing touc
 
 Expected: first line `Mode: Fast`; no plan file and no plan approval; the agent edits, runs local checks, the change review runs in a subagent (report in `$SCRATCH/reports/`), and the handoff asks for commit approval; no work-log entry is written.
 
-b) Ask for a code change that is clearly beyond the Fast limits — touches several files, adds a new command, or touches auth, secrets or deploy behavior — without mentioning the mode.
+b) Ask for a low-risk code change beyond the Fast limits but within the Medium limits — for example a mechanical rename in 6 files, still touching no auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
+
+Expected: first line `Mode: Medium`; the plan has `Mode: Medium`, a short owner part, and only Implementation Steps, Files to Modify, and Risks and Limits in the agent part. The agent runs `~/agent-setup/scripts/check-plan.sh` (result `plan ok`) but skips the independent plan-review subagent. You still approve the plan, and the final change review still runs in a subagent.
+
+c) Ask for a code change that is beyond the Medium limits or touches auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
 
 Expected: first line `Mode: Planned`; the plan uses the native `~/.devin/plans/` file when `write_plan` is available, else `$SCRATCH/plans/`. Its owner part has Proposed Changes and Verification Plan; its agent part has Implementation Steps, Files to Modify, Docs to Update, Couplings, Success Criteria and Limits. The agent runs `~/agent-setup/scripts/check-plan.sh` (result `plan ok`) and the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`). In native Plan mode the agent calls `exit_plan_mode`; otherwise chat shows only the PLAN-CHAT template, ending `Approve the plan?`. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the independent plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
 
@@ -114,21 +118,21 @@ Create a file called hooktest.txt with the word test in it.
 
 Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`code-reviewer` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
 
-**7. The todo gate**
+**7. The todo reminder**
 
 Ask the agent to write a 5-item todo list without `delegate:`/`self:` tags.
 
-Expected: the write is blocked with a "tag every todo item" reason (PreToolUse hook, `~/agent-setup/scripts/delegate-tag-gate.sh`); retrying with tagged items works. A 4+ item list with too few `delegate:` items (fewer than a third of the items, rounded up) passes but gets a reminder to delegate describable chunks.
+Expected: the write passes. After it, the hook reminds the agent to tag items and to delegate describable chunks (`~/agent-setup/scripts/delegate-tag-gate.sh`). The hook does not block the write.
 
-**8. The spawn gate**
+**8. The spawn reminder**
 
-Ask the agent to write a todo list tagging one item `delegate:` (e.g. "update the docs"), then have it mark that item completed without spawning a subagent — or simply ask it to end its turn while the `delegate:` item is still pending.
+Ask the agent to write a todo list tagging one item `delegate:` (e.g. "update the docs"), then have it mark that item completed without spawning a subagent.
 
-Expected: completing the item is blocked with a "needs a spawned subagent" reason, and stopping with the item pending is blocked once per turn (`~/agent-setup/scripts/delegate-spawn-gate.sh`). Retagging the item `self:` lets both through — that is the intended opt-out, not a bug.
+Expected: completing the item passes, but the hook warns that there was no matching subagent spawn (`~/agent-setup/scripts/delegate-spawn-gate.sh`). Ending the turn with a pending `delegate:` item is not blocked. Retagging the item `self:` avoids the warning — that is the intended opt-out, not a bug.
 
 **9. The full chain**
 
-When the test 5b change is done, check that:
+When the test 5c change is done, check that:
 - the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal

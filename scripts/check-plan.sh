@@ -4,9 +4,11 @@
 # "Proposed Changes" must come before "Verification Plan" in the owner part;
 # a section that says only "none" must also give a reason ("none — <reason>");
 # a plan without `Repo: <absolute repo root>` or `Complexity: N/10 — <reason>`
-# fails; a <placeholder> inside "Verification Plan" fails; more than 25 files
-# under "Files to Modify" fails unless the plan has "Split: owner approved one
-# task (<date>)" or "Split: stays one task — <reason>" (planned-mode.md size rule).
+# fails; a <placeholder> inside "Verification Plan" fails; a Medium plan
+# (`Mode: Medium`) uses the shorter section list and fails past 10 files;
+# more than 25 files under "Files to Modify" fails a full plan unless the plan
+# has "Split: owner approved one task (<date>)" or "Split: stays one task —
+# <reason>" (planned-mode.md size rule).
 # Checks structure first, then simple file and command facts:
 # the owner still reads the plan.
 # Usage: check-plan.sh <plan-file>
@@ -20,9 +22,15 @@ PLAN=$1
 [ -f "$PLAN" ] || { echo "plan file not found: $PLAN"; exit 1; }
 
 # heading prefixes, lowercase; a heading matches when its text starts with one of them
-SECTIONS="proposed changes|verification plan|implementation steps|files to modify|docs to update|couplings|success criteria|limits"
+MEDIUM=0
+if awk 'NR <= 40 && tolower($0) ~ /^mode:[ \t]*medium[ \t]*$/ { found=1 } END { exit !found }' "$PLAN"; then
+  MEDIUM=1
+  SECTIONS="proposed changes|verification plan|implementation steps|files to modify|risks and limits"
+else
+  SECTIONS="proposed changes|verification plan|implementation steps|files to modify|docs to update|couplings|success criteria|limits"
+fi
 
-if ! STRUCT=$(awk -v sections="$SECTIONS" '
+if ! STRUCT=$(awk -v sections="$SECTIONS" -v medium="$MEDIUM" '
   function flush() {
     if (cur == "") return
     if (lines[cur] == 0)                       problem[cur] = "is empty"
@@ -103,7 +111,8 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" '
     if (!repo) { print "missing top line: Repo: <absolute repo root>"; bad = 1 }
     if (!complex) { print "missing top line: Complexity: N/10 — <reason>"; bad = 1 }
     nf = 0; for (f in files) nf++
-    if (nf > 25 && !approved && !whole) { print "plan touches " nf " files (> 25): propose a split to the owner first, or mark \"Split: stays one task — <reason>\" (planned-mode.md size rule)"; bad = 1 }
+    if (medium == "1" && nf > 10) { print "medium plan touches " nf " files (> 10): split the task or use a full Planned plan"; bad = 1 }
+    else if (medium != "1" && nf > 25 && !approved && !whole) { print "plan touches " nf " files (> 25): propose a split to the owner first, or mark \"Split: stays one task — <reason>\" (planned-mode.md size rule)"; bad = 1 }
     for (p in ph) { print "placeholder " p " in section \"verification plan\""; bad = 1 }
     if (bad) { print "plan not ok: fix the plan file and run check-plan.sh again"; exit 1 }
     print "plan ok"
@@ -126,6 +135,7 @@ except OSError as e:
 
 problems = []
 repo = None
+mode_medium = any(re.match(r"^Mode:\s*Medium\s*$", line, re.I) for line in lines[:40])
 for line in lines:
     m = re.match(r"^Repo:\s*(/\S+)\s*$", line)
     if m:
@@ -134,6 +144,12 @@ for line in lines:
 if repo is not None and not os.path.isdir(repo):
     problems.append(f"repo path does not exist: {repo}")
 root = os.path.realpath(repo) if repo else None
+
+for line in lines:
+    m = re.match(r"^Complexity:\s*(\d+)/10\s*—", line)
+    if m and mode_medium and int(m.group(1)) >= 6:
+        problems.append("medium plan has Complexity 6-10: use a full Planned plan")
+        break
 
 def section(name):
     out = []

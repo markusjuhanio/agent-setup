@@ -1,14 +1,16 @@
-# Planned mode — the parts of `~/agent-setup/workflow.md` that apply only to planned tasks
+# Planned and Medium modes — the parts of `~/agent-setup/workflow.md` that apply only to tasks with a plan
 
-- Planned: every code or config change that does not fit Fast — the limits and exclusions in `~/agent-setup/workflow.md` MODES; the owner can also force it by writing "plan".
-  - Size first: past ~5 commands or ~25 files the count is a signal, not a trigger — split into separate tasks (each its own plan, review and commit) when parts ship, test or roll back independently, or one change review can't cover the diff; ask the owner before planning. A cohesive change stays one plan — the plan says why in a `Split: stays one task — <reason>` line. An approved split is recorded in the work order (not a file → one open `[ ]` item per remaining task in the newest work-log entry): the tasks in order, plus the reasons and constraints that hold across them (what must move together, what may not be deployed in between). Each later plan in the series reads them first and follows them; a plan that must break one asks the owner.
+- Planned: every code or config change that does not fit Fast or Medium — the limits and exclusions in `~/agent-setup/workflow.md` MODES; the owner can also force it by writing "plan".
+- Medium: a low-risk code or config change that does not fit Fast but fits the Medium limits in `~/agent-setup/workflow.md` MODES; the owner can also force it by writing "medium". Medium uses the short plan format below and skips the independent plan-review subagent.
+- Shared rules for Planned and Medium:
+  - Size first: past ~5 commands or ~25 files the count is a signal, not a trigger — split into separate tasks (each its own plan, review and commit) when parts ship, test or roll back independently, or one change review can't cover the diff; ask the owner before planning. A cohesive change stays one plan — the plan says why in a `Split: stays one task — <reason>` line. An approved split is recorded in the work order (not a file → one open `[ ]` item per remaining task in the newest work-log entry): the tasks in order, plus the reasons and constraints that hold across them (what must move together, what may not be deployed in between). Each later plan in the series reads them first and follows them; a plan that must break one asks the owner. A Medium plan also has a hard limit of 10 files.
   - Native plan file: when the `write_plan` tool is available, use it from the first draft and keep updating the same file; never keep a second copy. This is the Devin-native plan under `~/.devin/plans/`. When `write_plan` is not available, write the same Markdown to `$SCRATCH/plans/<slug>.md` instead. The native path is outside the repo, so Finalize leaves it alone; a fallback file inside `$SCRATCH/plans/` follows the normal scratch cleanup.
-  - Native approval: when `exit_plan_mode` is available, use it only after `check-plan.sh` passes and the plan review is done. Do not ask "Approve the plan?" in chat first. The owner can review, edit or comment in the native plan view; the approved file content returned by the tool is the source of truth. When `exit_plan_mode` is not available, use the PLAN-CHAT fallback below.
-  - Header: every plan carries a `Repo: <absolute path of the repo root>` line under the summary; paths in "Files to Modify" and "Docs to Update" are absolute.
-  - Complexity: every ready plan has a `Complexity: N/10 — <plain-English reason>` line near the top; the score covers execution risk and review risk, not effort alone. Guide: 1-3 isolated, low-risk change; 4-7 several modules, callers or moderate risk; 8-10 architecture, migration, broad coupling or high ambiguity. Scores 1-3 skip the independent plan-review subagent — the agent runs the PLAN-REVIEW checklist itself, and the change review stays the only independent check. Scores 4-10 keep the independent plan review. The score controls review depth, not the session: after approval implementation continues in the session or environment the owner chose, unless the owner asks for a fresh session. Work that grows past 3 mid-implementation → stop and tell the owner.
-  - Context first: todo_write the gather first — survey chunks `delegate:`, the parent's citation reads `self:` (DELEGATE; the gates engage only once a list exists) — then gather per SEARCH — `code_search`/grep locate the files and KI sections the task touches, read those sections; plan claims cite what was read (file:line). A describable survey chunk (find every X, map module Y) goes to a subagent per DELEGATE — the parent keeps the reads its claims cite.
+  - Native approval: when `exit_plan_mode` is available, use it only after `check-plan.sh` passes and any required plan review is done. Do not ask "Approve the plan?" in chat first. The owner can review, edit or comment in the native plan view; the approved file content returned by the tool is the source of truth. When `exit_plan_mode` is not available, use the PLAN-CHAT fallback below.
+  - Header: every plan carries a `Repo: <absolute path of the repo root>` line under the summary; a Medium plan also carries `Mode: Medium`. Paths in "Files to Modify" and "Docs to Update" are absolute.
+  - Complexity: every ready plan has a `Complexity: N/10 — <plain-English reason>` line near the top; the score covers execution risk and review risk, not effort alone. Guide: 1-3 isolated, low-risk change; 4-7 several modules, callers or moderate risk; 8-10 architecture, migration, broad coupling or high ambiguity. Planned scores 1-3 and every Medium plan skip the independent plan-review subagent — the agent runs the PLAN-REVIEW checklist itself, and the change review stays the only independent check. Planned scores 4-10 keep the independent plan review. A Medium plan scoring 6-10 becomes Planned before approval. The score controls review depth, not the session: after approval implementation continues in the session or environment the owner chose, unless the owner asks for a fresh session. Work that grows past its mode mid-implementation → stop and tell the owner.
+  - Context first: todo_write the gather first — survey chunks `delegate:`, the parent's citation reads `self:` (DELEGATE; the hook reminders engage only after a list exists) — then gather per SEARCH — `code_search`/grep locate the files and KI sections the task touches, read those sections; plan claims cite what was read (file:line). A describable survey chunk (find every X, map module Y) goes to a subagent per DELEGATE — the parent keeps the reads its claims cite.
 
-## Plan format
+## Planned plan format
 
 Use this order. The owner part ends at the horizontal rule; keep it short and easy to scan. The agent part starts after the rule and carries the implementation detail.
 
@@ -77,18 +79,67 @@ Use this order. The owner part ends at the horizontal rule; keep it short and ea
 - Only when continuing prior work: objective, done before, pending, unverified, blockers, verification notes.
 ```
 
+## Medium plan format
+
+Use this shorter order. It keeps owner approval and test planning, but leaves out the full plan's separate docs, coupling and success sections. A docs file that changes is listed under "Files to Modify". A Medium plan must include the top line `Mode: Medium` near `Repo:` and `Complexity:`.
+
+```markdown
+## User Review Required
+
+- Only questions, breaking changes, trade-offs or risks the owner must weigh.
+- Omit this whole section when there are none.
+
+## Proposed Changes
+
+- 2–5 short bullets: what changes, why, and the owner-visible risk or rollback.
+
+## Verification Plan
+
+### Automated Tests
+
+- Exact commands the agent will run.
+- Say which tests are existing and which are new.
+
+### Manual Verification
+
+- Owner tests after implementation, in order; only tests the agent cannot run itself.
+- Each step: what it checks + where (Mac or server), one command in a code block, expected result.
+- Mark each step `before commit` or `after push`; a read-only step that does not depend on another step may also be marked `independent`.
+- None → `Nothing to test: <reason>`.
+
+---
+
+## Agent Implementation Details
+
+### Implementation Steps
+
+1. Ordered implementation steps for the agent.
+
+### Files to Modify
+
+**area or component**
+
+- [MODIFY] [file basename](file:///absolute/path) — what changes
+- [NEW] [file basename](file:///absolute/path) — what it adds
+- [DELETE] [file basename](file:///absolute/path) — why it is removed
+
+### Risks and Limits
+
+- Main implementation risks, what the change will not cover, and the rollback or escape path.
+```
+
 Format rules:
 
 - "Files to Modify" groups files by area with a bold label. Each file line has the exact shape `- [TAG] [basename](file:///absolute/path) — change`, tagged `[NEW]`, `[MODIFY]` or `[DELETE]`; a `[NEW]` line that intentionally creates a missing parent ends with `(create parent)`. Encode spaces in the file URL as `%20`.
-- Docs to update: grep the KIs and owner docs for every name the change touches — commands, scripts, files, settings, warnings — and list each file with a hit as "update" or "no change: <reason>".
+- Docs to update in a full Planned plan: grep the KIs and owner docs for every name the change touches — commands, scripts, files, settings, warnings — and list each file with a hit as "update" or "no change: <reason>". A Medium plan lists changed docs directly under "Files to Modify".
 - A plan that adds a part to work around another names the simpler alternative and why not. A task naming a decision report follows its recommendation, says where it deviates and why. ✗hide a gap by leaving it out.
 
 ## Pipeline
 
 1. Write or update the plan.
 2. Run `~/agent-setup/scripts/check-plan.sh <plan file>` until it prints `plan ok`.
-3. Run the plan review (PLAN-REVIEW; skipped for `Complexity: 1-3`, whose checklist the agent runs itself).
-4. Add one top metadata line to the plan: `Plan review: no findings` or `Plan review: N findings fixed`; include the report link when there is one. For a skipped review use `Plan review: skipped — Complexity 1-3`.
+3. Run the plan review (PLAN-REVIEW; skipped for Medium plans and for `Complexity: 1-3`, whose checklist the agent runs itself).
+4. Add one top metadata line to the plan: `Plan review: no findings` or `Plan review: N findings fixed`; include the report link when there is one. For a skipped review use `Plan review: skipped — Medium mode` or `Plan review: skipped — Complexity 1-3`.
 5. Approval:
    - Native: call `exit_plan_mode`. If the owner edited the plan, follow the approved version exactly.
    - Fallback: show PLAN-CHAT and ask for approval.
@@ -97,7 +148,7 @@ Format rules:
 
 ## PLAN-REVIEW
 
-Planned mode, after `check-plan.sh` prints `plan ok`, before approval — skipped for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-setup/delegate.md` selects — `full-review` or `fast-review` when the plan-review conditions there hold; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
+Plan review, after `check-plan.sh` prints `plan ok`, before approval — skipped for Medium plans and for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-setup/delegate.md` selects — `full-review` or `fast-review` when the plan-review conditions there hold; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
 
 Checks:
 
@@ -114,7 +165,7 @@ Output as `reviewer` skill: full report `$SCRATCH/reports/plan-review-<slug>.md`
 
 ## PLAN-CHAT fallback
 
-Use only when `exit_plan_mode` is not available. After the `Mode: Planned` first line (MODES), chat is only this template — ≤~10 lines, blank lines not counted; one line per label, except Changes: label line + 2–4 "- " lines, one per owner-visible change; ≤~15 words, one clause; parentheses only for file names; empty labels omitted, ✗"none" lines; formatting per `~/agent-setup/handoff.md` Formatting (blank line between paragraphs, ✗trailing spaces — terminal chat ignores markdown hard breaks); details in the plan file:
+Use only when `exit_plan_mode` is not available. After the `Mode: Planned` or `Mode: Medium` first line (MODES), chat is only this template — ≤~10 lines, blank lines not counted; one line per label, except Changes: label line + 2–4 "- " lines, one per owner-visible change; ≤~15 words, one clause; parentheses only for file names; empty labels omitted, ✗"none" lines; formatting per `~/agent-setup/handoff.md` Formatting (blank line between paragraphs, ✗trailing spaces — terminal chat ignores markdown hard breaks); details in the plan file:
 
 ```
 Status: plan ready | blocked: <reason>
@@ -140,4 +191,4 @@ Before approving: <owner action needed first, only if any>
 Approve the plan? (only when Before approving is not set)
 ```
 
-Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: work-order step or task name + one-line goal. Plan: plan file link (LINKS). Changes: behavior, commands, docs; file/function/test lists stay in the plan file or report. Plan review: rounds + findings fixed per round + result + report link (LINKS, PLAN-REVIEW), e.g. `Plan review: 3 rounds — 2 fixed, 1 fixed, 0 left`; "fixed" counts findings closed after each round, "left" = findings still open after the last round; a `Complexity: 1-3` plan omits this line and appends `; same checklist, independent plan review skipped` to its `Complexity:` line. Differs from the work order: only when the plan deviates from the work order or docs it follows; details in the plan. Before approving: an owner action needed first (a decision or a manual step), only if any — it closes the message per OWNER-CHAT (a manual step as its own paragraph ending "Paste the output.", a decision as the closing question); "Approve the plan?" only after it is settled. Closing = the single question "Approve the plan?", or the pending Before approving action. Resume state and verification notes go into the plan file, ✗chat.
+Status: "plan ready", or "blocked: <reason>" when no plan can be written yet. Task: work-order step or task name + one-line goal. Plan: plan file link (LINKS). Changes: behavior, commands, docs; file/function/test lists stay in the plan file or report. Plan review: rounds + findings fixed per round + result + report link (LINKS, PLAN-REVIEW), e.g. `Plan review: 3 rounds — 2 fixed, 1 fixed, 0 left`; "fixed" counts findings closed after each round, "left" = findings still open after the last round; a Medium or `Complexity: 1-3` plan omits this line and appends `; same checklist, independent plan review skipped` to its `Complexity:` line. Differs from the work order: only when the plan deviates from the work order or docs it follows; details in the plan. Before approving: an owner action needed first (a decision or a manual step), only if any — it closes the message per OWNER-CHAT (a manual step as its own paragraph ending "Paste the output.", a decision as the closing question); "Approve the plan?" only after it is settled. Closing = the single question "Approve the plan?", or the pending Before approving action. Resume state and verification notes go into the plan file, ✗chat.

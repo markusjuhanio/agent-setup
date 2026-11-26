@@ -7,7 +7,7 @@ End each implementation session with only these lines (chat, ≤~10 lines, blank
 ```
 Status: ready to commit | needs your decision | blocked: <reason>
 
-Plan: <clickable link> (Planned tasks only)
+Plan: <clickable link> (Planned and Medium tasks only)
 
 Walkthrough:
 - <owner-visible change>
@@ -35,6 +35,6 @@ Formatting: Status and the closing (question or pending owner action) are their 
 - Change review: rounds + result (findings fixed/open, or "review not independent (no subagent)") + report link — or `skipped — tiny docs diff` alone when REVIEW exempts the change (no report).
 - Test: >1 step and a plan → `N steps left` + link to the plan's "Manual Verification" (N = steps still to run); else steps inline; a step changed during the work says what and why; runnable as written (full path for scripts not on PATH, where to run; guided per OWNER-TESTS).
 - Owner docs: owner docs are written in the language `$PROJ/docs/ki/conventions.md` → Owner docs sets, and the owner reads that language — every changed sentence is quoted with file:line: up to 2 inline here, more in `$SCRATCH/reports/owner-docs-<name>.md` linked from the handoff.
-- Closing = single question: the open decision if any, else "Commit with this message?" — unless a before-commit Test step remains: then end with the next step (own paragraph per OWNER-CHAT/OWNER-TESTS, one per message); the question only after all such steps passed.
+- Closing = single question: the open decision if any, else "Commit with this message?" — unless before-commit Test steps remain: then end with the next test message per OWNER-CHAT/OWNER-TESTS; the question only after all such steps passed.
 
 ✗HANDOFF without the Change review line.

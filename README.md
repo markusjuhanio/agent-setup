@@ -14,7 +14,7 @@ AI agents are fast but unreliable by default:
 - they lose all context when the session ends,
 - they happily run commands that touch production.
 
-This repo adds process around the agent: written rules it must follow, skills for recurring jobs, scripts that block it when a rule is skipped, and per-project memory so it knows your codebase.
+This repo adds process around the agent: written rules it must follow, skills for recurring jobs, scripts that enforce review and remind it when delegation is skipped, and per-project memory so it knows your codebase.
 
 ## Repository layout
 
@@ -22,7 +22,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 |---|---|
 | `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
-| `planned-mode.md` | The full spec for planned tasks: plan format, review checklist, approval pipeline. |
+| `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, review checklist, approval pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 14 task skills — procedure manuals the agent loads when a job matches (see below). |
@@ -45,18 +45,19 @@ This repo adds process around the agent: written rules it must follow, skills fo
 - **CANDOR** — the agent must push back on a bad request or a wrong assumption instead of agreeing.
 - **HALT** — one direct question when a real choice appears; no guessing on anything that matters.
 - **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the change; a tiny docs-only diff (~10 lines) gets the agent's own re-read instead (workflow.md).
-- **DELEGATE** — describable chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; hooks make sure a tagged chunk really spawns one.
+- **DELEGATE** — describable chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; hooks remind the agent when a tagged chunk had no matching spawn.
 - **OWNER-CHAT / HANDOFF** — every message to you is short, plain English, conclusion first (workflow.md).
 
-### 2. Three ways to work
+### 2. Four ways to work
 
 Every task starts with a mode declaration:
 
 - **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
-- **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines, never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record.
-- **Planned** — every other code or config change. The agent writes a plan file first: what changes, why, risks, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. The plan starts with a short owner part (Proposed Changes and Verification Plan); technical detail sits under Agent Implementation Details. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
+- **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines, never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record. Fast uses narrow context: the files to edit, direct references, and only the conventions sections that apply.
+- **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines, with the same risk exclusions. The agent writes a short plan: what changes, which files, how to test it, and the main risks. You approve the plan. There is no independent plan-review subagent; the final change review stays independent.
+- **Planned** — every other code or config change. The agent writes a full plan file first: what changes, why, risks, docs, couplings, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
 
-On approval a planned task is implemented with its own checks, a second independent review (`code-reviewer`, which can run tests), a short list of manual test steps — up to five independent read-only steps may share one message, dependent or risky steps stay one per message — and an exact commit message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
+On approval a Medium or Planned task is implemented with its own checks, a second independent review (`code-reviewer`, which can run tests), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
 
 ### 3. Skills
 
@@ -79,13 +80,13 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 
 ### 4. Enforcement: hooks and scripts
 
-The rules are not just advice — Devin hooks run shell scripts at fixed moments and can block the agent:
+Devin hooks run shell scripts at fixed moments. Review still blocks unfinished work; delegation hooks only remind:
 
-- `delegate-tag-gate.sh` — a todo list of 4+ items must tag each item `delegate:` or `self:` up front.
-- `delegate-spawn-gate.sh` — a `delegate:` item cannot be marked done or dropped without a subagent spawn whose title matches the item, and the agent cannot end its turn while a `delegate:` chunk has no matching spawn (once per turn, like the review gate). The spawn title must copy the item's text after `delegate:` exactly — a near-miss title is blocked at spawn time, while the agent can still fix it; helper spawns titled `extra:` are untracked and cannot fund an item.
+- `delegate-tag-gate.sh` — after a todo list of 4+ items, reminds the agent to tag items `delegate:` or `self:` and to delegate describable chunks.
+- `delegate-spawn-gate.sh` — records subagent spawns and warns when a `delegate:` item is completed without a matching spawn. It does not block the todo write, the spawn, or the end of the turn. Helper spawns titled `extra:` are untracked and cannot fund an item.
 - `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while those agent-touched files are still unreviewed — the owner's own edits and other repos' changes pass free (once per turn, so it cannot loop).
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
-- `check-plan.sh` — validates plan structure, listed files, agent-test commands and owner-test commands before the plan-review round.
+- `check-plan.sh` — validates plan structure, listed files, agent-test commands and owner-test commands before approval.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
 - `test-agent-setup.sh` — runs behavioral checks for plan validation and the hook scripts.
 
@@ -105,16 +106,18 @@ The work log is the session-to-session memory: objective, plan summary, evidence
 A planned task:
 
 ```
-request → plan file → check-plan.sh → plan review (subagent)
+request → full plan file → check-plan.sh → plan review (subagent)
         → native plan approval, or "Approve the plan?" in chat → you approve
         → implement → local checks → code-reviewer (subagent)
         → your manual tests → commit (approved message) → push
         → after-push tests → finalize (work log + archive)
 ```
 
+A Medium task uses the same implementation path, but the plan is short and the plan-review subagent is skipped.
+
 A Fast task skips the plan steps: `request → edit → local checks → change review → commit approval → push`. Its commit is the record — no work-log entry.
 
-You see two approval points on a planned task — the plan and the commit message — plus guided test steps where only you can check (a phone, a server, a deploy). A Fast task asks only for the commit.
+You see two approval points on a Medium or Planned task — the plan and the commit message — plus test steps where only you can check (a phone, a server, a deploy). A Fast task asks only for the commit.
 
 ## Setup
 
