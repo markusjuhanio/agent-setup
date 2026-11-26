@@ -1,5 +1,43 @@
 # Work Log
 
+## [2026-11-26 10:10] [agent-setup] [main] Remove the continue gate
+
+**Objective & Rationale**: The owner says the continue gate is not needed anymore; remove it completely.
+
+**Implementation Plan Summary**:
+- Plan approved, not started: `plans/remove-continue-gate.md` (Complexity 2/10 → same session, plan review skipped).
+- Delete `scripts/continue-gate.sh`, remove its two entries in `config/hooks.json`, drop its test block in `scripts/test-agent-setup.sh` and its README bullet, then run `sync-devin-config.sh`.
+
+**Walkthrough Summary**:
+- Plan written, `check-plan.sh` printed `plan ok`, owner approved in chat.
+- Removed `continue-gate.sh` from `config/hooks.json` (PostToolUse + Stop), deleted the script, dropped its test block and README bullet (worker subagent), ran `sync-devin-config.sh` — live config has no `continue-gate` left.
+- Change review round 1: no findings (`.agents/reports/verification-findings.md`).
+
+**Evidence**:
+- Verified: `check-plan.sh` printed `plan ok` this session.
+- Verified: `bash scripts/test-agent-setup.sh` printed `agent-setup tests ok`; `lint-rules.sh` printed `rules ok`; `jq empty` passed on both JSON files this session.
+- Verified: `grep -rn "continue-gate"` hits only plan/work-log/report/mistakes history — no live reference; `~/.config/devin/config.json` has zero `continue-gate` matches.
+- Verified: change review round 1 reported no findings (`.agents/reports/verification-findings.md`).
+
+**Execution Rules**: implement per the approved plan; commit only after owner approval.
+
+**Current Status / TODOs**:
+- [x] Plan approved
+- [x] Implement the removal, local checks, change review
+- [x] Commit proposal — owner approved, committed and pushed
+
+**Blockers**: None
+
+**Files Modified**: `config/hooks.json`, `scripts/continue-gate.sh` (deleted), `scripts/test-agent-setup.sh`, `README.md`, `projects/agent-setup/docs/work-log.md`; outside repo: `~/.config/devin/config.json` (synced); scratch: `plans/remove-continue-gate.md`, `.agents/reports/verification-findings.md`
+**Plan**: `plans/remove-continue-gate.md` (deleted at finalize)
+**Git Context**: this commit — `remove continue gate`
+**Cycle**: Started 2026-11-26 10:10; Finished 2026-11-26 10:24; Plan rounds - (self-check, complexity 2); Change rounds 1; Owner steps 0/0
+
+**Verification Status**: Verified - No Issues
+**Pushed**: With this commit
+**Deployed**: Not needed
+**Status**: Done
+
 ## [2026-11-25 22:57] [agent-setup] [main] Continue gate: name open todo items on early stop
 
 **Objective & Rationale**: The continue gate only says "a task list exists"; it does not push the agent to finish the list. Extend it so the stop block names the open todo items.
