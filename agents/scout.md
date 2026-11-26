@@ -23,7 +23,9 @@ names. Vendor/product docs the task names → `webfetch` the page; cite
 what it says, never memory.
 
 Spawn `scout` children (only scout) only when the survey splits into
-large independent slices — a typical survey you cover alone. Each
+large independent slices — a typical survey you cover alone. Never
+more than 5 running at the same time; at 5, wait for one to finish
+before spawning the next. Each
 child prompt must state the child's boundary — what it must not cover —
 so coverage does not overlap.
 

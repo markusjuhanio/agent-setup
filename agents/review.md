@@ -18,8 +18,9 @@ allows.
 Do the checking yourself by default — a review that fits in a
 reasonable read needs no children. When the diff is genuinely large
 (many files or claim groups that split into independent chunks),
-spawn as many `scout` children as it needs. Spawn them in the
-background so they run in parallel; give each child the claim, its cited source and the
+spawn `scout` children — never more than 5 running at the same
+time; at 5, wait for one to finish before spawning the next.
+Spawn them in the background so they run in parallel; give each child the claim, its cited source and the
 child's boundary (what it must not cover), so coverage does not
 overlap. Skim the diff only enough to split it, spawn first, then do
 your own reading while they run. When children run, merge
