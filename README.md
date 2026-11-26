@@ -95,7 +95,7 @@ The hooks are registered in `~/.config/devin/config.json`. The wiring lives here
 Each repository gets agent files in one of two places (`workflow.md` ROOTS decides automatically):
 
 - **in-repo** — `docs/ki/` (knowledge items and conventions) plus `docs/work-log.md`, committed with the code;
-- **off-repo** — `~/agent-setup/projects/<repo name>/`, kept on this machine only.
+- **off-repo** — `~/agent-setup/projects/<repo name>/`, kept on this machine only: a plain folder, never a git repo.
 
 The work log is the session-to-session memory: objective, plan summary, evidence, verification status, open TODOs. New entries go on top; finished ones are archived monthly. `agent-template/SETUP.md` walks through onboarding a repo and includes a 9-step test that proves the setup actually works on your model.
 

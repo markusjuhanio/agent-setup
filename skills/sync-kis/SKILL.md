@@ -9,7 +9,7 @@ description: >-
 
 # Knowledge Items Sync (`/sync-kis`)
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log*.md`; workflow: `~/agent-setup/workflow.md`. Off-repo mode: KIs and the work log live in the `$PROJ` repo — git commands on them need `git -C "$PROJ"`; code-repo git commands run in the cwd. In-repo mode they are tracked in the code repo — plain git commands cover both.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log*.md`; workflow: `~/agent-setup/workflow.md`. Off-repo mode: KIs and the work log live in `$PROJ`, which is never a git repo — no git commands on them; code-repo git commands run in the cwd. In-repo mode they are tracked in the code repo — plain git commands cover both.
 
 Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` according to the core axiom: `KI Specs ($PROJ/docs/ki/) > Source Code > Documentation > Work Log`.
 
@@ -23,12 +23,12 @@ Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` a
 2. Read Work Log & History (`$PROJ/docs/work-log.md`):
    - Parse the complete content of `$PROJ/docs/work-log.md` (all entries, objectives, implementation plans, and TODOs).
    - Finished entries are in `$PROJ/docs/work-log-archive/`; do not read them whole. If the git history points to an archived task, list headers (`grep -n '^## \[' "$PROJ"/docs/work-log-archive/*.md`) and read only that entry.
-   - Inspect git log history and diffs for the work log (`git -C "$PROJ" log -p -n 5 docs/work-log.md`) to capture recently completed milestones and changes across commits.
+   - In-repo mode only: inspect git log history and diffs for the work log (`git log -p -n 5 docs/work-log.md`) to capture recently completed milestones and changes across commits. Off-repo the work log is not versioned — there is no history to read.
    - Infer intentional architecture modifications, upcoming components, or operational changes recorded across work-log history.
    - RULE: the work log explains intent; it is not a source of facts. A KI states only what the code does now (file:line read this session). Planned work appears only as `Planned` in the domain index, never as current behavior.
 3. Scope = everything:
    - The audit validates every statement in every Active domain's KIs against the current code — there is no diff or "last sync" cutoff. `git log`, `git diff` and `git log -p -- <file>` serve only rule 5 (intent on a mismatch) and step 2's work-log read.
-   - Run `git status --short` in the code repo (off-repo mode: also `git -C "$PROJ" status --short`): the audit covers committed state; report uncommitted changes as Unverified.
+   - Run `git status --short` in the code repo: the audit covers committed state; report uncommitted changes as Unverified.
    - For newly introduced domain folders lacking a corresponding `$PROJ/docs/ki/<domain>/`, flag for new domain initialization.
 4. Per-domain scan:
    - If the tool supports subagents and 2+ domains are Active, start one read-only exploration subagent (in Devin: `scout`) per domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the domain's code folders per `$PROJ/docs/ki/conventions.md` → Project. Ask it to return, per KI module: each KI statement the code contradicts (quote the KI line + current file:line) and each code behavior with no KI statement.
@@ -95,6 +95,6 @@ Every domain folder (`$PROJ/docs/ki/<domain>/`) must contain:
 
 ### 5. Check & Report
 
-1. Re-read every changed KI line next to the code line it describes; `git -C "$PROJ" diff -- docs/ki/` contains only intended changes; no secrets (grep the diff for long hex strings).
+1. Re-read every changed KI line next to the code line it describes; the KI diff (in-repo: `git diff -- docs/ki/`; off-repo: re-read the changed files — `$PROJ` is not versioned) contains only intended changes; no secrets (grep the diff for long hex strings).
 2. Report, without pasting the KIs: one line per changed KI statement with its source (`file:line`), possible bugs from rule 5, and Unverified items with how the owner can check them. "No drift" is a valid result.
 3. Propose a commit message and wait for the owner (`$PROJ/docs/ki/conventions.md` → Git).

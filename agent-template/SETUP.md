@@ -6,7 +6,7 @@
 
 Agent files are machine-wide: the rules (`~/agent-setup/global-rules.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`), subagent profiles (`~/agent-setup/agents/`), hooks (`~/agent-setup/config/hooks.json`, merged into Devin's config by `~/agent-setup/scripts/sync-devin-config.sh`) and scripts (`~/agent-setup/scripts/`) are linked into Devin's global locations. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
 
-This folder holds the templates to copy: `conventions.md`, `ki-README.md`, `work-log.md` and `gitignore`.
+This folder holds the templates to copy: `conventions.md`, `ki-README.md` and `work-log.md`.
 
 ## Setup
 
@@ -32,10 +32,9 @@ This folder holds the templates to copy: `conventions.md`, `ki-README.md`, `work
    cp ~/agent-setup/agent-template/conventions.md "$PROJ/docs/ki/conventions.md"
    cp ~/agent-setup/agent-template/ki-README.md "$PROJ/docs/ki/README.md"
    cp ~/agent-setup/agent-template/work-log.md "$PROJ/docs/work-log.md"
-   cp ~/agent-setup/agent-template/gitignore "$PROJ/.gitignore"
    ```
 
-   The mode resolves itself: agents check for `docs/ki/conventions.md` in the code repo. If the project folder (off-repo) has its own git repo, run `git init` inside it. Commits: off-repo, the agent does not commit or push the project folder — the owner does. In-repo, agent files are committed like code: the agent commits after the owner approves the message.
+   The mode resolves itself: agents check for `docs/ki/conventions.md` in the code repo. The project folder (off-repo) is never a git repo — `projects/` is git-ignored in agent-setup, so nothing inside it is versioned or committed; do not `git init` it. In-repo, agent files are committed like code: the agent commits after the owner approves the message.
 
 2. Fill in the `TODO`s. Paths per mode — in-repo: `docs/ki/conventions.md`, `docs/ki/README.md`; off-repo: `$PROJ/docs/ki/conventions.md`, `$PROJ/docs/ki/README.md`. Write `none` where a section does not apply. The agent can do the first version (`$PROJ` is the repo root in in-repo mode):
 

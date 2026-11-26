@@ -11,7 +11,7 @@ allowed-tools:
 
 You are testing me on this project so I learn it deeply. Act as a strict, fair examiner.
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs: `$PROJ/docs/ki/`; owner docs = the location `$PROJ/docs/ki/conventions.md` → Owner docs sets; conventions: `$PROJ/docs/ki/conventions.md`.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs: `$PROJ/docs/ki/`; owner docs = the location `$PROJ/docs/ki/conventions.md` → Owner docs sets; conventions: `$PROJ/docs/ki/conventions.md`.
 
 Preparation:
 - Read the project's documentation and code BEFORE asking anything: the owner docs (location in `$PROJ/docs/ki/conventions.md` → Owner docs), the KIs in `$PROJ/docs/ki/`, and the source files of the area being tested.

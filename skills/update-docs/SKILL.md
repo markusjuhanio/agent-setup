@@ -11,7 +11,7 @@ description: >-
 
 # Owner Docs Sync (`update-docs`)
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (may be its own git repo → `git -C`). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs/conventions: `$PROJ/docs/ki/`; owner docs live in the CODE repo at the location conventions.md → Owner docs sets (e.g. `docs/manual/`).
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs/conventions: `$PROJ/docs/ki/`; owner docs live in the CODE repo at the location conventions.md → Owner docs sets (e.g. `docs/manual/`).
 
 The owner docs are the human-readable documentation the project owner reads. Their location, language, file list and style are set in `$PROJ/docs/ki/conventions.md` → Owner docs. Read that section first; its extra rules apply on top of the rules below.
 
