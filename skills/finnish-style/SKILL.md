@@ -1,28 +1,43 @@
 ---
 name: finnish-style
 description: >-
-  Style guide for writing or translating text into natural, professional
-  Finnish — documentation, manuals, answers, any Finnish output. Use whenever
-  the owner asks for Finnish ("suomeksi", "in Finnish", "käännä suomeksi") or
-  a task produces Finnish text (e.g. owner docs whose language is Finnish).
+  Style guide for writing natural, idiomatic, professional Finnish —
+  operations manuals, documentation, and answers. Use whenever writing or
+  editing Finnish text.
 ---
 
 # Finnish Style (`finnish-style`)
 
-Apply this guide to all Finnish text you write or edit, in any repo — owner docs, chat answers, translations. Commands, paths, identifiers and proper names stay in their original form.
+Apply this guide to all Finnish text you write or edit. Keep commands, file paths, identifiers, and proper names in their original form.
 
-Write in natural, concise, professional Finnish. Avoid literal translations of English sentence structures ("finglish").
+Write natural, concise, idiomatic Finnish. Never translate English sentence structures word-for-word ("finglish"). Think of the facts first and express them directly in standard Finnish prose.
 
-## 1. Tone, style and structure
+## 1. Sentence structure and Finnish phrasing
 
-- Be direct and operational: skip marketing fluff and basic explanations. Focus on what the thing does, where it lives and how to manage it.
-- Use the imperative mood for instructions: "Tarkista lokit…" or "Käynnistä palvelu uudelleen" — not "Ylläpitäjän tulee tarkistaa…" or "Sinun täytyy käynnistää…".
-- Do not address the reader: no "sinä", no "te". Keep the tone neutral and manual-like.
-- Prefer tables and lists: environment variables, ports, dependencies and error codes go in Markdown tables or bullet lists, not inside long paragraphs.
+- **Keep word order natural:** Place the subject and finite verb naturally; avoid stacked English-style participle clauses (*lauseenvastikkeet* like "asetuksen ollessa päällä…"). Use clear subordinate clauses instead (*"Kun asetus on päällä…"*).
+- **Avoid unnecessary passive and bureaucratic filler:**
+  - Write *"Palvelu käynnistyy uudelleen"* — not *"Palvelun uudelleenkäynnistyminen tapahtuu"*.
+  - Write *"Lisää rivi tiedostoon"* — not *"Rivin lisääminen tiedostoon tulee suorittaa"*.
+- **Use the imperative mood for instructions:** Write *"Tarkista lokit"*, *"Avaa yhteys"*, *"Varmista asetukset"* — never *"Sinun tulee tarkistaa"* or *"Ylläpitäjän on avattava"*.
+- **Keep the tone neutral and direct:** Do not address the reader (*sinä*, *te*). Skip marketing fluff and obvious filler.
+- **Prefer tables and bullet lists:** Put environment variables, ports, flags, dependencies, and error codes into Markdown tables or bullet lists instead of dense paragraphs.
 
-## 2. Finnish terminology
+## 2. Avoid literal English idioms (calques)
 
-Use these terms consistently; do not invent your own translations for established terms:
+| Avoid (Finglish) | Use natural Finnish |
+|---|---|
+| *by default* / *oletuksena* | *Oletusarvoisesti* |
+| *heittää virheen* | *palauttaa virheen* / *antaa virheilmoituksen* |
+| *ajaa skripti* (kun tarkoitetaan suorittamista) | *suorittaa skripti* (tai arkisemmin *ajaa*, mutta vältä toistoa) |
+| *tukeutua / perustua päälle* (*built on top of*) | *pohjautuu* / *rakentuu … varaan* |
+| *ottaa huomioon että* (turhana täytteenä) | suora väite ilman johdantoa |
+| *mikäli* (ylikäytettynä) | *jos* / *kun* |
+| *riippuen siitä* (*depending on*) | *sen mukaan, …* |
+| *varmista että* (ilman pilkkua) | *Varmista, että …* (muista pilkku sivulauseen eteen) |
+
+## 3. Finnish terminology
+
+Use established Finnish IT and systems terminology consistently:
 
 | English | Finnish |
 |---|---|
@@ -51,19 +66,18 @@ Use these terms consistently; do not invent your own translations for establishe
 | downtime / maintenance window | käyttökatko / huoltoikkuna |
 | rollback | palautus edelliseen versioon (or *rollback*) |
 
-## 3. Code, commands and grammar
+## 4. Grammar, punctuation, and compounds
 
-- Do not translate technical identifiers: keep CLI commands, file paths, environment variable names, JSON/YAML keys and raw error messages in their original form.
-- Inflect acronyms and loanwords properly: colon for inflected acronyms, hyphen for compounds — *API:n*, *SSH-yhteys*, *Docker-kontti*, *PostgreSQL-tietokanta*, *CI/CD-putki*.
-- Avoid literal English idioms:
-  - Write "Oletusarvoisesti" (never "by default").
-  - Write "Järjestelmä palauttaa virhekoodin 500" (never "heittää virheen").
-  - Use "jos" or "kun" instead of overusing "mikäli".
+- **Compound words (*yhdyssanat*):** Write compounds together (*tietokantayhteys*, *palvelinasetukset*, *virheilmoitus*, *käyttöoikeudet*). Use a hyphen when the first part is an acronym, number, or foreign word (*SSH-yhteys*, *TLS-varmenne*, *Docker-kontti*, *PostgreSQL-tietokanta*, *CI/CD-putki*).
+- **Inflecting acronyms:** Attach case endings with a colon — *API:n*, *URL:stä*, *DNS:ään*, *CLI:ssä* (read the pronunciation aloud to pick the right vowel: *ä* vs. *a*).
+- **Comma rules:** Always place a comma before subordinate clauses (*että*, *jotta*, *koska*, *kun*, *jos*, *vaikka*, *joka*, *mikä*).
+- **Keep technical tokens untouched:** Never translate CLI commands, file paths, variable names, YAML/JSON keys, or raw error strings.
 
-## 4. Self-review checklist
+## 5. Self-review checklist
 
-Before finishing any section, verify:
+Before finishing any Finnish text, verify:
 
-1. For operations docs: can an on-call engineer at 03:00 immediately find the commands, log paths and rollback steps?
-2. Are all headings, table headers (e.g. *Muuttuja*, *Kuvaus*, *Oletusarvo*, *Pakollinen*) and warnings in natural Finnish?
-3. Does the text read like it was written by a native Finnish systems engineer rather than machine-translated?
+1. Are all sentences free of English word order and literal calques?
+2. Are compound words, hyphens, colons in acronyms, and commas before subordinate clauses correct?
+3. Are all headings and table headers (e.g. *Muuttuja*, *Kuvaus*, *Oletusarvo*, *Pakollinen*) in idiomatic Finnish?
+4. Does the text read as if written directly by a native Finnish systems engineer?
