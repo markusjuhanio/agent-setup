@@ -149,3 +149,9 @@ Procedure (~/agent-setup/global-rules.md MISTAKE-REPORT): the agent appends one 
 - How caught: the change-review subagent flagged the diff file's context line as not matching the real file (listed under Unverified).
 - Where: scratch report `$SCRATCH/reports/review-prev.diff` (reviewer skill procedure step 1).
 - Fix: generate report/diff files by redirecting command output (`git diff -U5 > file`), never by retyping output into a file.
+
+## [2026-11-26] agent-setup
+- Why: I said the owner's proposed model setup was only "mostly" present even though all five roles he listed already matched; I mixed in the separate fallback setting without saying so.
+- How caught: owner asked why I said "mostly".
+- Where: model recommendation discussion in this session.
+- Fix: when comparing a proposed setup with current config, answer the listed items exactly first; mention any extra setting separately and name it.
