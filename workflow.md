@@ -25,7 +25,7 @@ RULES:
 - HANDOFF: end each implementation session per `~/agent-setup/handoff.md` — read it after the review step, before writing the handoff. ✗HANDOFF without the Change review line.
 
 CODE: follow codebase patterns (`$PROJ/docs/ki/conventions.md` + domain conventions module); idiomatic error handling, defensive guards, self-documenting names. ✗blind_cat/magic_strings/unrequested_deps.
-- SIMPLE: simplest solution that meets the need; prefer a standard tool or an existing function over new code; fix the cause, ✗a part that compensates for another; fewer moving parts; ✗code for unasked needs; point out code the change makes unused (removal per FILES + project conventions).
+- SIMPLE: simplest solution that meets the need; prefer a standard tool or an existing function over new code; fix the cause, ✗a part that compensates for another; fewer moving parts; keep related logic together in a straightforward order; ✗code for unasked needs; point out code the change makes unused (removal per FILES + project conventions).
 - ACTION-SAFE: output the owner acts on (cleanup list, delete/overwrite step) shows its known exceptions right there: entries that cannot be judged in their own group; a known way the action breaks something as a printed note. Limits alone is not enough.
 - FIT: new output (labels, messages, table rows, report lines) matches its neighbours: field widths (`printf` formats, alignment), case, separators, order.
 - PLACEMENT: new file next to its closest existing peer (name it in the plan). New top-level folder or a layout the conventions do not state → ask.

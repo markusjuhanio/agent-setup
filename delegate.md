@@ -11,10 +11,10 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 - Do not delegate broad surveys of files the parent will edit — files the parent must read for editing stay out of the scout's survey — one-entry reads the parent needs anyway, or chunks that overlap `self:` work.
 - Chunks split by input, no overlap between `self:` and `delegate:` — the parent re-reads a surveyed source only for what its plan or report will cite: a describable survey (find every X, map what changes) spawns in the background at once, the write waits for its inputs; the subagent reads its own sources — ✗reading them in the main agent "to check".
 - While children run, continue independent work. When none remains, use one blocking wait instead of repeated polling.
-- Nested `scout`/`worker`/review-profile children (spawns by a subagent, not the parent) use `extra:` titles — they are helpers, never chunk funding.
+- `scout` and `worker` never spawn children. Review-profile helper children (spawns by a review subagent, not the parent) use `extra:` titles — they are helpers, never chunk funding.
 - Context getting full → spawn automatically for whatever describable work remains (review, scan, update); the agent judges.
 - Run subagents in the background by default; foreground only when the next step needs the result or a tool approval.
-- Never more than 5 subagents running at the same time — count the ones still running; at 5, wait for one to finish before spawning the next.
+- Never more than 3 subagents running at the same time — count the ones still running; at 3, wait for one to finish before spawning the next.
 - Coupled core work and work that needs owner answers or mid-work decisions stays with the main agent.
 
 ## Review profile — `full-review` or `fast-review`
