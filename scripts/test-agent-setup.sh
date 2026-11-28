@@ -222,6 +222,28 @@ run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -ne 0 ] || fail "medium 11-file plan unexpectedly passed"
 printf '%s' "$OUT" | grep -q 'medium plan touches 11 files' || fail "medium file-limit message missing: $OUT"
 
+# check-plan.sh: test files do not count toward the Medium 10-file limit
+mkdir -p "$REPO/tests"
+LINES=""
+i=1
+while [ "$i" -le 8 ]; do
+  LINES="$LINES
+- [NEW] [f$i.txt](file://$REPO/f$i.txt) — add fixture file"
+  i=$((i + 1))
+done
+i=1
+while [ "$i" -le 4 ]; do
+  LINES="$LINES
+- [NEW] [t$i.test.ts](file://$REPO/tests/t$i.test.ts) — add fixture test"
+  i=$((i + 1))
+done
+LINES=${LINES#?}
+P=$W/medium-test-files.md
+make_medium_plan "$P" "$LINES" "echo ok" 4
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -eq 0 ] || fail "medium plan with test files failed: $OUT"
+printf '%s' "$OUT" | grep -q 'plan ok' || fail "medium test-files plan did not print plan ok: $OUT"
+
 # hooks.json: valid JSON, no delegation hooks in PreToolUse or Stop, no read_subagent no-op
 run_cmd python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); s=json.dumps(d); assert "read_subagent" not in s; assert not any("delegate" in h.get("command", "") for g in d.get("PreToolUse", []) for h in g.get("hooks", [])); assert not any("delegate" in h.get("command", "") for g in d.get("Stop", []) for h in g.get("hooks", []))' "$ROOT/config/hooks.json"
 [ "$CODE" -eq 0 ] || fail "hooks.json wiring check failed: $OUT"

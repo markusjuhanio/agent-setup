@@ -46,14 +46,21 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" -v medium="$MEDIUM" '
     if (match(s, /file:\/\/\/[^) \t]+/)) {
       tok = substr(s, RSTART, RLENGTH)
       sub(/^file:\/\//, "", tok)
-      files[tok] = 1
+      addfile(tok)
       return
     }
     while (match(s, /[A-Za-z0-9_.\/-]+\.(ts|js|mjs|cjs|json|md|sh|lua|conf|yml|yaml|toml|txt|service|timer|rules|py)/)) {
       tok = substr(s, RSTART, RLENGTH); s = substr(s, RSTART + RLENGTH)
-      if (s !~ /^[A-Za-z0-9]/) { files[tok] = 1; return }
+      if (s !~ /^[A-Za-z0-9]/) { addfile(tok); return }
     }
   }
+  # test files count toward no file limit (workflow.md MODES definition)
+  function istest(tok,   n, base) {
+    if (tok ~ /(^|\/)(test|tests|__tests__|spec|e2e)\//) return 1
+    n = split(tok, parts, "/"); base = parts[n]
+    return base ~ /\.test\./ || base ~ /\.spec\./ || base ~ /^test_/ || base ~ /_test\./
+  }
+  function addfile(tok) { if (!istest(tok)) files[tok] = 1 }
   BEGIN { n = split(sections, want, "|"); cur = "" }
   {
     if (tolower($0) ~ /split:[ \t]*owner approved one task/) approved = 1
