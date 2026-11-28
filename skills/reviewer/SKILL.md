@@ -44,6 +44,7 @@ Rules:
 Check:
 - The change does what the task goal asks, and nothing extra. For every input the goal names, trace the code path line by line, including combinations and order of inputs (an early `exit` or `return` can skip a later check).
 - The change uses the simplest direct structure for the goal: related logic stays together, steps follow dependency order, and no extra layer or split exists without a behavior need. A clearly simpler grouping or structure → finding with the simpler way.
+- The change does not duplicate data or logic that already exists elsewhere in the repo (a list, a set of names, a format, a constant, a helper): it reuses the existing one. A second copy kept in sync by a Repo checklist line still counts as duplication → finding with the reuse — unless reuse is not possible (a checker that must restate what another file produces; then `~/agent-setup/workflow.md` CODE: COUPLING applies).
 - It follows `$PROJ/docs/ki/conventions.md` and the domain conventions module (`$PROJ/docs/ki/<domain>/`, the module with `category: conventions`), if one exists.
 - Read `$PROJ/docs/ki/conventions.md` only for the sections that apply to the changed files; a Repo checklist line that clearly does not apply needs no mention.
 - If behavior changed, the matching `$PROJ/docs/ki/` module was updated.

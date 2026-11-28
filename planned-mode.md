@@ -158,6 +158,7 @@ Checks:
 - "Proposed Changes" matches the agent part (risks, lost data, decisions).
 - The owner part is in OWNER-CHAT plain English — an internal name (function, variable, internal issue number) in the owner part = finding.
 - The intended change uses the simplest direct structure: related logic stays together, steps follow dependency order, and no extra layer or split exists without a behavior need. A clearly simpler grouping, or a part that only compensates for another part → finding with the simpler way.
+- The intended change does not duplicate data or logic that already exists elsewhere in the repo (a list, a set of names, a format, a constant, a helper): it reuses the existing one. A second copy kept in sync by a Repo checklist line still counts as duplication → finding — unless reuse is not possible (a checker that must restate what another file produces; then `~/agent-setup/workflow.md` CODE: COUPLING applies).
 
 Finding = matters for the outcome: wrong/unsafe behavior, a command not doing what it says, unsupported claim, broken rule, text the owner would misunderstand, clearly simpler or more direct way. ✗taste/unstated_style/rewording — not findings, no round for them. Unsure → not a finding; decide once, ✗re-argue.
 
