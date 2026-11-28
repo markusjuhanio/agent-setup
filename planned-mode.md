@@ -28,12 +28,6 @@ Use this order. The owner part ends at the horizontal rule; keep it short and ea
 
 ## Verification Plan
 
-### Automated Tests
-
-- Exact commands the agent will run.
-- Say which tests are existing and which are new.
-- A fixture for data another program produces follows its real format, from a real sample or the producer's config.
-
 ### Manual Verification
 
 - Owner tests after implementation, in order; only tests the agent cannot run itself.
@@ -49,6 +43,12 @@ Use this order. The owner part ends at the horizontal rule; keep it short and ea
 ### Implementation Steps
 
 1. Ordered implementation steps for the agent.
+
+### Automated Tests
+
+- Exact commands the agent will run.
+- Say which tests are existing and which are new.
+- A fixture for data another program produces follows its real format, from a real sample or the producer's config.
 
 ### Files to Modify
 
@@ -95,11 +95,6 @@ Use this shorter order. It keeps owner approval and test planning, but leaves ou
 
 ## Verification Plan
 
-### Automated Tests
-
-- Exact commands the agent will run.
-- Say which tests are existing and which are new.
-
 ### Manual Verification
 
 - Owner tests after implementation, in order; only tests the agent cannot run itself.
@@ -114,6 +109,11 @@ Use this shorter order. It keeps owner approval and test planning, but leaves ou
 ### Implementation Steps
 
 1. Ordered implementation steps for the agent.
+
+### Automated Tests
+
+- Exact commands the agent will run.
+- Say which tests are existing and which are new.
 
 ### Files to Modify
 

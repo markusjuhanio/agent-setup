@@ -4,7 +4,7 @@
 # "Proposed Changes" must come before "Verification Plan" in the owner part;
 # a section that says only "none" must also give a reason ("none — <reason>");
 # a plan without `Repo: <absolute repo root>` or `Complexity: N/10 — <reason>`
-# fails; a <placeholder> inside "Verification Plan" fails; a Medium plan
+# fails; a <placeholder> inside "Verification Plan" or "Automated Tests" fails; a Medium plan
 # (`Mode: Medium`) uses the shorter section list and fails past 10 files;
 # more than 25 files under "Files to Modify" fails a full plan unless the plan
 # has "Split: owner approved one task (<date>)" or "Split: stays one task —
@@ -174,13 +174,17 @@ if not any(re.match(r"^##\s+Agent Implementation Details\b", line, re.I) for lin
     problems.append('missing section: Agent Implementation Details')
 
 verification = section("verification plan")
-if not any(re.match(r"^###\s+Automated Tests\b", line, re.I) for line in verification):
-    problems.append('missing subsection: Automated Tests')
+agent = section("agent implementation details")
 if not any(re.match(r"^###\s+Manual Verification\b", line, re.I) for line in verification):
     problems.append('missing subsection: Manual Verification')
+if not any(re.match(r"^###\s+Automated Tests\b", line, re.I) for line in agent):
+    problems.append('missing subsection: Automated Tests')
 for subsection in ("automated tests", "manual verification"):
     if not any(line.strip() for line in section(subsection)):
         problems.append(f'section "{subsection}" is empty')
+for line in section("automated tests"):
+    for ph in re.finditer(r"<[A-Za-z][A-Za-z0-9_-]*>", line):
+        problems.append(f'placeholder {ph.group(0)} in section "automated tests"')
 
 file_line = re.compile(r"^\s*-\s*\[(NEW|MODIFY|DELETE)\]\s+\[[^\]]+\]\(file://(/[^)\s]+)\)\s+—\s*(.+?)\s*$")
 for line in section("files to modify"):

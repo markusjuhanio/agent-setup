@@ -39,10 +39,6 @@ Complexity: 1/10 — fixture plan for check-plan tests
 
 ## Verification Plan
 
-### Automated Tests
-
-- Run the existing fixture check.
-
 ### Manual Verification
 
 1. Check the test command — before commit
@@ -60,6 +56,10 @@ Expected: the command parses.
 ### Implementation Steps
 
 1. Update the fixture.
+
+### Automated Tests
+
+- Run the existing fixture check.
 
 ### Files to Modify
 
@@ -98,10 +98,6 @@ Complexity: $4/10 — fixture plan for medium check-plan tests
 
 ## Verification Plan
 
-### Automated Tests
-
-- Run the existing fixture check.
-
 ### Manual Verification
 
 1. Check the test command — before commit
@@ -119,6 +115,10 @@ Expected: the command parses.
 ### Implementation Steps
 
 1. Update the fixture.
+
+### Automated Tests
+
+- Run the existing fixture check.
 
 ### Files to Modify
 
@@ -174,6 +174,15 @@ make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update th
 run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -ne 0 ] || fail "bad-command plan unexpectedly passed"
 printf '%s' "$OUT" | grep -q 'broken shell syntax' || fail "bad-command message missing: $OUT"
+
+# check-plan.sh: placeholder in Automated Tests is rejected
+P=$W/placeholder-tests.md
+make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update the fixture" "echo ok"
+awk '{ if ($0 == "- Run the existing fixture check.") print "- Run <test-command> here."; else print }' "$P" > "$W/placeholder-tests.tmp"
+mv "$W/placeholder-tests.tmp" "$P"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -ne 0 ] || fail "placeholder-tests plan unexpectedly passed"
+printf '%s' "$OUT" | grep -q 'placeholder <test-command>' || fail "placeholder message missing: $OUT"
 
 # check-plan.sh: valid Medium plan uses the short section list
 P=$W/medium-valid.md
