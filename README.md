@@ -2,7 +2,7 @@
 
 A layer of rules, skills, scripts and hooks that turns a general-purpose AI coding agent ([Devin](https://devin.ai)) into a disciplined engineering partner — in every repository, without copying files into each project.
 
-The agent plans before it codes, shows evidence for every claim, gets an independent review before it says "done" (a tiny docs-only diff gets a self-check instead), and asks you before anything irreversible. The same setup works in any repo on the machine.
+The agent plans before it codes, shows evidence for every claim, gets an independent review before it says "done", and asks you before anything irreversible. The same setup works in any repo on the machine.
 
 ## The problem it solves
 
@@ -22,12 +22,12 @@ This repo adds process around the agent: written rules it must follow, skills fo
 |---|---|
 | `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
-| `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, review checklist, approval pipeline. |
+| `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, complexity scoring, review checklist, approval pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 15 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-high`). |
-| `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-medium`). |
+| `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-low`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-1-low`). |
 | `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-1-low`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
@@ -44,8 +44,8 @@ This repo adds process around the agent: written rules it must follow, skills fo
 - **EVIDENCE** — a claim about the code counts as verified only if the agent read the file or ran the command in this session. Everything else is marked unsure.
 - **CANDOR** — the agent must push back on a bad request or a wrong assumption instead of agreeing.
 - **HALT** — one direct question when a real choice appears; no guessing on anything that matters.
-- **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the change; a tiny docs-only diff (~10 lines) gets the agent's own re-read instead (workflow.md).
-- **DELEGATE** — describable chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; hooks remind the agent when a tagged chunk had no matching spawn.
+- **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the change; a small docs-only diff that meets the rules in `workflow.md` gets the agent's own re-read instead.
+- **DELEGATE** — broad, independent chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; at most 3 run at once. Hooks remind the agent when a tagged chunk had no matching spawn.
 - **OWNER-CHAT / HANDOFF** — every message to you is short, plain English, conclusion first (workflow.md).
 
 ### 2. Four ways to work
@@ -54,7 +54,7 @@ Every task starts with a mode declaration:
 
 - **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
 - **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines, never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record. Fast uses narrow context: the files to edit, direct references, and only the conventions sections that apply.
-- **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines, with the same risk exclusions. The agent writes a short plan: what changes, which files, how to test it, and the main risks. You approve the plan. There is no independent plan-review subagent; the final change review stays independent.
+- **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines, with the same risk exclusions. The agent writes a short plan: what changes, which files, how to test it, and the main risks. You approve the plan. Medium plans skip the independent plan-review subagent; a complexity score of 6-10 moves the task to Planned first. The final change review stays independent.
 - **Planned** — every other code or config change. The agent writes a full plan file first: what changes, why, risks, docs, couplings, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
 
 On approval a Medium or Planned task is implemented with its own checks, a second independent review (`code-reviewer`, which can run tests), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
@@ -70,28 +70,30 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 | `save-progress` | Writes session state into the project work log; finalizes finished tasks. |
 | `resume-task` | Rebuilds context for a task from the work log. |
 | `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code. |
-| `scan-infra`| Read-only scan of infra configs, secrets, code, and deploy scripts for security issues, bugs, fragmented logic, and overly tangled code to simplify.|
+| `scan-infra` | Read-only scan of infra configs, secrets, code, and deploy scripts for security issues, bugs, fragmented logic, and overly tangled code to simplify. |
 | `qa-cases` | Turns a plan's test material into a manual QA list for Jira. |
-| `decision-report` | A strong model makes a design decision once; a cheaper model implements it later. |
-| `explain-project` / `explain-agent` | Guided tours of a codebase, or of this setup itself. |
+| `decision-report` | A strong model makes a design decision once; a cheaper model implements it later. A draft mode skips review and commit. |
+| `explain-project` | Overview, guided tour or generated feature list for a codebase. |
+| `explain-agent` | Explains this agent setup itself. |
 | `create-commit-msg` | Proposes the commit message; nothing else. |
-| `test-me` | Quizzes you on the project so you learn it (`/test`). |
+| `test-me` | Quizzes you on the project, including customer mode, so you learn it (`/test`). |
 | `finnish-lang` | Style guide for all Finnish text the agent writes; triggers on "suomeksi" and Finnish docs work. |
-| `model-benchmark` | Benchmarks CLI models on repository questions in 3 rounds with cooldowns (`/model-benchmark`). |
+| `model-benchmark` | Benchmarks CLI models across all effort levels on 5 role-based repository questions, with cooldowns (`/model-benchmark`). |
 
 ### 4. Enforcement: hooks and scripts
 
 Devin hooks run shell scripts at fixed moments. Review still blocks unfinished work; delegation hooks only remind:
 
-- `delegate-tag-gate.sh` — after a todo list of 4+ items, reminds the agent to tag items `delegate:` or `self:` and to delegate describable chunks.
+- `delegate-tag-gate.sh` — after a todo list of 4+ items, reminds the agent to tag items `delegate:` or `self:` and to delegate broad, independent chunks.
 - `delegate-spawn-gate.sh` — records subagent spawns and warns when a `delegate:` item is completed without a matching spawn. It does not block the todo write, the spawn, or the end of the turn. Helper spawns titled `extra:` are untracked and cannot fund an item.
 - `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while those agent-touched files are still unreviewed — the owner's own edits and other repos' changes pass free (once per turn, so it cannot loop).
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
-- `check-plan.sh` — validates plan structure, listed files, agent-test commands and owner-test commands before approval.
+- `check-plan.sh` — validates plan structure, size, listed files, test commands and command syntax before approval.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
+- `plain-english-reminder.sh` — injects the plain-English reminder into every prompt.
 - `test-agent-setup.sh` — runs behavioral checks for plan validation and the hook scripts.
 
-The hooks are registered in `~/.config/devin/config.json`. The wiring lives here as `config/hooks.json` — `scripts/sync-devin-config.sh` merges it into Devin's config — so the wiring and the scripts are all versioned in git. A `UserPromptSubmit` hook also injects a plain-English reminder into every prompt.
+The hooks are registered in `~/.config/devin/config.json`. The wiring lives here as `config/hooks.json` — `scripts/sync-devin-config.sh` merges it into Devin's config — so the wiring and the scripts are all versioned in git.
 
 ### 5. Per-project memory
 
@@ -151,7 +153,7 @@ Finally, onboard each repository: open it in Devin and ask "May agent files be a
 ## Design principles
 
 - **Evidence over confidence.** Unsure is said out loud; nothing is filled in.
-- **Independent review.** The agent that writes the code never marks its own work reviewed — a separate subagent does, and a hook enforces it. One exception: a tiny docs-only diff (~10 changed lines), which the agent re-reads itself.
+- **Independent review.** The agent that writes the code never marks its own work reviewed — a separate subagent does, and a hook enforces it. One exception: a small docs-only diff that meets the rules in `workflow.md`, which the agent re-reads itself.
 - **The owner keeps the decisions.** Plans, commit messages, server tests and deploys need your approval.
 - **Plain language.** Everything you read — chat, plans, reports — is short, common-word English.
 - **Everything is files.** Rules are markdown, skills are markdown, gates are bash. Auditable, diffable, versioned — no hidden prompt magic.
