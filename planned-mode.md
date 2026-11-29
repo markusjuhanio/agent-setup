@@ -15,6 +15,10 @@
 Use this order. The owner part ends at the horizontal rule; keep it short and easy to scan. The agent part starts after the rule and carries the implementation detail.
 
 ```markdown
+## Description
+
+- 1–3 short sentences in plain English: what the change does and why — the owner gets the point at a glance before any detail. No file names, function names or internal terms (OWNER-CHAT rules apply).
+
 ## User Review Required
 
 - Only questions, breaking changes, trade-offs or risks the owner must weigh.
@@ -84,6 +88,10 @@ Use this order. The owner part ends at the horizontal rule; keep it short and ea
 Use this shorter order. It keeps owner approval and test planning, but leaves out the full plan's separate docs, coupling and success sections. A docs file that changes is listed under "Files to Modify". A Medium plan must include the top line `Mode: Medium` near `Repo:` and `Complexity:`.
 
 ```markdown
+## Description
+
+- 1–3 short sentences in plain English: what the change does and why — the owner gets the point at a glance before any detail. No file names, function names or internal terms (OWNER-CHAT rules apply).
+
 ## User Review Required
 
 - Only questions, breaking changes, trade-offs or risks the owner must weigh.
@@ -130,6 +138,7 @@ Use this shorter order. It keeps owner approval and test planning, but leaves ou
 
 Format rules:
 
+- "Description" is required and comes first in the owner part, before "User Review Required" — `check-plan.sh` enforces the section. It is the one-glance version: 1–3 plain-English sentences, no file names or internal terms.
 - "Files to Modify" groups files by area with a bold label. Each file line has the exact shape `- [TAG] [basename](file:///absolute/path) — change`, tagged `[NEW]`, `[MODIFY]` or `[DELETE]`; a `[NEW]` line that intentionally creates a missing parent ends with `(create parent)`. Encode spaces in the file URL as `%20`.
 - Docs to update in a full Planned plan: grep the KIs and owner docs for every name the change touches — commands, scripts, files, settings, warnings — and list each file with a hit as "update" or "no change: <reason>". A Medium plan lists changed docs directly under "Files to Modify".
 - A plan that adds a part to work around another names the simpler alternative and why not. A task naming a decision report follows its recommendation, says where it deviates and why. ✗hide a gap by leaving it out.

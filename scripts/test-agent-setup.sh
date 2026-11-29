@@ -33,6 +33,10 @@ make_plan() {  # $1 plan path, $2 file line, $3 owner command
 Repo: $REPO
 Complexity: 1/10 — fixture plan for check-plan tests
 
+## Description
+
+- Fixture description for check-plan tests.
+
 ## Proposed Changes
 
 - Update the fixture rules in a safer format.
@@ -92,6 +96,10 @@ Repo: $REPO
 Mode: Medium
 Complexity: $4/10 — fixture plan for medium check-plan tests
 
+## Description
+
+- Fixture description for check-plan tests.
+
 ## Proposed Changes
 
 - Update the fixture rules in a safer format.
@@ -146,6 +154,32 @@ mv "$W/review-required.tmp" "$P"
 run_cmd "$ROOT/scripts/check-plan.sh" "$P"
 [ "$CODE" -eq 0 ] || fail "review-required plan failed: $OUT"
 printf '%s' "$OUT" | grep -q 'plan ok' || fail "review-required plan did not print plan ok: $OUT"
+
+# check-plan.sh: missing Description section is rejected
+P=$W/missing-description.md
+make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update the fixture" "echo ok"
+awk '/^## Description$/{f=1;next} f&&/^## /{f=0} !f{print}' "$P" > "$W/missing-description.tmp"
+mv "$W/missing-description.tmp" "$P"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -ne 0 ] || fail "missing-description plan unexpectedly passed"
+printf '%s' "$OUT" | grep -q 'missing section: description' || fail "missing-description message missing: $OUT"
+
+# check-plan.sh: Description may lead the owner part before Proposed Changes
+P=$W/description-first.md
+make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update the fixture" "echo ok"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -eq 0 ] || fail "description-first plan failed: $OUT"
+printf '%s' "$OUT" | grep -q 'plan ok' || fail "description-first plan did not print plan ok: $OUT"
+
+# check-plan.sh: a Description that does not lead the owner part is rejected
+P=$W/late-description.md
+make_plan "$P" "- [MODIFY] [existing.md](file://$REPO/existing.md) — update the fixture" "echo ok"
+awk '/^## Description$/{f=1;next} f&&/^## /{f=0} !f{print}' "$P" > "$W/late-description.tmp"
+printf '\n## Description\n\n- Late description.\n' >> "$W/late-description.tmp"
+mv "$W/late-description.tmp" "$P"
+run_cmd "$ROOT/scripts/check-plan.sh" "$P"
+[ "$CODE" -ne 0 ] || fail "late-description plan unexpectedly passed"
+printf '%s' "$OUT" | grep -q 'must start with "Description"' || fail "late-description message missing: $OUT"
 
 # check-plan.sh: missing MODIFY file
 P=$W/missing-modify.md

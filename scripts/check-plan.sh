@@ -25,9 +25,9 @@ PLAN=$1
 MEDIUM=0
 if awk 'NR <= 40 && tolower($0) ~ /^mode:[ \t]*medium[ \t]*$/ { found=1 } END { exit !found }' "$PLAN"; then
   MEDIUM=1
-  SECTIONS="proposed changes|verification plan|implementation steps|files to modify|risks and limits"
+  SECTIONS="description|proposed changes|verification plan|implementation steps|files to modify|risks and limits"
 else
-  SECTIONS="proposed changes|verification plan|implementation steps|files to modify|docs to update|couplings|success criteria|limits"
+  SECTIONS="description|proposed changes|verification plan|implementation steps|files to modify|docs to update|couplings|success criteria|limits"
 fi
 
 if ! STRUCT=$(awk -v sections="$SECTIONS" -v medium="$MEDIUM" '
@@ -81,7 +81,7 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" -v medium="$MEDIUM" '
     text = tolower($0); sub(/^#+[ \t]+/, "", text)
     hit = ""
     for (i = 1; i <= n; i++) if (index(text, want[i]) == 1) hit = want[i]
-    hlevel[++nh] = level; hname[nh] = hit
+    hlevel[++nh] = level; hname[nh] = hit; htext[nh] = text
     if (hit == "" && cur != "" && level > curlevel) {
       lines[cur]++
       if (cur == "verification plan") scanph($0)
@@ -111,9 +111,15 @@ if ! STRUCT=$(awk -v sections="$SECTIONS" -v medium="$MEDIUM" '
       for (j = 1; j <= nh; j++) if (hlevel[j] == sl) {
         if (hname[j] == "proposed changes" && p1 == 0) p1 = j
         if (hname[j] == "verification plan" && p2 == 0) p2 = j
-        if (hname[j] != "" && hname[j] != "proposed changes" && hname[j] != "verification plan" && (p1 == 0 || p2 == 0)) early = 1
+        if (hname[j] != "" && hname[j] != "description" && hname[j] != "proposed changes" && hname[j] != "verification plan" && (p1 == 0 || p2 == 0)) early = 1
       }
       if (p1 == 0 || p2 == 0 || p1 > p2 || early) { print "owner sections must be \"Proposed Changes\" then \"Verification Plan\""; bad = 1 }
+      if (seen["description"]) {
+        oend = nh + 1; ofirst = 0
+        for (j = 1; j <= nh; j++) if (htext[j] ~ /^agent implementation details/) { oend = j; break }
+        for (j = 1; j < oend; j++) if (hlevel[j] == sl) { ofirst = j; break }
+        if (ofirst == 0 || hname[ofirst] != "description") { print "owner part must start with \"Description\""; bad = 1 }
+      }
     }
     if (!repo) { print "missing top line: Repo: <absolute repo root>"; bad = 1 }
     if (!complex) { print "missing top line: Complexity: N/10 — <reason>"; bad = 1 }
