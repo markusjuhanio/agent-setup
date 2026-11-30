@@ -374,4 +374,34 @@ run_hook "$ROOT/scripts/review-gate.sh" '{"hook_event_name":"Stop"}'
 [ -z "$OUT" ] || fail "review-gate clean Stop did not skip lint: $OUT"
 unset DEVIN_PROJECT_DIR
 
+# review-gate.sh: Stop gates only the repos the session touched
+RG_SID=gate-session-a
+GA=$W/gate-a
+GB=$W/gate-b
+for r in "$GA" "$GB"; do
+  mkdir -p "$r"
+  git -C "$r" init -q
+  printf 'x\n' > "$r/f.txt"
+done
+printf 'y\n' >> "$GA/f.txt"
+export DEVIN_PROJECT_DIR="$GB"
+EDIT_GA='{"session_id":"'$RG_SID'","hook_event_name":"PostToolUse","tool_name":"edit","tool_input":{"file_path":"'$GA'/f.txt"},"tool_response":{"success":true}}'
+run_hook "$ROOT/scripts/review-gate.sh" "$EDIT_GA"
+[ "$CODE" -eq 0 ] || fail "review-gate session edit record failed: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" '{"session_id":"'$RG_SID'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "review-gate session Stop failed: code $CODE output $OUT"
+printf '%s' "$OUT" | grep -q '"decision": "block"' || fail "review-gate session Stop did not block: $OUT"
+printf '%s' "$OUT" | grep -q 'gate-a' || fail "review-gate session block did not name gate-a: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" '{"session_id":"gate-session-b","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "review-gate untouched Stop failed: code $CODE output $OUT"
+[ -z "$OUT" ] || fail "review-gate untouched Stop was not silent: $OUT"
+export DEVIN_PROJECT_DIR="$GA"
+run_cmd "$ROOT/scripts/review-gate.sh" --mark
+[ "$CODE" -eq 0 ] || fail "review-gate session --mark failed: $OUT"
+printf '%s' "$OUT" | grep -q 'review recorded' || fail "review-gate session --mark output missing: $OUT"
+run_hook "$ROOT/scripts/review-gate.sh" '{"session_id":"'$RG_SID'","hook_event_name":"Stop"}'
+[ "$CODE" -eq 0 ] || fail "review-gate session Stop after --mark failed: code $CODE output $OUT"
+[ -z "$OUT" ] || fail "review-gate session Stop after --mark was not silent: $OUT"
+unset DEVIN_PROJECT_DIR
+
 printf 'agent-setup tests ok\n'

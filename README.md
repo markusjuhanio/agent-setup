@@ -86,7 +86,7 @@ Devin hooks run shell scripts at fixed moments. Review still blocks unfinished w
 
 - `delegate-tag-gate.sh` — after a todo list of 4+ items, reminds the agent to tag items `delegate:` or `self:` and to delegate broad, independent chunks.
 - `delegate-spawn-gate.sh` — records subagent spawns and warns when a `delegate:` item is completed without a matching spawn. It does not block the todo write, the spawn, or the end of the turn. Helper spawns titled `extra:` are untracked and cannot fund an item.
-- `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while those agent-touched files are still unreviewed — the owner's own edits and other repos' changes pass free (once per turn, so it cannot loop).
+- `review-gate.sh` — hooks record each file the agent's own tools create or modify (per repo; exec edits to files already dirty before the exec excepted), and on every stop the agent is blocked only while files the session touched are still unreviewed — the owner's own edits and changes in repos the session never touched pass free (once per turn, so it cannot loop).
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
 - `check-plan.sh` — validates plan structure, size, listed files, test commands and command syntax before approval.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
