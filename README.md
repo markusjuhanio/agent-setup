@@ -25,7 +25,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, complexity scoring, review checklist, approval pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
-| `skills/` | 15 task skills — procedure manuals the agent loads when a job matches (see below). |
+| `skills/` | 16 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-high`). |
 | `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-low`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-1-low`). |
@@ -70,7 +70,8 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 | `save-progress` | Writes session state into the project work log; finalizes finished tasks. |
 | `resume-task` | Rebuilds context for a task from the work log. |
 | `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code. |
-| `scan-infra` | Read-only scan of infra configs, secrets, code, and deploy scripts for security issues, bugs, fragmented logic, and overly tangled code to simplify. |
+| `scan-vulnerabilities` | Read-only attacker-minded scan for concrete vulnerabilities, secrets, and attack paths. |
+| `scan-quality` | Read-only scan for bugs, fragile design, reliability risks, and maintenance problems. |
 | `qa-cases` | Turns a plan's test material into a manual QA list for Jira. |
 | `decision-report` | A strong model makes a design decision once; a cheaper model implements it later. A draft mode skips review and commit. |
 | `explain-project` | Overview, guided tour or generated feature list for a codebase. |

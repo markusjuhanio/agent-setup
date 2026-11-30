@@ -59,7 +59,7 @@ Project facts the rules and skills rely on. Skills read these sections by name: 
 
 ## Threat model
 
-- TODO: who can reach the system and from where, what protects it, what is open on purpose. Used by `scan-infra`.
+- TODO: who can reach the system and from where, what protects it, what is open on purpose. Used by `scan-vulnerabilities`.
 
 ## Repo checklist
 

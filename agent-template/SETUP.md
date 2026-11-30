@@ -42,7 +42,7 @@ This folder holds the templates to copy: `conventions.md`, `ki-README.md` and `w
    Read $PROJ/docs/ki/conventions.md. Fill every TODO in $PROJ/docs/ki/conventions.md and $PROJ/docs/ki/README.md from what you can verify in this repo (file:line). List what you could not verify as questions for me. Do not guess.
    ```
 
-3. Skills are global; there is no per-project removal. They read `conventions.md` sections: Owner docs `none` → `update-docs` stops by itself; `scan-infra` does nothing if the repo has no server or infra config.
+3. Skills are global; there is no per-project removal. They read `conventions.md` sections: Owner docs `none` → `update-docs` stops by itself; `scan-quality` can scan any repo; `scan-vulnerabilities` uses the Threat model.
 
 4. Create the domain KIs by running `sync-kis`.
 
