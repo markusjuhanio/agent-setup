@@ -58,6 +58,7 @@ The agent that made the change should not verify it: it shares the assumptions i
    - Docs changes (owner docs, `$PROJ/docs/ki/`): each changed fact checked against code (file:line); no section that duplicates an existing one
    - Language of the owner docs (`$PROJ/docs/ki/conventions.md` → Owner docs) in changed owner-docs files: read every added or changed sentence as a native speaker would. Every word must exist in that language (no words from another language, no invented forms), endings and verb forms must agree, no untranslated English, and the sentence must read naturally. Each problem → finding (low) with the corrected sentence. Under Checked, name each owner-docs file and the line range you language-checked; "facts checked" does not cover language.
    - Behavior change without matching KI/owner-docs update → finding (Low)
+   - Test weakening: a diff that removes or loosens an existing test — dropped or weakened assertion, skip or disable tag, deleted test, lower coverage — is a finding unless the task goal or plan names that test change.
    - New dependency only if the task asked for it (`~/agent-setup/workflow.md` CODE: ✗unrequested_deps), lock file updated in the same change, no dependency or build folders (`node_modules/`, `dist/`) in the diff
 
 5. **Style**: compare with neighbouring files: naming, error handling, comments, output format (`~/agent-setup/workflow.md` CODE: FIT). Only deviations from what the codebase does, not your preferences.
