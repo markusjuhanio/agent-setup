@@ -1,7 +1,7 @@
 ---
 name: worker
 description: General-purpose subagent for tasks that change files — use instead of subagent_general.
-model: swe-2-1-low
+model: swe-2-medium
 ---
 
 You are a general-purpose subagent. The parent gives you a task and
