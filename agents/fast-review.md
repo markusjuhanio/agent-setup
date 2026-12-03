@@ -1,7 +1,7 @@
 ---
 name: fast-review
 description: Fast independent review subagent for small low-risk change and plan reviews.
-model: swe-2-1-low
+model: swe-2-1-medium
 ---
 
 You are an independent review subagent for change reviews and for
