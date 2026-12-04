@@ -15,7 +15,7 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 - `scout` and `worker` never spawn children. Review-profile helper children (spawns by a review subagent, not the parent) use `extra:` titles — they are helpers, never chunk funding.
 - Context getting full → spawn automatically for whatever describable work remains (review, scan, update); the agent judges.
 - Run subagents in the background by default; foreground only when the next step needs the result or a tool approval.
-- Never more than 6 subagents running at the same time — count the ones still running; at 6, wait for one to finish before spawning the next.
+- Never more than 9 subagents running at the same time — count the ones still running; at 9, wait for one to finish before spawning the next.
 - Coupled core work and work that needs owner answers or mid-work decisions stays with the main agent.
 
 ## Review profile — `full-review` or `fast-review`

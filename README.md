@@ -45,7 +45,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 - **CANDOR** — the agent must push back on a bad request or a wrong assumption instead of agreeing.
 - **HALT** — one direct question when a real choice appears; no guessing on anything that matters.
 - **VERIFY / REVIEW** — no "done" before an independent review subagent has checked the change; a small docs-only diff that meets the rules in `workflow.md` gets the agent's own re-read instead.
-- **DELEGATE** — broad, independent chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; at most 6 run at once. Hooks remind the agent when a tagged chunk had no matching spawn.
+- **DELEGATE** — broad, independent chunks of work (surveys, scans, reviews, doc updates) go to subagents, so the main agent keeps its context for the decisions only it can make; at most 9 run at once. Hooks remind the agent when a tagged chunk had no matching spawn.
 - **OWNER-CHAT / HANDOFF** — every message to you is short, plain English, conclusion first (workflow.md).
 
 ### 2. Four ways to work

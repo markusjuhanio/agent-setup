@@ -160,7 +160,7 @@ Format rules:
 
 Plan review, after `check-plan.sh` prints `plan ok`, before approval — skipped for Medium plans and for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (Devin: the profile the Review profile section of `~/agent-setup/delegate.md` selects — `full-review` or `fast-review` when the plan-review conditions there hold; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
 
-Helpers: when the plan's factual claims split into at least 3 independent claim groups (per Files to Modify area or claim cluster — a large plan), the reviewer may give each group to a `scout` child (at most 5; `~/agent-setup/delegate.md` Chunks helper children — `extra:` title, background), one per group with its claims and cited sources; it keeps the plan-level checks itself (owner part, Proposed Changes match, Manual Verification, duplication) and re-reads each claim's cited lines before writing it as a finding. A plan that does not split this way is checked by the reviewer alone.
+Helpers: when the plan's factual claims split into at least 3 independent claim groups (per Files to Modify area or claim cluster — a large plan), the reviewer may give each group to a `scout` child (at most 9; `~/agent-setup/delegate.md` Chunks helper children — `extra:` title, background), one per group with its claims and cited sources; it keeps the plan-level checks itself (owner part, Proposed Changes match, Manual Verification, duplication) and re-reads each claim's cited lines before writing it as a finding. A plan that does not split this way is checked by the reviewer alone.
 
 Checks:
 
