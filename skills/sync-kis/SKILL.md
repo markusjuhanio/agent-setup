@@ -91,7 +91,7 @@ Every domain folder (`$PROJ/docs/ki/<domain>/`) must contain:
 2. **Work Log Update**:
    - Update `$PROJ/docs/work-log.md` to the current state format per `~/agent-setup/workflow.md` by following the save-progress skill (new entry at the top, archive step 6). Never delete entries or open `[ ]` items.
    - Always log the sync, also when the result is "no drift". Write the audited head commit in the entry (e.g. "audited `bf1b200`") — every sync validates everything, so no base commit is recorded.
-   - With no KI changes, use the save-progress one-commit finish.
+   - With no KI changes, use the `finalize-task` one-commit finish.
 
 ### 5. Check & Report
 

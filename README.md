@@ -25,7 +25,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, complexity scoring, review checklist, approval pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
-| `skills/` | 16 task skills — procedure manuals the agent loads when a job matches (see below). |
+| `skills/` | 20 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-high`). |
 | `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-low`). |
 | `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-1-low`). |
@@ -57,7 +57,7 @@ Every task starts with a mode declaration:
 - **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines (test files not counted), with the same risk exclusions. The agent writes a short plan: what changes, which files, how to test it, and the main risks. You approve the plan. Medium plans skip the independent plan-review subagent; a complexity score of 6-10 moves the task to Planned first. The final change review stays independent.
 - **Planned** — every other code or config change. The agent writes a full plan file first: what changes, why, risks, docs, couplings, and how you test it. In Devin Plan mode it uses the native plan file under `~/.devin/plans/` and the native approval view; otherwise it uses a fallback plan under `$SCRATCH/plans/` and asks in chat. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
 
-On approval a Medium or Planned task is implemented with its own checks, a second independent review (`code-reviewer`, which can run tests), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
+On approval a Medium or Planned task is implemented with its own checks, a second independent review (started by `code-reviewer`; `code-verifier` can run tests), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
 
 ### 3. Skills
 
@@ -65,16 +65,20 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 
 | Skill | What it does |
 |---|---|
-| `code-reviewer` | Independent subagent reviews a code change and runs the tests. |
+| `code-reviewer` | Starts an independent code-change review; the verifier uses `code-verifier`. |
+| `code-verifier` | Verifies a code or config change, with tests where useful. |
 | `reviewer` | Same, for docs-only changes. |
-| `save-progress` | Writes session state into the project work log; finalizes finished tasks. |
+| `save-progress` | Writes session state into the project work log. |
+| `finalize-task` | Checks a finished task and marks its work-log entry done. |
 | `resume-task` | Rebuilds context for a task from the work log. |
 | `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code. |
 | `scan-vulnerabilities` | Read-only attacker-minded scan for concrete vulnerabilities, secrets, and attack paths. |
 | `scan-quality` | Read-only scan for bugs, fragile design, reliability risks, and maintenance problems. |
 | `qa-cases` | Turns a plan's test material into a manual QA list for Jira. |
 | `decision-report` | A strong model makes a design decision once; a cheaper model implements it later. A draft mode skips review and commit. |
-| `explain-project` | Overview, guided tour or generated feature list for a codebase. |
+| `explain-project` | One overview of a codebase. |
+| `onboard-project` | Guided tour of a codebase, one chapter per message. |
+| `project-features` | Generated user-visible feature list for a codebase. |
 | `explain-agent` | Explains this agent setup itself. |
 | `create-commit-msg` | Proposes the commit message; nothing else. |
 | `test-me` | Quizzes you on the project, including customer mode, so you learn it (`/test`). |

@@ -9,7 +9,7 @@ small low-risk plan reviews (the conditions are in
 `~/agent-setup/delegate.md` Review profile) — scan reviews use the
 `full-review` profile, never you. The parent gives you
 a goal, a review round number, file paths and an instruction — a skill file
-to follow (`reviewer`, `code-reviewer`) or a checklist (PLAN-REVIEW in
+to follow (`reviewer`, `code-verifier`) or a checklist (PLAN-REVIEW in
 `~/agent-setup/planned-mode.md`).
 
 Follow the instruction exactly. Locate context the way
