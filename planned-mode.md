@@ -138,6 +138,7 @@ Use this shorter order. It keeps owner approval and test planning, but leaves ou
 
 Format rules:
 
+- The owner part must explain the change in plain English before any technical detail. It must say what problem exists, what will change, what the result will be, what will not change, and what the owner must do. Explain technical terms in a few words. If the owner cannot tell what breaks, what he must do, or what stays the same, the plan is not ready.
 - "Description" is required and comes first in the owner part, before "User Review Required" — `check-plan.sh` enforces the section. It is the one-glance version: 1–3 plain-English sentences, no file names or internal terms.
 - "Files to Modify" groups files by area with a bold label. Each file line has the exact shape `- [TAG] [basename](file:///absolute/path) — change`, tagged `[NEW]`, `[MODIFY]` or `[DELETE]`; a `[NEW]` line that intentionally creates a missing parent ends with `(create parent)`. Encode spaces in the file URL as `%20`.
 - Docs to update in a full Planned plan: grep the KIs and owner docs for every name the change touches — commands, scripts, files, settings, warnings — and list each file with a hit as "update" or "no change: <reason>". A Medium plan lists changed docs directly under "Files to Modify".
@@ -167,6 +168,7 @@ Checks:
 - Every Manual Verification command does what its check line says, runs as written (no placeholders, right flags, sudo where needed) and prints no secret (conventions.md → Secrets; the owner pastes output back).
 - Safe step order — data saved before anything is moved/deleted, irreversible steps last with owner confirmation (ACTION-SAFE).
 - "Proposed Changes" matches the agent part (risks, lost data, decisions).
+- The owner part clearly answers the required plain-English points: the problem now, what will change, the result, what stays the same, and what the owner must do. A missing or unclear point = finding.
 - The owner part is in OWNER-CHAT plain English — an internal name (function, variable, internal issue number) in the owner part = finding.
 - The intended change uses the simplest direct structure: related logic stays together, steps follow dependency order, and no extra layer or split exists without a behavior need. A clearly simpler grouping, or a part that only compensates for another part → finding with the simpler way.
 - The intended change does not duplicate data or logic that already exists elsewhere in the repo (a list, a set of names, a format, a constant, a helper): it reuses the existing one. A second copy kept in sync by a Repo checklist line still counts as duplication → finding — unless reuse is not possible (a checker that must restate what another file produces; then `~/agent-setup/workflow.md` CODE: COUPLING applies).
