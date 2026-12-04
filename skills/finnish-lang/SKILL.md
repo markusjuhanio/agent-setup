@@ -6,7 +6,7 @@ description: >-
   editing Finnish text.
 ---
 
-# Finnish Language (`finnish-lang`)
+# Finnish Language (`finnnish-lang`)
 
 Apply this guide to all Finnish text you write or edit. Keep commands, file paths, identifiers, and proper names in their original form.
 
@@ -65,13 +65,19 @@ Use established Finnish IT and systems terminology consistently:
 | troubleshooting | vianmääritys / vianetsintä |
 | downtime / maintenance window | käyttökatko / huoltoikkuna |
 | rollback | palautus edelliseen versioon (or *rollback*) |
+| account / account ID | tili / tilitunniste |
+| debug / debug log | virheenkorjaus- / virheenkorjausloki |
+| backend | taustapalvelu |
+| workspace | työtila |
+| phishing | tietojenkalastelu |
 
 ## 4. Grammar, punctuation, and compounds
 
-- **Compound words (*yhdyssanat*):** Write compounds together (*tietokantayhteys*, *palvelinasetukset*, *virheilmoitus*, *käyttöoikeudet*). Use a hyphen when the first part is an acronym, number, or foreign word (*SSH-yhteys*, *TLS-varmenne*, *Docker-kontti*, *PostgreSQL-tietokanta*, *CI/CD-putki*).
+- **Compound words (*yhdyssanat*):** Write compounds together (*tietokantayhteys*, *palvelinasetukset*, *virheilmoitus*, *käyttöoikeudet*, *datamuutos*, *datatiedosto*, *virheenkorjaustila*). Use a hyphen when the first part is an acronym, number, or foreign word (*SSH-yhteys*, *TLS-varmenne*, *Docker-kontti*, *PostgreSQL-tietokanta*, *CI/CD-putki*, *kernel-loki*).
 - **Inflecting acronyms:** Attach case endings with a colon — *API:n*, *URL:stä*, *DNS:ään*, *CLI:ssä* (read the pronunciation aloud to pick the right vowel: *ä* vs. *a*).
-- **Comma rules:** Always place a comma before subordinate clauses (*että*, *jotta*, *koska*, *kun*, *jos*, *vaikka*, *joka*, *mikä*).
+- **Comma rules:** Always place a comma before subordinate clauses (*että*, *jotta*, *koska*, *kun*, *jos*, *vaikka*, *joka*, *mikä*) and between coordinated clauses or items when needed for clarity.
 - **Keep technical tokens untouched:** Never translate CLI commands, file paths, variable names, YAML/JSON keys, or raw error strings.
+- **Formatting and numbers:** Use LaTeX-style syntax (`$...$` for inline and `$$...$$` for display) for mathematical notation and formulas instead of raw Unicode math characters. Keep numbers and units consistent (such as `$2^{64}$` and `$2 \times \text{qps}$`).
 
 ## 5. Self-review checklist
 
@@ -81,3 +87,4 @@ Before finishing any Finnish text, verify:
 2. Are compound words, hyphens, colons in acronyms, and commas before subordinate clauses correct?
 3. Are all headings and table headers (e.g. *Muuttuja*, *Kuvaus*, *Oletusarvo*, *Pakollinen*) in idiomatic Finnish?
 4. Does the text read as if written directly by a native Finnish systems engineer?
+5. Are technical terms like *tili*, *virheenkorjaus-*, *taustapalvelu*, and *tietojenkalastelu* used consistently?
