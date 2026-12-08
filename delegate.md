@@ -26,14 +26,6 @@ Change reviews pick a profile before spawning. Scan reviews always use `full-rev
 - `full-review` — everything else: bigger diffs, code that runs commands or touches data in risky ways, and every review not clearly small and low-risk.
 - `fast-review` or `full-review` unknown to the session (profile list not yet reloaded — a session started before the rename still lists `review`/`review-fast`, which stay valid) → use the review profile the session does list. No review profile listed at all → the SUBAGENT-REVIEW `worker` fallback.
 
-## SUBAGENT-PLAN — spawn rules for the `planner` subagent
-
-- The `planner` writes the plan draft and does the plan gather in its own context window, so the parent's window stays free for the owner conversation. Default: every Planned and Medium plan. Skip only when the task is already clear and small — handing it over costs more than it saves — and say so in one line.
-- Spawn once the task is clear enough to hand over. Pass the task goal, the mode, the repo root, the work-order line, the plan file path (`$SCRATCH/plans/<slug>.md`) and the key paths already known; state what it must not cover. Foreground: the pipeline waits for the draft. The planner cannot ask the owner — it returns open questions and unverified points instead.
-- The parent asks the owner (HALT) and sends the answers back with `run_subagent` `resume`; review findings and owner change requests go back the same way, small fixes the parent edits directly.
-- The parent does not re-read the planner's citations — one exception: when the independent plan review is skipped (Medium, `Complexity: 1-3`) the parent runs the PLAN-REVIEW checklist itself and reads the cited lines it checks. The parent drives the pipeline itself: `check-plan.sh`, the review rounds, the approval. `write_plan` available → the parent copies the draft into the native file and keeps it current — the native file stays the single plan of record, the `$SCRATCH` draft is only the transient working copy.
-- Empty return or missing plan file → retry once → stop, tell owner. A rate-limit failure is not retried — the parent writes the plan itself and says so.
-
 ## SUBAGENT-REVIEW — spawn rules for review subagents (plan reviews, change reviews, scan reviews)
 
 - One subagent in the background, one at a time. Title `<task> round N` (e.g. `P1 round 2`), never "Plan review #N"/"Change review #N" — the return line already carries that label and the UI prints title and return on one line.
