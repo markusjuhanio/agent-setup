@@ -1,6 +1,8 @@
 ---
 name: test-me
-description: Quiz me about this project so I learn it deeply — one question at a time, verified against code and docs. Triggers: "test me", "testaa minut".
+description: >-
+  Quiz me about this project so I learn it deeply — one question at a time,
+  verified against code and docs. Triggers: "test me", "testaa minut".
 triggers:
   - user
 allowed-tools:
