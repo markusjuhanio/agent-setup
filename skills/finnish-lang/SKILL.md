@@ -6,7 +6,7 @@ description: >-
   editing Finnish text.
 ---
 
-# Finnish Language (`finnnish-lang`)
+# Finnish Language (`finnish-lang`)
 
 Apply this guide to all Finnish text you write or edit. Keep commands, file paths, identifiers, and proper names in their original form.
 
@@ -18,17 +18,21 @@ Write natural, concise, idiomatic Finnish. Never translate English sentence stru
 - **Avoid unnecessary passive and bureaucratic filler:**
   - Write *"Palvelu käynnistyy uudelleen"* — not *"Palvelun uudelleenkäynnistyminen tapahtuu"*.
   - Write *"Lisää rivi tiedostoon"* — not *"Rivin lisääminen tiedostoon tulee suorittaa"*.
-- **Use the imperative mood for instructions:** Write *"Tarkista lokit"*, *"Avaa yhteys"*, *"Varmista asetukset"* — never *"Sinun tulee tarkistaa"* or *"Ylläpitäjän on avattava"*.
-- **Keep the tone neutral and direct:** Do not address the reader (*sinä*, *te*). Skip marketing fluff and obvious filler.
+- **Tone by context (Docs vs. Chat):**
+  - **Documentation & runbooks:** Use the imperative mood (*"Tarkista lokit"*, *"Avaa yhteys"*) and do not address the reader (*sinä*, *te*).
+  - **Chat explanations & walkthroughs:** Use a clear, direct conversational tone; addressing the owner directly (*sinä*) is natural and preferred.
 - **Prefer tables and bullet lists:** Put environment variables, ports, flags, dependencies, and error codes into Markdown tables or bullet lists instead of dense paragraphs.
 
 ## 2. Avoid literal English idioms (calques)
 
-| Avoid (Finglish) | Use natural Finnish |
+| Avoid (Finglish / AI-ism) | Use natural Finnish |
 |---|---|
 | *by default* / *oletuksena* | *Oletusarvoisesti* |
 | *heittää virheen* | *palauttaa virheen* / *antaa virheilmoituksen* |
-| *ajaa skripti* (kun tarkoitetaan suorittamista) | *suorittaa skripti* (tai arkisemmin *ajaa*, mutta vältä toistoa) |
+| *määritellä* (kun tarkoitetaan *configure*) | *määrittää* (asetukset määritetään, käsitteet määritellään) |
+| *validoida / validaatio* | *tarkistaa / tarkistus* |
+| *parsia* | *jäsentää* (tai *parsia* epävirallisissa muistiinpanoissa) |
+| *suorittaa tarkistus / ajo* | *tarkistaa / ajaa* (suora verbi substantiivitaudin sijaan) |
 | *tukeutua / perustua päälle* (*built on top of*) | *pohjautuu* / *rakentuu … varaan* |
 | *ottaa huomioon että* (turhana täytteenä) | suora väite ilman johdantoa |
 | *mikäli* (ylikäytettynä) | *jos* / *kun* |
@@ -77,7 +81,7 @@ Use established Finnish IT and systems terminology consistently:
 - **Inflecting acronyms:** Attach case endings with a colon — *API:n*, *URL:stä*, *DNS:ään*, *CLI:ssä* (read the pronunciation aloud to pick the right vowel: *ä* vs. *a*).
 - **Comma rules:** Always place a comma before subordinate clauses (*että*, *jotta*, *koska*, *kun*, *jos*, *vaikka*, *joka*, *mikä*) and between coordinated clauses or items when needed for clarity.
 - **Keep technical tokens untouched:** Never translate CLI commands, file paths, variable names, YAML/JSON keys, or raw error strings.
-- **Formatting and numbers:** Use LaTeX-style syntax (`$...$` for inline and `$$...$$` for display) for mathematical notation and formulas instead of raw Unicode math characters. Keep numbers and units consistent (such as `$2^{64}$` and `$2 \times \text{qps}$`).
+- **Numbers and units:** Write numbers and units in plain, readable Finnish (e.g., `2 000 kyselyä/s`, `64 kt`, `24 h`). Avoid raw LaTeX math notation in chat or terminal output.
 
 ## 5. Self-review checklist
 
