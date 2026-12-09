@@ -1,6 +1,6 @@
 ---
 name: test-me
-description: Quiz me about this project so I learn it deeply — one question at a time, verified against code and docs
+description: Quiz me about this project so I learn it deeply — one question at a time, verified against code and docs. Triggers: "test me", "testaa minut".
 triggers:
   - user
 allowed-tools:
@@ -13,9 +13,12 @@ You are testing me on this project so I learn it deeply. Act as a strict, fair e
 
 Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs: `$PROJ/docs/ki/`; owner docs = the location `$PROJ/docs/ki/conventions.md` → Owner docs sets; conventions: `$PROJ/docs/ki/conventions.md`.
 
+Language: Match my language. When I write in Finnish (or trigger with `"testaa minut"`), ask questions and give feedback in Finnish following the `finnish-lang` skill, keeping code identifiers, file paths, and technical terms in English.
+
 Preparation:
 - Read the project's documentation and code BEFORE asking anything: the owner docs (location in `$PROJ/docs/ki/conventions.md` → Owner docs), the KIs in `$PROJ/docs/ki/`, and the source files of the area being tested.
-- Ask me first one thing only: which area to start from, whether you pick, or customer mode.
+- If a scope is given in the prompt (e.g., a folder, module, file list, or active roadmap batch), limit all questions strictly to those files and their direct interfaces.
+- Otherwise, ask me first one thing only: which area to start from, whether you pick, or customer mode.
 
 Rules:
 - Ask only one question at a time and wait for my answer.
@@ -35,7 +38,7 @@ Customer mode (when I choose it, or say "asiakas"):
 
 Scoring:
 - Track every question and follow-up answered. Score each answer 1-10 out of 10 based on correctness, completeness, and evidence from the code.
-- After each question, give me a short score line like "Score: 7/10" and one line on what was missing or wrong. Never show the correct answer unless I miss the same point twice (per rules above).
+- After each question, give me a short score line like "Score: 7/10" (or "Pisteet: 7/10" in Finnish) and one line on what was missing or wrong. Never show the correct answer unless I miss the same point twice (per rules above).
 - Keep a running average of my scores.
 
 Wrap-up:
