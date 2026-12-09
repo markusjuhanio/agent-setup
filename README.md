@@ -127,6 +127,8 @@ A Fast task skips the plan steps: `request → edit → local checks → change 
 
 You see two approval points on a Medium or Planned task — the plan and the commit message — plus test steps where only you can check (a phone, a server, a deploy). A Fast task asks only for the commit.
 
+Write "pre-approved" in a task prompt and the agent skips those questions for that task — plan approval, the commit question and the finalize question. The reviews, local checks and your manual test steps still run, and anything risky or unclear still stops to ask.
+
 ## Setup
 
 Requires Devin (Desktop or CLI), git, python3 (the gate scripts parse hook JSON), jq (`sync-devin-config.sh`) and bash. Developed on macOS; the scripts are written for bash 3.2 and BSD tools, so they also run on Linux.
