@@ -28,8 +28,8 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `skills/` | 20 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews (pins `swe-2-1-high`). |
 | `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans (pins `swe-2-1-low`). |
-| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-medium`). |
-| `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-medium`). |
+| `agents/worker.md` | Profile for delegate chunks that write files or run commands (pins `swe-2-high`). |
+| `agents/scout.md` | Profile for read-only research subagents (pins `swe-2-high`). |
 | `scripts/` | Enforcement and helper scripts, called by hooks or by the agent. |
 | `config/` | Canonical Devin hooks block, merged into `~/.config/devin/config.json` by `scripts/sync-devin-config.sh`. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
