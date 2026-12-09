@@ -23,6 +23,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 - Flag fragmented code or config only when splitting definitions, rules, constants, or logic across separate files or domains creates a real drift or bug risk and is not intentionally separated by the KIs.
 - Flag tangled code or config only when deep nesting, convoluted control flow, circular dependencies, or overly complex chains hide real bugs and a concrete simplification reduces risk without breaking intentional boundaries.
 - Flag brittle workarounds / hacks ("purkka") only when an ad-hoc glue solution creates failure or maintenance risk and can be replaced cleanly with a native feature or proper abstraction — ignore intentional workarounds documented in the KIs.
+- Flag dead code — unused functions, unreachable branches, stale config keys, obsolete scripts — only when it creates concrete maintenance risk, such as misleading reuse, drift, or hiding the real path; ignore harmless leftovers.
 
 ## Procedure
 
@@ -64,6 +65,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 7. **Scan Design Decisions with Concrete Harm**:
   - Wrong abstraction boundaries, tight coupling, hidden shared state, or unclear ownership that has already caused or is likely to cause bugs or drift.
   - A component doing work another component already owns, when the duplication creates real maintenance cost.
+  - Dead code — unused functions, unreachable branches, stale config keys, obsolete scripts — only when it creates real maintenance risk.
   - Technology or format misuse that makes normal operation harder than the standard alternative.
   - Do not report taste, preference, or a design that is merely different from what you would choose.
 
@@ -110,7 +112,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
     - **Component**: <code/infra/config/deploy/tests/automation>
     - **File**: <file path>
     - **Severity**: Critical
-    - **Type**: <bug/reliability/fragmentation/tangled logic/workaround/design/test gap>
+    - **Type**: <bug/reliability/fragmentation/tangled logic/workaround/design/dead code/test gap>
     - **Description**: <detailed explanation>
     - **Risk**: <concrete impact and how it can happen>
     - **Evidence**: <Confirmed: file:line and what it shows | Not confirmed: what is missing plus the exact owner command>
