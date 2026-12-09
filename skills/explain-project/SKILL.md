@@ -10,7 +10,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 Read `$PROJ/docs/ki/` and the owner docs first, then the code — describe only what those files and the code say; not found → "unknown". Docs and code disagree → describe what the code does and name the mismatch. Never show secrets or identifiers (`conventions.md` → Secrets): use placeholders like `<api-key>`.
 
-Language: Match the trigger language (if triggered in Finnish, write the explanation in plain Finnish while keeping code identifiers, file paths, and technical terms in English).
+Language: Match the trigger language (if triggered in Finnish, write the explanation in Finnish following the `finnish-lang` skill while keeping code identifiers, file paths, and technical terms in English).
 
 ## Mode 1: Full Overview — "explain project", "esittele projekti"
 

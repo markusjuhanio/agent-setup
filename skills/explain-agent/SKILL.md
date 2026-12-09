@@ -10,6 +10,8 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 Read first: `~/agent-setup/global-rules.md`, `~/agent-setup/workflow.md`, `~/agent-setup/planned-mode.md`, `~/agent-setup/delegate.md`, `~/agent-setup/handoff.md`, every `~/agent-setup/skills/*/SKILL.md`, `~/agent-setup/scripts/`, the hook config (`~/.config/devin/config.json` → `hooks`; `.devin/hooks.v1.json` in the code repo when present) and `~/agent-setup/agent-template/`. Describe only what those files say; not found → "unknown". Never show secrets or identifiers; use placeholders like `<org-id>`.
 
+Language: Match the trigger language (if triggered in Finnish, write the explanation in Finnish following the finnish-lang skill while keeping code identifiers, file paths, and technical terms in English).
+
 Chat output, plain language per OWNER-CHAT, max ~35 lines:
 - the problem it solves
 - the parts and what each does (one line each)
