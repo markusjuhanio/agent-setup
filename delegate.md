@@ -2,6 +2,8 @@
 
 Read this before the first tagged todo list or subagent spawn of a session. The always-on rule carries the core; this file carries the mechanics.
 
+Agent profiles (`full-review`, `fast-review`, `scout`, `worker`) and their models are defined in `~/agent-setup/agents/*.md`. If a profile is not listed in the session's `invoke_subagent` tool, define it with `define_subagent` from its `~/agent-setup/agents/<name>.md` file (or pass the matching `Model` to `invoke_subagent`).
+
 ## Chunks
 
 - Tag each step in `update_steps` as `delegate:` or `self:`. Pending work is not stopped.
