@@ -4,7 +4,7 @@ Read this before the first tagged todo list or subagent spawn of a session. The 
 
 ## Chunks
 
-- The hooks remind; they never block `todo_write`, `run_subagent` or Stop. `delegate-tag-gate.sh` warns after a large todo list misses tags or has too few `delegate:` chunks. `delegate-spawn-gate.sh` warns after a `delegate:` item is completed without a matching subagent spawn. Pending work is not stopped.
+- Tag each step in `update_steps` as `delegate:` or `self:`. Pending work is not stopped.
 - Tag by intent: `delegate:` = a narrow independent subagent chunk worth a spawn — reviews included — `self:` = the main agent's. Retag when a chunk changes hands.
 - Write `delegate:` items as short chunk titles — the details go in the spawn prompt. The spawn `title` copies the item's text after `delegate:` exactly, plus an optional part/batch suffix for a split (`(part 2)`, `batch B`). Exact or near-exact titles let the advisory hook match the spawn to the item. Helper spawns that do not complete a `delegate:` item start their title with `extra:` — they are untracked and cannot fund an item. Each prompt states what the chunk must not cover, so coverage does not overlap.
 - A failed or empty chunk is retried once — except a rate-limit failure: no retry, the main agent does the chunk itself (review chunks excepted — see SUBAGENT-REVIEW).
@@ -30,7 +30,7 @@ Change reviews pick a profile before spawning. Scan reviews always use `full-rev
 
 - One subagent in the background, one at a time. Title `<task> round N` (e.g. `P1 round 2`), never "Plan review #N"/"Change review #N" — the return line already carries that label and the UI prints title and return on one line.
 - No review profile known to the session (`full-review`, `fast-review`, or pre-rename `review`/`review-fast`) → run on `worker`, add "(review profile unavailable)" to the result line.
-- A later round resumes the same subagent (`run_subagent` `resume` — its transcript carries the context; pass only the round number, the previous findings and the delta); spawn fresh only when the earlier agent is gone.
+- A later round resumes the same subagent (`send_message` to its `conversationId` — its transcript carries the context; pass only the round number, the previous findings and the delta); spawn fresh only when the earlier agent is gone.
 - Empty return or missing report file → retry once → stop, tell owner. A rate-limit failure is not retried either — stop, tell owner (never self-review). ✗review_own_change_silently.
 - The subagent runs no commands unless its skill says so (reading or searching files is not running a command).
 - Scope: what the change states or touches — each claim at its cited source, read further only when the cite does not hold or is missing; callers and consumers of changed code count as touched; ✗spot-checks of untouched text.
