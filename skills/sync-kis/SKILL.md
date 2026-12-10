@@ -15,6 +15,17 @@ Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` a
 
 ## Execution Workflow
 
+### 0. Early Exit
+
+A completed sync writes `$SCRATCH/sync-kis-state` (`head:` = the code-repo commit the audit ran against, `ki_hash:` = hash over `$PROJ/docs/ki/`). Before step 1, when the file exists:
+
+1. `git status --short` is empty, the recomputed `ki_hash` equals the recorded one, and every path in `git diff --name-only <head> HEAD` (code repo) is under `docs/ki/` or starts with `docs/work-log` → report "no changes since audited `<head>`", write the work-log entry per the Work Log Update rules in step 4, and stop. No audit runs.
+2. Any check fails or the file is missing → run the full audit; step 4 rewrites the state file.
+
+`ki_hash` covers paths + contents of every file under `$PROJ/docs/ki/` — e.g. `find "$PROJ/docs/ki" -type f | sort | xargs shasum | shasum`. Any stable hash works; step 4 uses the same command.
+
+The allowance covers only the paths the sync itself commits — `docs/ki/` edits and `docs/work-log*` entries — so HEAD may sit a few such commits past `head`; any other changed path forces a full audit.
+
 ### 1. Discovery & Scope Detection
 
 1. Inspect root directories to identify domain scopes:
@@ -92,6 +103,8 @@ Every domain folder (`$PROJ/docs/ki/<domain>/`) must contain:
    - Update `$PROJ/docs/work-log.md` to the current state format per `~/agent-setup/workflow.md` by following the save-progress skill (new entry at the top, archive step 6). Never delete entries or open `[ ]` items.
    - Always log the sync, also when the result is "no drift". Write the audited head commit in the entry (e.g. "audited `bf1b200`") — every sync validates everything, so no base commit is recorded.
    - With no KI changes, use the `finalize-task` one-commit finish.
+3. **Sync State**:
+   - After all KI edits, write `$SCRATCH/sync-kis-state`: `head:` = the code-repo HEAD the audit ran against, `ki_hash:` = the step-0 hash recomputed now. This file enables the step-0 early exit.
 
 ### 5. Check & Report
 
