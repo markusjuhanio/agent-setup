@@ -1,7 +1,7 @@
 ---
 name: scout
 description: Read-only codebase/web research and survey — use instead of subagent_explore.
-model: flash
+model: flash_lite
 allowed-tools:
   - read
   - grep
