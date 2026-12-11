@@ -101,7 +101,7 @@ Expected: first line `Mode: Planned`; the plan is written as a native Antigravit
 When the test 5c change is done, check that:
 - the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
-- HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal
+- HANDOFF includes a `walkthrough.md` artifact (or short summary), the review result with report link, any manual test steps and a commit proposal
 - `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md`
 - archiving and the commit message are asked in separate messages
 
