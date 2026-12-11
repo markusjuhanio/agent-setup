@@ -8,7 +8,7 @@ description: >-
 
 # Save Progress to Work Log
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. `$PROJ/docs/ki/` = KIs + conventions, `$PROJ/docs/work-log*.md` = work log, `$PROJ/docs/plans/` = design plans, `$SCRATCH/plans/` = fallback plan files, `$SCRATCH/reports/` = reports. Owner docs live in the code repo at the location `$PROJ/docs/ki/conventions.md` → Owner docs sets. Scripts: `~/agent-setup/scripts/`.
+Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. `$PROJ/docs/ki/` = KIs + conventions, `$PROJ/docs/work-log*.md` = work log, `$PROJ/docs/plans/` = design plans, `$SCRATCH/reports/` = reports. Owner docs live in the code repo at the location `$PROJ/docs/ki/conventions.md` → Owner docs sets. Scripts: `~/agent-setup/scripts/`.
 
 ## Procedure
 
@@ -48,7 +48,7 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
    **Blockers**: <one line, or "None">
 
    **Files Modified**: <list of files changed in this session, if any>
-   **Plan**: <path of this task's plan file (native `~/.devin/plans/...` or fallback `$SCRATCH/plans/...`), or "None">
+   **Plan**: <path of this task's Antigravity plan artifact, or "None">
    **Git Context**: <relevant commit hashes, branch info, or "None if no commits">
    **Cycle**: Started <YYYY-MM-DD HH:MM>; Finished <YYYY-MM-DD HH:MM or "-">; Plan rounds <n or "-">; Change rounds <n or "-">; Owner steps <passed>/<total or "-">
 

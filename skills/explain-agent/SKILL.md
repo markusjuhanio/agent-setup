@@ -8,7 +8,7 @@ description: >-
 
 Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. Reports: `$SCRATCH/reports/`.
 
-Read first: `~/agent-setup/global-rules.md`, `~/agent-setup/workflow.md`, `~/agent-setup/planned-mode.md`, `~/agent-setup/delegate.md`, `~/agent-setup/handoff.md`, every `~/agent-setup/skills/*/SKILL.md`, `~/agent-setup/scripts/`, the hook config (`~/.config/devin/config.json` → `hooks`; `.devin/hooks.v1.json` in the code repo when present) and `~/agent-setup/agent-template/`. Describe only what those files say; not found → "unknown". Never show secrets or identifiers; use placeholders like `<org-id>`.
+Read first: `~/agent-setup/global-rules.md`, `~/agent-setup/workflow.md`, `~/agent-setup/planned-mode.md`, `~/agent-setup/delegate.md`, `~/agent-setup/handoff.md`, every `~/agent-setup/skills/*/SKILL.md`, `~/agent-setup/scripts/`, Antigravity global symlinks (`~/.gemini/GEMINI.md`, `~/.agents/skills/`) and `~/agent-setup/agent-template/`. Describe only what those files say; not found → "unknown". Never show secrets or identifiers; use placeholders like `<org-id>`.
 
 Language: Match the trigger language (if triggered in Finnish, write the explanation in Finnish following the finnish-lang skill while keeping code identifiers, file paths, and technical terms in English).
 

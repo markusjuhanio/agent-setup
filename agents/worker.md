@@ -1,6 +1,6 @@
 ---
 name: worker
-description: General-purpose subagent for tasks that change files — use instead of subagent_general.
+description: General-purpose subagent for independent tasks that change files or run commands.
 model: flash
 ---
 

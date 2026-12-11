@@ -22,8 +22,8 @@ skipped only when you state a short reason in the report why
 splitting would not help. For sizes in between, spawn children
 when the work splits into at least 3 independent groups. Never more
 than 9 running at the same time; at 9, wait for one to finish before
-spawning the next. Their titles start `extra:` — you are a helper,
-not a chunk the parent's todo list tracks. Spawn them in the
+spawning the next. Prefix their `Role` with `extra:` so helper spawns
+stay clearly marked. Spawn them in the
 background so they run in parallel; give each child the claim, its
 cited source and the child's boundary (what it must not cover), so
 coverage does not overlap. Skim the diff only enough to split it,

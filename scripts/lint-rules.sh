@@ -4,7 +4,7 @@
 # on any *.md line over 1800 bytes and any file over 18000 bytes (headroom for edits),
 # printing file:line and size. projects/ is excluded: work-log archives pass the cap
 # legitimately and are never read whole (workflow.md ARCHIVE).
-# Usage: lint-rules.sh   (also runs from review-gate.sh — --mark and Stop with unreviewed files)
+# Usage: lint-rules.sh
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
 set -euo pipefail
 DIR=$(cd "$(dirname "$0")/.." && pwd)

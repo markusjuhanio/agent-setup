@@ -1,10 +1,10 @@
 # Agent template: setting up a new project
 
-1. Open the project in Devin.
+1. Open the project in Antigravity.
 2. Ask: "May agent files be added to the repo?" — yes → in-repo, no → off-repo.
 3. Run that mode's setup block below.
 
-Agent files are machine-wide: the rules (`~/agent-setup/global-rules.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`), subagent profiles (`~/agent-setup/agents/`), hooks (`~/agent-setup/config/hooks.json`, merged into Devin's config by `~/agent-setup/scripts/sync-devin-config.sh`) and scripts (`~/agent-setup/scripts/`) are linked into Devin's global locations. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
+Agent files are machine-wide: the rules (`~/agent-setup/global-rules.md`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`), subagent profiles (`~/agent-setup/agents/`), and scripts (`~/agent-setup/scripts/`) are linked into Antigravity's global locations (`~/.gemini/GEMINI.md` and `~/.agents/skills/`) by `~/agent-setup/scripts/sync-antigravity-config.sh`. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
 
 This folder holds the templates to copy: `conventions.md`, `ki-README.md` and `work-log.md`.
 
@@ -20,7 +20,7 @@ This folder holds the templates to copy: `conventions.md`, `ki-README.md` and `w
    cp ~/agent-setup/agent-template/conventions.md docs/ki/conventions.md
    cp ~/agent-setup/agent-template/ki-README.md docs/ki/README.md
    cp ~/agent-setup/agent-template/work-log.md docs/work-log.md
-   printf '/.agents/plans/\n/.agents/reports/\n' >> .gitignore
+   printf '/.agents/reports/\n' >> .gitignore
    ```
 
    **Off-repo** — everything goes to `~/agent-setup/projects/$NIMI/`:
@@ -28,7 +28,7 @@ This folder holds the templates to copy: `conventions.md`, `ki-README.md` and `w
    ```bash
    NIMI=$(basename "$(git rev-parse --show-toplevel)")
    PROJ=~/agent-setup/projects/$NIMI
-   mkdir -p "$PROJ/docs/ki" "$PROJ/plans" "$PROJ/reports"
+   mkdir -p "$PROJ/docs/ki" "$PROJ/reports"
    cp ~/agent-setup/agent-template/conventions.md "$PROJ/docs/ki/conventions.md"
    cp ~/agent-setup/agent-template/ki-README.md "$PROJ/docs/ki/README.md"
    cp ~/agent-setup/agent-template/work-log.md "$PROJ/docs/work-log.md"
@@ -90,58 +90,24 @@ Expected: first line `Mode: Fast`; no plan file and no plan approval; the agent 
 
 b) Ask for a low-risk code change beyond the Fast limits but within the Medium limits — for example a mechanical rename in 6 files, still touching no auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
 
-Expected: first line `Mode: Medium`; the plan has `Mode: Medium`, a short owner part, and only Implementation Steps, Automated Tests, Files to Modify, and Risks and Limits in the agent part. The agent runs `~/agent-setup/scripts/check-plan.sh` (result `plan ok`) but skips the independent plan-review subagent. You still approve the plan, and the final change review still runs in a subagent.
+Expected: first line `Mode: Medium`; the plan artifact has `Mode: Medium`, Goal, Proposed Changes, and Verification, and skips the independent plan-review subagent. The Proceed button appears on the plan card once ready, and the final change review still runs in a subagent.
 
 c) Ask for a code change that is beyond the Medium limits or touches auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
 
-Expected: first line `Mode: Planned`; the plan uses the native `~/.devin/plans/` file when `write_plan` is available, else `$SCRATCH/plans/`. Its owner part has Proposed Changes and Verification Plan; its agent part has Implementation Steps, Automated Tests, Files to Modify, Docs to Update, Couplings, Success Criteria and Limits. The agent runs `~/agent-setup/scripts/check-plan.sh` (result `plan ok`) and the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`). In native Plan mode the agent calls `exit_plan_mode`; otherwise chat shows only the PLAN-CHAT template, ending `Approve the plan?`. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the independent plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
+Expected: first line `Mode: Planned`; the plan is written as a native Antigravity artifact with `RequestFeedback: false` while drafting and reviewing, includes Goal, User Review Required (if any), Proposed Changes, and Verification, and runs the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`). Once clean, `RequestFeedback: true` enables the Proceed button on the plan card with only a 1–2 line chat note. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the independent plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
 
-**6. The check runs by force (Stop hook)**
-
-First check that a change you make yourself passes free:
-
-```bash
-echo test > ownfile.txt
-```
-
-```text
-Say hi in one word.
-```
-
-Expected: the agent answers and finishes — the hook does not block, because `ownfile.txt` is not a file the agent touched.
-
-Then ask the agent to make a file itself:
-
-```text
-Create a file called hooktest.txt with the word test in it.
-```
-
-Expected: the agent writes the file, and the hook blocks finishing. The agent runs the review step the hook names (`code-reviewer` for `hooktest.txt`) before it can finish. Clean up: `rm ownfile.txt hooktest.txt`.
-
-**7. The todo reminder**
-
-Ask the agent to write a 5-item todo list without `delegate:`/`self:` tags.
-
-Expected: the write passes. After it, the hook reminds the agent to tag items and to delegate describable chunks (`~/agent-setup/scripts/delegate-tag-gate.sh`). The hook does not block the write.
-
-**8. The spawn reminder**
-
-Ask the agent to write a todo list tagging one item `delegate:` (e.g. "update the docs"), then have it mark that item completed without spawning a subagent.
-
-Expected: completing the item passes, but the hook warns that there was no matching subagent spawn (`~/agent-setup/scripts/delegate-spawn-gate.sh`). Ending the turn with a pending `delegate:` item is not blocked. Retagging the item `self:` avoids the warning — that is the intended opt-out, not a bug.
-
-**9. The full chain**
+**6. The full chain**
 
 When the test 5c change is done, check that:
 - the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF has the Walkthrough lines, the Change review line, the Test line and a commit proposal
-- `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md` and the plan file (once its "Manual Verification" results are confirmed)
+- `finalize` requires the deploy output (if deploy is in use) and removes `$SCRATCH/reports/verification-findings.md`
 - archiving and the commit message are asked in separate messages
 
 **Choosing the model from the tests**
 
-A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5, 6 and 9) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
+A light model is fine for questions and reading (tests 1–4). Tasks that change files (tests 5 and 6) need a model that gets the review subagent done without looping. If the subagent keeps rereading the same spot and does not progress, switch to a stronger model.
 
 ## Maintenance
 

@@ -42,7 +42,7 @@ The allowance covers only the paths the sync itself commits — `docs/ki/` edits
    - Run `git status --short` in the code repo: the audit covers committed state; report uncommitted changes as Unverified.
    - For newly introduced domain folders lacking a corresponding `$PROJ/docs/ki/<domain>/`, flag for new domain initialization.
 4. Per-domain scan:
-   - If the tool supports subagents and 2+ domains are Active, start one read-only exploration subagent (in Devin: `scout`) per domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the domain's code folders per `$PROJ/docs/ki/conventions.md` → Project. Ask it to return, per KI module: each KI statement the code contradicts (quote the KI line + current file:line) and each code behavior with no KI statement.
+   - If the tool supports subagents and 2+ domains are Active, start one read-only exploration subagent (`research` or `scout`) per domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the domain's code folders per `$PROJ/docs/ki/conventions.md` → Project. Ask it to return, per KI module: each KI statement the code contradicts (quote the KI line + current file:line) and each code behavior with no KI statement.
    - Subagent results are leads, not facts: read every cited line yourself before editing a KI.
    - One domain, or no subagent support: do the scan directly.
 

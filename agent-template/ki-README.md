@@ -2,7 +2,7 @@
 
 ## Governance & Workflow
 
-- System instructions & prompt rules: `~/agent-setup/global-rules.md` (global rules, linked into Devin)
+- System instructions & prompt rules: `~/agent-setup/global-rules.md` (global rules, linked into Antigravity)
 - Development workflow & protocols: `~/agent-setup/workflow.md`
 - Global conventions and project facts: [`conventions.md`](conventions.md)
 - Work state log: [`../work-log.md`](../work-log.md)

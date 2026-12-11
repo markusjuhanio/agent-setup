@@ -14,7 +14,7 @@ AI agents are fast but unreliable by default:
 - they lose all context when the session ends,
 - they happily run commands that touch production.
 
-This repo adds process around the agent: written rules it must follow, skills for recurring jobs, scripts that enforce review and validate plans, and per-project memory so it knows your codebase.
+This repo adds process around the agent: written rules it must follow, skills for recurring jobs, helper scripts, and per-project memory so it knows your codebase.
 
 ## Repository layout
 
@@ -22,8 +22,8 @@ This repo adds process around the agent: written rules it must follow, skills fo
 |---|---|
 | `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
-| `planned-mode.md` | The full spec for Medium and Planned tasks: plan formats, complexity scoring, review checklist, approval pipeline. |
-| `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first tagged list or spawn of a session. |
+| `planned-mode.md` | The spec for Medium and Planned tasks: native plan artifacts, complexity scoring, review checklist, approval pipeline. |
+| `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first subagent spawn of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 18 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews. |
@@ -53,8 +53,8 @@ Every task starts with a mode declaration:
 
 - **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
 - **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines (test files not counted), never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record. Fast uses narrow context: the files to edit, direct references, and only the conventions sections that apply.
-- **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines (test files not counted), with the same risk exclusions. The agent writes a short plan: what changes, which files, how to test it, and the main risks. You approve the plan. Medium plans skip the independent plan-review subagent; a complexity score of 6-10 moves the task to Planned first. The final change review stays independent.
-- **Planned** — every other code or config change. The agent writes a full plan file first: what changes, why, risks, docs, couplings, and how you test it. It writes the plan under `$SCRATCH/plans/` and asks in chat. A script validates the plan's structure, and an independent subagent reviews it (skipped for plans scored `Complexity: 1-3`).
+- **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines (test files not counted), with the same risk exclusions. The agent writes a concise plan artifact: what changes, which files, how to test it, and key risks. You approve via the plan card. Medium plans skip the independent plan-review subagent; a complexity score of 6–10 moves the task to Planned first. The final change review stays independent.
+- **Planned** — every other code or config change. The agent writes a plan artifact first (goal, risks/questions, changes + files, verification). An independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and once clean, the plan card shows the Proceed button for approval.
 
 On approval a Medium or Planned task is implemented with its own checks, a second independent review (started by `code-reviewer`; `code-verifier` can run tests), and a short list of manual test steps. Independent read-only steps may share one message; dependent or risky steps stay one per message. A Fast task runs the same checks, review and commit approval without the plan. You approve the message; it commits. Server-side tests and deploys stay yours. Model choice stays yours too — nothing in the setup switches models; a stronger model plans and reviews more reliably, a lighter one answers questions faster.
 
@@ -84,14 +84,12 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 
 ### 4. Scripts
 
-Helper and enforcement scripts in `scripts/`:
+Helper scripts in `scripts/`:
 
-- `review-gate.sh` — marks and checks the review state for a session.
 - `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
-- `check-plan.sh` — validates plan structure, size, listed files, test commands and command syntax before approval.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
 - `sync-antigravity-config.sh` — symlinks `global-rules.md` to `~/.gemini/GEMINI.md` and `skills/*/` to `~/.agents/skills/`.
-- `test-agent-setup.sh` — runs behavioral checks for plan validation and the scripts.
+- `test-agent-setup.sh` — runs behavioral checks for `lint-rules.sh` and `archive-work-log.sh`.
 
 ### 5. Per-project memory
 
@@ -100,15 +98,15 @@ Each repository gets agent files in one of two places (`workflow.md` ROOTS decid
 - **in-repo** — `docs/ki/` (knowledge items and conventions) plus `docs/work-log.md`, committed with the code;
 - **off-repo** — `~/agent-setup/projects/<repo name>/`, kept on this machine only: a plain folder, never a git repo.
 
-The work log is the session-to-session memory: objective, plan summary, evidence, verification status, open TODOs. New entries go on top; finished ones are archived monthly. `agent-template/SETUP.md` walks through onboarding a repo and includes a 9-step test that proves the setup actually works on your model.
+The work log is the session-to-session memory: objective, plan summary, evidence, verification status, open TODOs. New entries go on top; finished ones are archived monthly. `agent-template/SETUP.md` walks through onboarding a repo and includes a 6-step test that proves the setup actually works on your model.
 
 ## The life of a task
 
 A planned task:
 
 ```
-request → full plan file → check-plan.sh → plan review (subagent)
-        → native plan approval, or "Approve the plan?" in chat → you approve
+request → plan artifact → plan review (subagent)
+        → native Proceed approval on plan card → you approve
         → implement → local checks → code-reviewer (subagent)
         → your manual tests → commit (approved message) → push
         → after-push tests → finalize (work log + archive)
@@ -124,7 +122,7 @@ Write "pre-approved" in a task prompt and the agent skips those questions for th
 
 ## Setup
 
-Requires Antigravity (IDE or CLI), git, python3 and bash. Developed on macOS; the scripts are written for bash 3.2 and BSD tools, so they also run on Linux.
+Requires Antigravity (IDE or CLI), git and bash. Developed on macOS; the scripts are written for bash 3.2 and BSD tools, so they also run on Linux.
 
 ```bash
 # 1. Clone to ~/agent-setup — the rules and skills reference this exact path
@@ -134,12 +132,12 @@ git clone https://github.com/markusjuhanio/agent-setup.git ~/agent-setup
 ~/agent-setup/scripts/sync-antigravity-config.sh
 ```
 
-Finally, onboard each repository: open it in Antigravity and ask "May agent files be added to the repo?" — the answer picks the in-repo or off-repo layout. Then follow [`agent-template/SETUP.md`](agent-template/SETUP.md): copy the templates, fill in the project facts, run `sync-kis`, and run the built-in 9-step test to confirm everything loads.
+Finally, onboard each repository: open it in Antigravity and ask "May agent files be added to the repo?" — the answer picks the in-repo or off-repo layout. Then follow [`agent-template/SETUP.md`](agent-template/SETUP.md): copy the templates, fill in the project facts, run `sync-kis`, and run the built-in 6-step test to confirm everything loads.
 
 ## Design principles
 
 - **Evidence over confidence.** Unsure is said out loud; nothing is filled in.
-- **Independent review.** The agent that writes the code never marks its own work reviewed — a separate subagent does, and a hook enforces it. One exception: a small docs-only diff that meets the rules in `workflow.md`, which the agent re-reads itself.
+- **Independent review.** The agent that writes the code never marks its own work reviewed — a separate subagent does. One exception: a small docs-only diff that meets the rules in `workflow.md`, which the agent re-reads itself.
 - **The owner keeps the decisions.** Plans, commit messages, server tests and deploys need your approval.
 - **Plain language.** Everything you read — chat, plans, reports — is short, common-word English.
-- **Everything is files.** Rules are markdown, skills are markdown, gates are bash. Auditable, diffable, versioned — no hidden prompt magic.
+- **Everything is files.** Rules are markdown, skills are markdown, helpers are bash. Auditable, diffable, versioned — no hidden prompt magic.

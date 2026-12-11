@@ -24,12 +24,12 @@ Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/con
 
 3. **Extract Context**: every field of the entry; pending TODOs (`[ ]`) and Evidence → Unverified matter most.
 
-4. **Resume state goes into the plan file, not chat**: resume leading to planned-mode work → write the resume state (objective, done before, pending, unverified, blockers) and verification notes into the plan file's resume-state section (`~/agent-setup/planned-mode.md`); chat follows the planned-mode approval path (native approval or PLAN-CHAT fallback). Resume leading to Direct-mode work, interrupted Fast work (a Fast task has no plan file), or a plain question → no structured block; proceed per that mode or answer briefly per OWNER-CHAT.
+4. **Resume state goes into the plan artifact, not chat**: resume leading to planned-mode work → write the resume state (objective, done before, pending, unverified, blockers) and verification notes into the plan artifact's `Resume State` section (`~/agent-setup/planned-mode.md`); chat follows the planned-mode native artifact approval path. Resume leading to Direct-mode work, interrupted Fast work (a Fast task has no plan artifact), or a plain question → no structured block; proceed per that mode or answer briefly per OWNER-CHAT.
 
 5. **Archive Lookup** (only when the target is not in `$PROJ/docs/work-log.md`, e.g. an older date or a finished task):
    - List headers only: `grep -n '^## \[' "$PROJ"/docs/work-log-archive/*.md`
    - Or search by keyword: `grep -n -i '<keyword>' "$PROJ"/docs/work-log-archive/*.md`
-   - Read only the matching entry: from its header line to the line before the next `## [` header (use offset/limit), never whole archive files
+   - Read only the matching entry: from its header line to the line before the next `## [` header (use `StartLine`/`EndLine`), never whole archive files
    - Archived entries are finished history; pending work is always in `$PROJ/docs/work-log.md`
 
 ## Notes
