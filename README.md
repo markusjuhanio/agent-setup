@@ -49,10 +49,10 @@ This repo adds process around the agent: written rules it must follow, skills fo
 
 ### 2. Four ways to work
 
-Every task starts with a mode declaration:
+Tasks follow one of four modes by scope and risk:
 
 - **Direct** — questions, or changes to docs and comments only. Fast path: narrow search first when search words are clear, answer, local checks, review, handoff.
-- **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines (test files not counted), never auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record. Fast uses narrow context: the files to edit, direct references, and only the conventions sections that apply.
+- **Fast** — small, local, reversible code or config edits: at most 5 files and 150 changed lines (test files not counted), nothing touches auth, secrets, permissions, data deletion or migration, server or deploy behavior, or dependencies. No plan file and no plan approval — but the same local checks, independent review and your commit approval. No work-log entry: the commit is the record. Fast uses narrow context: the files to edit, direct references, and only the conventions sections that apply.
 - **Medium** — low-risk code or config edits beyond Fast: at most 10 files and 400 changed lines (test files not counted), with the same risk exclusions. The agent writes a concise plan artifact: what changes, which files, how to test it, and key risks. You approve via the plan card. Medium plans skip the independent plan-review subagent; a complexity score of 6–10 moves the task to Planned first. The final change review stays independent.
 - **Planned** — every other code or config change. The agent writes a plan artifact first (goal, risks/questions, changes + files, verification). An independent subagent reviews it (skipped for plans scored `Complexity: 1-3`), and once clean, the plan card shows the Proceed button for approval.
 

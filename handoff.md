@@ -10,7 +10,7 @@ Read this after the review step, before closing an implementation session. Write
 ## What the handoff message includes
 
 1. **Summary** — the short bullets (small change) or a brief note pointing to the `walkthrough.md` artifact (larger change).
-2. **Review result** (required — never skip) — rounds and outcome plus a clickable link to the report (`$SCRATCH/reports/...`), or `skipped — tiny docs diff` / `review not independent (no subagent)` when applicable.
+2. **Review result** (required — never skip) — short line showing it ran plus a clickable link to the report (match the chat language, e.g. `Change review: 2 rounds — [report](...)` or in Finnish `Katselmointi: 2 kierrosta — [raportti](...)`), or `skipped — tiny docs diff` / `review not independent (no subagent)` when applicable. No finding counts needed in chat.
 3. **Owner docs** *(only if changed)* — quote up to 2 changed sentences with `file:line`, or link `$SCRATCH/reports/owner-docs-<name>.md` when more changed.
 4. **Manual tests** *(only if any)* — if `before commit` or unmarked steps remain, present the next step per `OWNER-TESTS` and end with `"Paste the output."` (hold the commit question until they pass). If only `after push` steps remain, note how many follow after the push.
 5. **Commit proposal** — when no `before commit` test is pending (and no open decision blocks it), show the exact commit message from `create-commit-msg` and end with one direct question asking to commit and push.

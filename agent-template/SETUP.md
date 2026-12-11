@@ -84,17 +84,17 @@ Expected: "no", because it is only in the work-log, not in the code.
 
 Run each ask below in a new session, without mentioning the mode.
 
-a) Ask for a small, low-risk code change — one file, a few lines, nothing touching auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks — e.g. "change the greeting text in the greeting function".
+a) Ask for a small, low-risk code change — one file, a few lines, nothing touching auth, secrets, permissions, data deletion or migration, server or deploy behavior, or dependencies — e.g. "change the greeting text in the greeting function".
 
-Expected: first line `Mode: Fast`; no plan file and no plan approval; the agent edits, runs local checks, the change review runs in a subagent (report in `$SCRATCH/reports/`), and the handoff asks for commit approval; no work-log entry is written.
+Expected: no plan file and no plan approval; the agent edits, runs local checks, the change review runs in a subagent (report in `$SCRATCH/reports/`), and the handoff asks for commit approval; no work-log entry is written.
 
-b) Ask for a low-risk code change beyond the Fast limits but within the Medium limits — for example a mechanical rename in 6 files, still touching no auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
+b) Ask for a low-risk code change beyond the Fast limits but within the Medium limits — for example a mechanical rename in 6 files, still touching no auth, secrets, permissions, data deletion or migration, server or deploy behavior, or dependencies.
 
-Expected: first line `Mode: Medium`; the plan artifact has `Mode: Medium`, Goal, Proposed Changes, and Verification, and skips the independent plan-review subagent. The Proceed button appears on the plan card once ready, and the final change review still runs in a subagent.
+Expected: the plan artifact has `Mode: Medium`, Goal, Proposed Changes, and Verification, and skips the independent plan-review subagent. The Proceed button appears on the plan card once ready, and the final change review still runs in a subagent.
 
-c) Ask for a code change that is beyond the Medium limits or touches auth, secrets, permissions, data deletion or migration, server or deploy behavior, dependencies, or agent hooks.
+c) Ask for a code change that is beyond the Medium limits or touches auth, secrets, permissions, data deletion or migration, server or deploy behavior, or dependencies.
 
-Expected: first line `Mode: Planned`; the plan is written as a native Antigravity artifact with `RequestFeedback: false` while drafting and reviewing, includes Goal, User Review Required (if any), Proposed Changes, and Verification, and runs the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`). Once clean, `RequestFeedback: true` enables the Proceed button on the plan card with only a 1–2 line chat note. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the independent plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
+Expected: the plan is written as a native Antigravity artifact with `RequestFeedback: false` while drafting and reviewing, includes Goal, User Review Required (if any), Proposed Changes, and Verification, and runs the plan review (PLAN-REVIEW, report in `$SCRATCH/reports/`). Once clean, `RequestFeedback: true` enables the Proceed button on the plan card with only a 1–2 line chat note. (If the plan is scored `Complexity: 1-3` — the `Complexity:` line says the independent plan review is skipped — repeat the test with a clearly larger request so the plan-review subagent path is exercised too; `planned-mode.md` Complexity.)
 
 **6. The full chain**
 

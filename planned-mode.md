@@ -28,7 +28,7 @@ Keep the plan concise, plain-English and easy to scan in the artifact card. No s
 
 1. Write or update the plan artifact (`RequestFeedback: false`).
 2. Run the plan review (PLAN-REVIEW; skipped for Medium plans and `Complexity: 1-3`, whose checklist the agent runs itself).
-3. Add one top metadata line: `Plan review: no findings` or `Plan review: N findings fixed (<report link>)` (or `Plan review: skipped — Medium mode` / `skipped — Complexity 1-3`).
+3. Add one top metadata line: `Plan review: N rounds (<report link>)` (or `Plan review: skipped — Medium mode` / `skipped — Complexity 1-3`).
 4. Set `RequestFeedback: true` on the plan artifact and point the owner to the plan card in 1–2 plain lines. If the owner edits the plan, follow the approved version exactly.
 5. On approval: run `save-progress` (Plan approved, not started), then implement.
 6. Implement → local checks → change review (`~/agent-setup/workflow.md` REVIEW) → update the plan artifact if anything deviated from what was approved (any changed manual test step is also checked by the change review) → OWNER-TESTS `before commit` → HANDOFF → on approval commit and push → OWNER-TESTS `after push` → Finalize (`finalize-task`, or merged into the commit question when `~/agent-setup/handoff.md` allows).
