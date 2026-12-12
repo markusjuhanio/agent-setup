@@ -14,14 +14,15 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
 
 - Read-only: never change files, never run commands on the server. If a finding needs server output, write the exact command for the owner under Evidence ("Not confirmed").
 - Read the KI index and the relevant domain modules (`$PROJ/docs/ki/<domain>/README.md` and the modules for the area you scan) before flagging anything; a design the KIs describe as intentional is not a finding unless you show concrete harm.
-- **Noise filter (strict):** Do NOT report a finding unless it represents a concrete, plausible risk: incorrect behavior, outage, data loss or corruption, config drift, operational failure, or a maintenance hazard with a real cost in this setup. Missing optional improvements, style/naming preferences, or theoretical best practices without a realistic failure or maintenance cost are NOT findings — drop them completely.
+- **Noise filter (strict):** Do NOT report a finding unless it represents a concrete, plausible risk: incorrect behavior, outage, data loss or corruption, config drift, operational failure, a violation of the structural "boring code" rules (`~/agent-setup/rules/AGENTS.md` CODE-STYLE), or another maintenance hazard with a real cost in this setup. Missing optional improvements, cosmetic formatting/naming preferences, or theoretical best practices without a realistic failure or maintenance cost are NOT findings — drop them completely.
 - **Low/Info restraint:** Do not create `Low` or `Info` items for cosmetic issues, minor cleanup, documentation gaps, or subjective design taste. Omit any severity section (including `Low` and `Informational Notes`) that has 0 items.
 - Scope boundary: vulnerabilities, hardcoded secrets, exploit paths, and attacker-caused impact belong to `scan-vulnerabilities`. Do not analyze exploitability or security severity here. If one is obvious while scanning, add only a one-line entry under `Security Referrals`: file:line + why it needs `scan-vulnerabilities`; no attack details and no severity.
 - Skip every step below that has no matching files in the repo, and do not mention skipped steps in the report.
 - Never quote a secret value in the report or chat: give file:line and the variable name, value masked.
 - The checklists below are prompts, not requirements. Do not report a generic item as a finding just because it is missing; report it only with concrete harm in this setup.
 - Flag fragmented code or config only when splitting definitions, rules, constants, or logic across separate files or domains creates a real drift or bug risk and is not intentionally separated by the KIs.
-- Flag tangled code or config only when deep nesting, convoluted control flow, circular dependencies, or overly complex chains hide real bugs and a concrete simplification reduces risk without breaking intentional boundaries.
+- Flag tangled code or config when control flow breaks linear top-to-bottom execution (missing upfront guard clauses, nesting deeper than 2 levels, convoluted branches, circular dependencies, or dense chains) and a concrete simplification restores direct flow without breaking intentional boundaries.
+- Flag unnecessary abstractions and hidden behavior: helper functions or classes extracted for single-use logic without a clear, standalone responsibility, deep inheritance, unnecessary wrapper layers, hidden side effects, implicit global state, or "magic" that hides data flow or error handling — ignore intentional boundaries documented in the KIs.
 - Flag brittle workarounds / hacks ("purkka") only when an ad-hoc glue solution creates failure or maintenance risk and can be replaced cleanly with a native feature or proper abstraction — ignore intentional workarounds documented in the KIs.
 - Flag dead code — unused functions, unreachable branches, stale config keys, obsolete scripts — only when it creates concrete maintenance risk, such as misleading reuse, drift, or hiding the real path; ignore harmless leftovers.
 
@@ -50,10 +51,10 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
   - Ignore splits that are intentionally separated by privilege/isolation boundaries or KIs.
 
 5. **Scan Tangled Code or Config**:
-  - Deeply nested branches, convoluted control flow, or tangled fallback/retry paths that hide real error-handling bugs.
+  - Non-linear control flow, missing upfront guard clauses, nesting deeper than 2 levels, or tangled fallback/retry paths that obscure execution or error handling.
   - Circular or tangled cross-module/cross-config dependencies that make state transitions error-prone.
   - Oversized or mixed-responsibility files only when the concrete structure already hides bugs or makes safe change unusually hard.
-  - Only flag when a concrete simplification prevents bugs without flattening intentional boundaries.
+  - Only flag when a concrete simplification restores linear control flow or reduces risk without flattening intentional boundaries.
 
 6. **Scan Brittle Workarounds and Ad-hoc Hacks**:
   - Arbitrary `sleep` delays used to paper over race conditions or startup ordering instead of proper readiness/health checks or service ordering.
@@ -63,11 +64,13 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
   - Only flag when there is a cleaner, standard way to achieve the exact same behavior and the current hack is not documented as intentional in the KIs.
 
 7. **Scan Design Decisions with Concrete Harm**:
-  - Wrong abstraction boundaries, tight coupling, hidden shared state, or unclear ownership that has already caused or is likely to cause bugs or drift.
+  - Unnecessary abstractions: helper functions or classes extracted for single-use logic without a clear, standalone responsibility, deep inheritance, or unnecessary wrapper layers.
+  - Lack of explicitness: hidden side effects, implicit global state, or "magic" where data flow or error handling cannot be read directly in place.
+  - Wrong abstraction boundaries, tight coupling, or unclear ownership that has already caused or is likely to cause bugs or drift.
   - A component doing work another component already owns, when the duplication creates real maintenance cost.
   - Dead code — unused functions, unreachable branches, stale config keys, obsolete scripts — only when it creates real maintenance risk.
   - Technology or format misuse that makes normal operation harder than the standard alternative.
-  - Do not report taste, preference, or a design that is merely different from what you would choose.
+  - Do not report cosmetic taste, naming preference, or an intentional design documented in the KIs.
 
 8. **Scan Deployment and Automation Reliability**:
   - Deployment scripts (`deploy.ts` / `deploy.sh`) and automation: missing pre-apply validation, unsafe partial-apply failure modes, unnoticed command failure, fragile host/path assumptions, or steps that can leave services half-configured.
@@ -150,8 +153,8 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
 13. **Severity Guidelines**:
   - **Critical**: Existing bug or design failure causing data loss/corruption, destructive behavior, or a core service outage with a realistic path.
   - **High**: Serious bugs, reliability risks, or design coupling likely to break core behavior or make recovery hard.
-  - **Medium**: Concrete bugs causing incorrect behavior, config drift, race conditions, brittle workarounds with realistic failure risk, or test gaps around critical behavior.
-  - **Low**: Only concrete, low-likelihood issues, minor functional/config bugs, or isolated maintenance hazards with a clear cleanup path — never pure style or subjective nitpicks.
+  - **Medium**: Concrete bugs causing incorrect behavior, config drift, race conditions, brittle workarounds with realistic failure risk, test gaps around critical behavior, or structural "boring code" violations that obscure error handling, state changes, or core control flow (nesting > 2, hidden side effects, implicit global state, magic).
+  - **Low**: Concrete, low-likelihood issues, minor functional/config bugs, or isolated structural "boring code" and maintenance hazards with a clear cleanup path (such as an isolated single-use helper wrapper or missing upfront guard) — never cosmetic formatting or subjective naming nitpicks.
   - **Info**: Only high-signal operational notes needed to interpret scan coverage (e.g., server-side state not in repo); never generic best-practice advice.
 
 14. **Output Confirmation**:

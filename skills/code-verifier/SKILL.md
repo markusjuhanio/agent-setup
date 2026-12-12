@@ -22,10 +22,15 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
 - New output that does not fit its neighbours (a label longer than the `printf` field width, different case or separators) → finding (`~/agent-setup/workflow.md` CODE: FIT). A KI or owner-docs file that names something the change touched but was neither updated nor listed in the plan's docs section → finding (Low).
 - New file in a new top-level folder, or away from its existing peers, without the owner's OK in the plan → finding (`~/agent-setup/workflow.md` CODE: PLACEMENT).
 - "Is there a clearly simpler or more direct way to meet the same need? Does the change keep related logic together in dependency order, without extra layers or splits that no behavior need explains? Does it add a part only to compensate for another part?" → finding with the simpler way (`~/agent-setup/workflow.md` CODE: SIMPLE).
+- **Structural "boring code" gate (fail on violation):** reject (fail) any code change that violates `~/agent-setup/rules/AGENTS.md` CODE-STYLE:
+  - **Control flow:** non-linear execution, missing upfront guard clauses, or nesting deeper than 2 levels.
+  - **Abstractions:** helper functions or classes extracted for single-use logic without a clear, standalone responsibility; deep inheritance; or unnecessary wrapper layers.
+  - **Explicitness:** hidden side effects, implicit global state, or "magic" that hides data flow or error handling instead of keeping them directly readable in place.
+  Report every violation as a blocking finding (**Medium** or **High**, never `Style`), even when older untouched files in the repo break the same rule.
 - Does the change duplicate data or logic that already exists elsewhere in the repo (a list, a set of names, a format, a constant, a helper)? It must reuse the existing one; a second copy kept in sync by a Repo checklist line still counts as duplication → finding — unless reuse is not possible (a checker that must restate what another file produces; then `~/agent-setup/workflow.md` CODE: COUPLING applies).
 - Changed plan manual verification steps (`Verification` → `Manual`) passed by the parent or relayed by the owner → each does what its check line says and runs as written (the PLAN-REVIEW check; `~/agent-setup/planned-mode.md`).
 - Domain rules come from that domain's KI modules (`$PROJ/docs/ki/<domain>/`) and `$PROJ/docs/ki/conventions.md`. Do not invent conventions the KIs do not state.
-- A finding needs a changed line you read this session (file:line) and a concrete way it goes wrong. No finding without both.
+- A finding needs a changed line you read this session (file:line) and either a concrete way it goes wrong or the exact rule it breaks (such as the structural "boring code" gate or Repo checklist). No finding without both.
 - A finding must matter for the outcome: wrong or unsafe behavior, a command that does not do what it says, an unsupported claim, a broken rule, text the owner would misunderstand, or a clearly simpler way to meet the same need. Taste, style that no rule states, and rewording that changes nothing are not findings; do not report them and do not start a round for them. When unsure whether something is a finding, it is not one — decide once and move on; do not re-argue the same point.
 - "No issues found" is a valid result. Never pad the report with generic advice, style opinions or praise to look thorough.
 - Read-only apart from the findings file: do not fix anything while verifying.
@@ -51,7 +56,7 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
    - Test weakening: a diff that removes or loosens an existing test — dropped or weakened assertion, skip or disable tag, deleted test, lower coverage — is a finding unless the task goal or plan names that test change.
    - New dependency only if the task asked for it (`~/agent-setup/workflow.md` CODE: ✗unrequested_deps), lock file updated in the same change, no dependency or build folders (`node_modules/`, `dist/`) in the diff
 
-5. **Style**: compare with neighbouring files: naming, error handling, comments, output format (`~/agent-setup/workflow.md` CODE: FIT). Only deviations from what the codebase does, not your preferences.
+5. **Structure and style**: check every changed code file against the structural "boring code" gate above (control flow, abstractions, explicitness — always enforced, even when neighbouring legacy files break it). Also compare naming, error handling, comments, and output format with neighbouring files (`~/agent-setup/workflow.md` CODE: FIT); report only rule violations or deviations from codebase patterns, not personal preferences.
 
 6. **Confirm each finding**:
    - Re-read the code; look for handling elsewhere in the call chain and for the same pattern used on purpose elsewhere; drop or downgrade false positives
@@ -79,7 +84,7 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
    - Language: <owner-docs file>:<lines> (one line per changed owner-docs file; omit if none changed)
    ```
 
-   Severity: Critical = security hole, data loss, crash; High = major bug or regression; Medium = edge case, minor bug; Low = docs, small quality issue; Style = naming or formatting only. No findings → write "No issues found" and the Checked list.
+   Severity: Critical = security hole, data loss, crash; High = major bug, regression, or severe structural rule violation (hidden state/side effects or convoluted flow hiding behavior); Medium = edge case, minor bug, or structural "boring code" gate violation (nesting > 2, missing upfront guards, unnecessary single-use abstraction/wrapper, deep inheritance, hidden magic); Low = docs, small quality issue; Style = naming or formatting only. Any structural gate violation fails the review. No findings → write "No issues found" and the Checked list.
 
 8. **Finish**: verifier subagent → return only one line, e.g. `Change review #1: 4 findings (1 critical, 2 low, 1 style)` (#N is the round number) — counts by severity (critical, high, medium, low, style), zero counts left out (`Change review #2: no findings` when none); appended with ` · N helpers` for spawned children (left out at 0); stop here, the parent records the result. Otherwise report the counts by severity, the most serious findings and the file path as a clickable markdown link in `file://` form (`~/agent-setup/workflow.md` LINKS), then run the `save-progress` skill to record the Verification Status (`finalize-task` later deletes the findings file).
 

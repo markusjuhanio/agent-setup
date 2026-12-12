@@ -64,8 +64,8 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
    - Check if `$SCRATCH/reports/verification-findings.md` exists
    - If it exists, read it to determine verification status:
      - If file doesn't exist or is older than the work session: set to "Not Verified"
-     - If Critical or High severity issues found: set to "Verified - Issues Found"
-     - If only Medium/Low/Style issues or no issues: set to "Verified - No Issues"
+     - If Critical, High, or blocking Medium severity issues (such as structural "boring code" gate violations) found: set to "Verified - Issues Found"
+     - If only non-blocking Medium/Low/Style issues or no issues: set to "Verified - No Issues"
      - If no verification was relevant (e.g., no code changes): set to "N/A"
    - Only docs or *.md changed → the `reviewer` skill ran instead of code-reviewer (no verification-findings.md): read the newest `$SCRATCH/reports/review-*.md` → no findings: "Reviewed (docs) - no open findings"; findings listed: "Reviewed (docs) - findings open"; no report: "Not Verified" — unless REVIEW exempted the change as a tiny docs diff (self-check, HANDOFF `skipped — tiny docs diff`): "Reviewed (docs) - self-check"
    - Determine "Pushed": run `git status -sb`; "Yes (<hash>)" only when the branch is not ahead of origin and the tree is clean

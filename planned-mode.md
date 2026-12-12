@@ -45,7 +45,7 @@ Checks:
 - Every manual verification step does what it says, runs as written (no placeholders, right flags, sudo where needed) and prints no secret (`conventions.md` → Secrets).
 - Safe step order — data saved before anything is moved/deleted, irreversible steps last with owner confirmation (ACTION-SAFE).
 - The plain-English summary matches the concrete file/code changes (risks, lost data, decisions) and stays clear to the owner.
-- Simplest direct structure: related logic stays together, no extra layer or compensating workaround without a clear need.
+- Structural "boring code" gate (`~/agent-setup/rules/AGENTS.md` CODE-STYLE, `~/agent-setup/workflow.md` CODE: SIMPLE): related logic stays together in linear top-to-bottom order with upfront guard clauses and max 2 nesting levels; no helper or class extraction for single-use logic without a clear standalone responsibility; no deep inheritance, unnecessary wrapper layers, or compensating workarounds; no hidden side effects, implicit global state, or magic — data flow and error handling stay explicit in place. Reject (fail) any planned design that violates these rules (blocking finding, Medium or High).
 - No duplication of existing repo data or logic (reuse helpers, constants, lists; when reuse is impossible, note the coupling in `conventions.md` → Repo checklist).
 
 Finding = matters for the outcome: wrong/unsafe behavior, a command not doing what it says, unsupported claim, broken rule, text the owner would misunderstand, clearly simpler way. ✗taste/unstated_style/rewording — not findings, no round for them. Unsure → not a finding; decide once, ✗re-argue.
