@@ -27,7 +27,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 | `planned-mode.md` | The spec for Medium and Planned tasks: native plan artifacts, complexity scoring, review checklist, approval pipeline. |
 | `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first subagent spawn or `run_workflow` of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
-| `skills/` | 18 task skills — procedure manuals the agent loads when a job matches (see below). |
+| `skills/` | 19 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews. |
 | `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans. |
 | `scripts/` | Enforcement and helper scripts, called by the agent or by the owner. |
@@ -72,7 +72,8 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 | `resume-task` | Rebuilds context for a task from the work log. |
 | `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code. |
 | `scan-vulnerabilities` | Read-only attacker-minded scan for concrete vulnerabilities, secrets, and attack paths. |
-| `scan-quality` | Read-only scan for bugs, fragile design, reliability risks, and maintenance problems. |
+| `scan-quality` | Read-only scan for existing bugs, reliability and failure-handling risks, deploy issues, and critical test gaps. |
+| `scan-architecture` | Read-only macro-level scan for structural health, unnecessary abstractions, duplication, config fragmentation, workarounds, and bloat. |
 | `qa-cases` | Turns a plan's test material into a manual QA list for Jira. |
 | `decision-report` | A strong model makes a design decision once; a cheaper model implements it later. A draft mode skips review and commit. |
 | `explain-project` | One overview of a codebase. |
