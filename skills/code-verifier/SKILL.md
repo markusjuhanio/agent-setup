@@ -86,6 +86,15 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
 
    Severity: Critical = security hole, data loss, crash; High = major bug, regression, or severe structural rule violation (hidden state/side effects or convoluted flow hiding behavior); Medium = edge case, minor bug, or structural "boring code" gate violation (nesting > 2, missing upfront guards, unnecessary single-use abstraction/wrapper, deep inheritance, hidden magic); Low = docs, small quality issue; Style = naming or formatting only. Any structural gate violation fails the review. No findings → write "No issues found" and the Checked list.
 
-8. **Finish**: verifier subagent → return only one line, e.g. `Change review #1: 4 findings (1 critical, 2 low, 1 style)` (#N is the round number) — counts by severity (critical, high, medium, low, style), zero counts left out (`Change review #2: no findings` when none); appended with ` · N helpers` for spawned children (left out at 0); stop here, the parent records the result. Otherwise report the counts by severity, the most serious findings and the file path as a clickable markdown link in `file://` form (`~/agent-setup/workflow.md` LINKS), then run the `save-progress` skill to record the Verification Status (`finalize-task` later deletes the findings file).
+8. **Finish**:
+   - **Verifier subagent**: return only one line, e.g. `Change review #1: 4 findings (1 critical, 2 low, 1 style)` (#N is the round number) — counts by severity (critical, high, medium, low, style), zero counts left out (`Change review #2: no findings` when none); appended with ` · N helpers` for spawned children (left out at 0); stop here, the parent records the result.
+   - **Output Confirmation (standalone session)**:
+     - Keep the chat message compact per `~/agent-setup/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
+     - Report the finding counts by severity (or confirm none found).
+     - Link the findings file with a clickable `file://` path per LINKS.
+     - Highlight the top findings (and any non-trivial finding) in plain, everyday language without jargon (omit if none found):
+       - State what is wrong and why it matters.
+       - If a finding is complex, explain it step by step with a short concrete example so the owner understands it at a glance without opening the report.
+     - Run the `save-progress` skill to record the Verification Status (`finalize-task` later deletes the findings file).
 
 This skill checks only what the change introduced; existing bugs and reliability problems are for `scan-quality`, existing structural and architecture problems are for `scan-architecture`, and existing vulnerabilities are for `scan-vulnerabilities`. A finding the owner defers instead of fixing is recorded in the work order.

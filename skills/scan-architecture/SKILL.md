@@ -129,10 +129,13 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
     - **Info**: only high-signal structural notes needed to interpret scan coverage (e.g., planned domains not yet built, external repos owning shared contracts).
 
 11. **Output Confirmation**:
-    - Report number of findings by severity.
-    - Provide clickable `file://` path to findings file.
-    - Report review rounds + result; link the review report per LINKS.
-    - Highlight most impactful structural issues (or confirm none found).
+    - Keep the chat message compact per `~/agent-setup/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
+    - Report the finding counts by severity (or confirm none found).
+    - Link the report file with a clickable `file://` path per LINKS.
+    - Report review rounds and result, with a clickable `file://` link to the review report per LINKS.
+    - Highlight the top findings (and any non-trivial finding) in plain, everyday language without jargon (omit if none found):
+      - State what is wrong and why it matters.
+      - If a finding is complex, explain it step by step with a short concrete example so the owner understands it at a glance without opening the report.
     - End with the handoff line: "To fix findings: new session: plan fixes from <report path>."
 
 ## Notes

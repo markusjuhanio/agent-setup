@@ -28,4 +28,10 @@ Add the negative and edge cases the plan implies but does not test — wrong inp
 
 Same rules as the plan's owner sections (`planned-mode.md`, OWNER-CHAT): plain English, real values (no `<placeholder>` tokens), no secrets (`$PROJ/docs/ki/conventions.md` → Secrets), no internal names — say what the thing does, not its function or variable name.
 
-Chat gets a short summary plus the report link.
+## Output Confirmation
+- Keep the chat message compact per `~/agent-setup/workflow.md` OWNER-CHAT. Full test steps and preconditions stay in the `.md` report file.
+- Report the case counts by type (positive, negative, edge) and how many are marked `not run`.
+- Link the report file with a clickable `file://` path per LINKS.
+- Highlight any non-trivial negative or edge case in plain, everyday language without jargon:
+  - State what could go wrong and why it matters.
+  - If a scenario is complex, explain it step by step with a short concrete example so the owner understands it at a glance without opening the report.
