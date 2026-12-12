@@ -6,7 +6,7 @@ description: >-
 ---
 # Decision Report
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. Decision reports are durable, tracked docs: `$PROJ/docs/plans/decisions/<YYYY-MM-DD>-<slug>.md`.
+Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Decision reports are durable, tracked docs: `$PROJ/docs/plans/decisions/<YYYY-MM-DD>-<slug>.md`.
 
 Report only — no code changes, no plan file, no plan review, no implementation. The report holds:
 

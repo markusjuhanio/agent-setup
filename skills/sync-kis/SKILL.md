@@ -9,7 +9,7 @@ description: >-
 
 # Knowledge Items Sync (`/sync-kis`)
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. KIs: `$PROJ/docs/ki/`; work log: `$PROJ/docs/work-log*.md`; workflow: `~/agent-setup/workflow.md`. Off-repo mode: KIs and the work log live in `$PROJ`, which is never a git repo — no git commands on them; code-repo git commands run in the cwd. In-repo mode they are tracked in the code repo — plain git commands cover both.
+Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Off-repo mode: KIs and the work log live in `$PROJ`, which is never a git repo — no git commands on them; code-repo git commands run in the cwd. In-repo mode they are tracked in the code repo — plain git commands cover both.
 
 Audits the codebase and synchronizes domain specifications in `$PROJ/docs/ki/` according to the core axiom: `KI Specs ($PROJ/docs/ki/) > Source Code > Documentation > Work Log`.
 
@@ -42,9 +42,9 @@ The allowance covers only the paths the sync itself commits — `docs/ki/` edits
    - Run `git status --short` in the code repo: the audit covers committed state; report uncommitted changes as Unverified.
    - For newly introduced domain folders lacking a corresponding `$PROJ/docs/ki/<domain>/`, flag for new domain initialization.
 4. Per-domain scan:
-   - If the tool supports subagents and 2+ domains are Active, start one read-only exploration subagent (`research` or `scout`) per domain, in parallel. Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the domain's code folders per `$PROJ/docs/ki/conventions.md` → Project. Ask it to return, per KI module: each KI statement the code contradicts (quote the KI line + current file:line) and each code behavior with no KI statement.
+   - With 2+ active domains, run one read-only `research` exploration subagent per domain in parallel (or use `run_workflow` with `parallel` per `~/agent-setup/delegate.md`). Give each: the domain's KI folder, the `related_files` from its KI frontmatter, and the domain's code folders per `$PROJ/docs/ki/conventions.md` → Project. Ask it to return, per KI module: each KI statement the code contradicts (quote the KI line + current file:line) and each code behavior with no KI statement.
    - Subagent results are leads, not facts: read every cited line yourself before editing a KI.
-   - One domain, or no subagent support: do the scan directly.
+   - One domain: do the scan directly.
 
 ### 2. Format & Token Optimization Rules
 

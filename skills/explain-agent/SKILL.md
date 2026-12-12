@@ -6,11 +6,11 @@ description: >-
 ---
 # Explain Agent
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. Reports: `$SCRATCH/reports/`.
+Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
-Read first: `~/agent-setup/global-rules.md`, `~/agent-setup/workflow.md`, `~/agent-setup/planned-mode.md`, `~/agent-setup/delegate.md`, `~/agent-setup/handoff.md`, every `~/agent-setup/skills/*/SKILL.md`, `~/agent-setup/scripts/`, Antigravity global symlinks (`~/.gemini/GEMINI.md`, `~/.agents/skills/`) and `~/agent-setup/agent-template/`. Describe only what those files say; not found → "unknown". Never show secrets or identifiers; use placeholders like `<org-id>`.
+Read first: `~/agent-setup/plugin.json`, `~/agent-setup/hooks.json`, `~/agent-setup/rules/AGENTS.md`, `~/agent-setup/workflow.md`, `~/agent-setup/planned-mode.md`, `~/agent-setup/delegate.md`, `~/agent-setup/handoff.md`, `~/agent-setup/agents/`, `~/agent-setup/skills/*/SKILL.md`, `~/agent-setup/scripts/`, plugin link `~/.gemini/config/plugins/agent-setup`, and `~/agent-setup/agent-template/`. Describe only what those files say; not found → "unknown". Never show secrets or identifiers; use placeholders like `<org-id>`.
 
-Language: Match the trigger language (if triggered in Finnish, write the explanation in Finnish following the finnish-lang skill while keeping code identifiers, file paths, and technical terms in English).
+Language: Match the trigger language (if triggered in Finnish, write the explanation in plain, natural Finnish matching `~/agent-setup/rules/AGENTS.md` CHAT, while keeping code identifiers, file paths, and technical terms in English).
 
 Chat output, plain language per OWNER-CHAT, max ~35 lines:
 - the problem it solves

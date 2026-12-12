@@ -20,16 +20,16 @@ This repo adds process around the agent: written rules it must follow, skills fo
 
 | Path | What it is |
 |---|---|
-| `global-rules.md` | Always-on rules injected into every session: evidence, honesty, verification, delegation, plain English, commit discipline. |
+| `plugin.json` | Antigravity plugin manifest so the whole setup loads as one unit. |
+| `hooks.json` | Lifecycle hook that runs `scripts/git-safety-hook.sh` before shell commands. |
+| `rules/AGENTS.md` | Always-on rules injected into every session: evidence, honesty, planning, plain language, commit discipline. |
 | `workflow.md` | The runtime: how the agent reads context, logs work, reviews changes and talks to you. |
 | `planned-mode.md` | The spec for Medium and Planned tasks: native plan artifacts, complexity scoring, review checklist, approval pipeline. |
-| `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first subagent spawn of a session. |
+| `delegate.md` | Delegation mechanics and review-subagent spawn rules; read on demand, before the first subagent spawn or `run_workflow` of a session. |
 | `handoff.md` | The end-of-session handoff format; read on demand, after the review step. |
 | `skills/` | 18 task skills — procedure manuals the agent loads when a job matches (see below). |
 | `agents/full-review.md` | Profile for the independent review subagent — plan reviews and larger or risky change reviews. |
 | `agents/fast-review.md` | Profile for fast reviews of small low-risk changes and plans. |
-| `agents/worker.md` | Profile for delegate chunks that write files or run commands. |
-| `agents/scout.md` | Profile for read-only research subagents. |
 | `scripts/` | Enforcement and helper scripts, called by the agent or by the owner. |
 | `agent-template/` | Templates and a guide for onboarding a new repository. |
 | `projects/` | Per-repository agent files (work logs, knowledge items). Git-ignored — stays on this machine. |
@@ -38,7 +38,7 @@ This repo adds process around the agent: written rules it must follow, skills fo
 
 ### 1. Rules that are always on
 
-`global-rules.md` is linked into Antigravity's global rules file (`~/.gemini/GEMINI.md`), so every session in every repo starts with the same non-negotiables:
+`rules/AGENTS.md` is loaded by the `agent-setup` Antigravity plugin, so every session in every repo starts with the same non-negotiables:
 
 - **EVIDENCE** — a claim about the code counts as verified only if the agent read the file or ran the command in this session. Everything else is marked unsure.
 - **CANDOR** — the agent must push back on a bad request or a wrong assumption instead of agreeing.
@@ -80,16 +80,17 @@ Skills are small procedure manuals the agent loads on demand — triggered by wh
 | `project-features` | Generated user-visible feature list for a codebase. |
 | `explain-agent` | Explains this agent setup itself. |
 | `create-commit-msg` | Proposes the commit message; nothing else. |
-| `test-me` | Quizzes you on the project, including customer mode, so you learn it (`/test`). |
+| `test-me` | Quizzes you on the project, including customer mode, so you learn it. |
 
 ### 4. Scripts
 
 Helper scripts in `scripts/`:
 
-- `lint-rules.sh` — fails if a rule file grows past what the agent's read tool can show, so no rule text is ever silently hidden.
+- `lint-rules.sh` — fails if `rules/AGENTS.md` or any markdown file grows past Antigravity's rule or read limits.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
-- `sync-antigravity-config.sh` — symlinks `global-rules.md` to `~/.gemini/GEMINI.md` and `skills/*/` to `~/.agents/skills/`.
-- `test-agent-setup.sh` — runs behavioral checks for `lint-rules.sh` and `archive-work-log.sh`.
+- `git-safety-hook.sh` — `PreToolUse` hook that blocks force-push and forces confirmation on `git reset`, `clean`, `checkout`, `restore`, and `stash`.
+- `sync-antigravity-config.sh` — links `~/agent-setup` into `~/.gemini/config/plugins/agent-setup` and removes legacy `~/agent-setup` symlinks.
+- `test-agent-setup.sh` — runs behavioral checks for `lint-rules.sh`, `archive-work-log.sh`, `git-safety-hook.sh`, and `agy plugin validate --strict`.
 
 ### 5. Per-project memory
 
@@ -128,7 +129,7 @@ Requires Antigravity (IDE or CLI), git and bash. Developed on macOS; the scripts
 # 1. Clone to ~/agent-setup — the rules and skills reference this exact path
 git clone https://github.com/markusjuhanio/agent-setup.git ~/agent-setup
 
-# 2. Link global-rules.md -> ~/.gemini/GEMINI.md and skills/* -> ~/.agents/skills/
+# 2. Register ~/agent-setup as a native Antigravity plugin
 ~/agent-setup/scripts/sync-antigravity-config.sh
 ```
 

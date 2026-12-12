@@ -2,12 +2,11 @@
 name: qa-cases
 description: >-
   Turn a planned task's test material into a manual QA case list that pastes into Jira.
-  Triggers: "qa cases", "testitapaukset" — during or after a planned task, before
-  Finalize deletes the plan.
+  Triggers: "qa cases", "testitapaukset" — during or after a planned task.
 ---
 # QA Cases
 
-Paths: repo = the cwd's git toplevel. `$PROJ` = repo root if it has `docs/ki/conventions.md`, else `~/agent-setup/projects/<repo basename>` (never a git repo — `projects/` is git-ignored). `$SCRATCH` = `repo/.agents/` in-repo (git-ignored), `$PROJ/` off-repo. In-repo `$PROJ` is the code repo — not a second git repo. Plan file: the Antigravity plan artifact named under **Plan** in the newest `$PROJ/docs/work-log.md` entry; reports: `$SCRATCH/reports/`.
+Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Plan file: the Antigravity plan artifact named under **Plan** in the newest `$PROJ/docs/work-log.md` entry.
 
 Input — read the plan artifact and the task's tests:
 - `Verification` → `Manual` → the positive cases

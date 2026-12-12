@@ -16,6 +16,18 @@ run_cmd() {
   set -e
 }
 
+check_hook() {
+  local expected=$1
+  local cmd=$2
+  local payload
+  payload=$(python3 -c 'import json, sys; print(json.dumps({"toolCall": {"name": "run_command", "args": {"CommandLine": sys.argv[1]}}}))' "$cmd")
+  local out
+  out=$(printf '%s' "$payload" | "$ROOT/scripts/git-safety-hook.sh")
+  local got
+  got=$(printf '%s' "$out" | python3 -c 'import json, sys; print(json.load(sys.stdin)["decision"])')
+  [ "$got" = "$expected" ] || fail "git-safety-hook.sh for '$cmd': expected '$expected', got '$got' ($out)"
+}
+
 # lint-rules.sh: passes on the current repo
 run_cmd "$ROOT/scripts/lint-rules.sh"
 [ "$CODE" -eq 0 ] || fail "lint-rules.sh failed: $OUT"
@@ -50,5 +62,34 @@ run_cmd bash -c "cd '$REPO' && '$ROOT/scripts/archive-work-log.sh' --apply"
 grep -q 'older done entry' "$REPO/docs/work-log-archive/2026-12.md" || fail "archived entry missing from archive"
 grep -q 'newest done entry' "$REPO/docs/work-log.md" || fail "newest entry was wrongly archived"
 grep -q 'older open entry' "$REPO/docs/work-log.md" || fail "open entry was wrongly archived"
+
+# git-safety-hook.sh: allow normal commands and quoted text, deny force-push, force_ask on discard/stash
+check_hook allow 'git status'
+check_hook allow 'git commit -m "block git reset"'
+check_hook allow 'grep "git push --force" file'
+check_hook deny 'git push --force'
+check_hook deny 'git push -f'
+check_hook deny 'git push --force-with-lease'
+check_hook deny 'git push origin +main:main'
+check_hook deny 'git -C /tmp/r push -f'
+check_hook force_ask 'git reset --hard'
+check_hook force_ask 'git clean -fd'
+check_hook force_ask 'git checkout -- file'
+check_hook force_ask 'git restore file'
+check_hook force_ask 'git stash'
+check_hook force_ask 'git status && git reset --hard'
+check_hook deny $'# checking status\ngit push --force'
+check_hook force_ask $'git status # comment\ngit reset --hard'
+check_hook force_ask 'if true; then git reset --hard; fi'
+
+out=$(printf 'garbage' | "$ROOT/scripts/git-safety-hook.sh")
+got=$(printf '%s' "$out" | python3 -c 'import json, sys; print(json.load(sys.stdin)["decision"])')
+[ "$got" = "allow" ] || fail "git-safety-hook.sh malformed JSON: expected allow, got $got"
+
+# agy plugin validate: strict check when agy CLI is installed
+if command -v agy >/dev/null 2>&1; then
+  run_cmd agy plugin validate "$ROOT" --strict
+  [ "$CODE" -eq 0 ] || fail "agy plugin validate --strict failed: $OUT"
+fi
 
 printf 'agent-setup tests ok\n'

@@ -37,7 +37,7 @@ Keep the plan concise, plain-English and easy to scan in the artifact card. No s
 
 Independent plan review before approval — skipped for Medium plans and for plans marked `Complexity: 1-3` (the agent runs this checklist itself, no subagent). Subagent (profile per `~/agent-setup/delegate.md` Review profile — `full-review` or `fast-review`; spawn rules `~/agent-setup/delegate.md` SUBAGENT-REVIEW) gets only the task goal, round number and plan file; reads the repo itself.
 
-Helpers: a large plan — `Complexity: 6+` or more than ~8 files — gets scout splitting by default: one `scout` child per independent claim group (at most 9, `extra:` role prefix, background), skipped only when the reviewer states a short reason why it would not help. The reviewer keeps plan-level checks itself and re-reads each claim's cited lines before writing a finding.
+Helpers: a large plan — `Complexity: 6+` or more than ~8 files — gets helper splitting by default: one `research` child per independent claim group (at most 9, `extra:` role prefix, background), skipped only when the reviewer states a short reason why it would not help. The reviewer keeps plan-level checks itself and re-reads each claim's cited lines before writing a finding.
 
 Checks:
 
@@ -50,4 +50,4 @@ Checks:
 
 Finding = matters for the outcome: wrong/unsafe behavior, a command not doing what it says, unsupported claim, broken rule, text the owner would misunderstand, clearly simpler way. ✗taste/unstated_style/rewording — not findings, no round for them. Unsure → not a finding; decide once, ✗re-argue.
 
-Output as `reviewer` skill: full report `$SCRATCH/reports/plan-review-<slug>.md`; one-line return `Plan review #N: X findings (<counts by severity>)` | `Plan review #N: no findings`. Later rounds resume the same subagent (`send_message` to its `conversationId` — `~/agent-setup/delegate.md` SUBAGENT-REVIEW): pass the round number, previous findings and the delta diff (saved under `$SCRATCH/reports/`). Findings → fix plan → review again; none → set `RequestFeedback: true` for approval. No subagent → do it yourself and note `'review not independent (no subagent)'`.
+Output as `reviewer` skill: full report `$SCRATCH/reports/plan-review-<slug>.md`; one-line return `Plan review #N: X findings (<counts by severity>)` | `Plan review #N: no findings`. Later rounds resume the same subagent (`send_message` to its `conversationId` — `~/agent-setup/delegate.md` SUBAGENT-REVIEW): pass the round number and the previous findings; the plan artifact path stays the same. Findings → fix plan → review again; none → set `RequestFeedback: true` for approval.
