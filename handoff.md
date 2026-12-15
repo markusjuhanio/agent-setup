@@ -5,7 +5,9 @@ Read this after the review step, before closing an implementation session. Write
 ## Walkthrough
 
 - **Small changes** (Direct, Fast, or small Medium): include a short 2–4 bullet summary of owner-visible changes directly in chat.
-- **Larger changes** (Planned or multi-file Medium): write a native Antigravity `walkthrough.md` artifact (`ArtifactMetadata` with `UserFacing: true`, `RequestFeedback: false`) covering what changed, verification results and any deviations from the plan, then point to the artifact in chat without repeating it.
+- **Larger changes** (Planned or multi-file Medium): write a native Antigravity `walkthrough.md` artifact (`ArtifactMetadata` with `UserFacing: true`, `RequestFeedback: false`) covering what changed, verification results and any deviations from the plan, then point to the artifact in chat without repeating it. Include proof artifacts when they apply:
+  - **Architecture / flow diagram**: when the change alters data flow, module boundaries, or system structure, include a concise Mermaid diagram (before/after or flow) so the owner can verify the design without reading the diff.
+  - **Browser screenshots**: when the change affects a web UI that can be opened locally, verify the changed flow with the `browser` subagent and embed the screenshots in `walkthrough.md` (copied into the artifact directory first).
 
 ## What the handoff message includes
 
