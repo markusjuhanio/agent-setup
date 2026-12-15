@@ -1,4 +1,4 @@
-# agent-workflow
+# Agent Workflow
 
 Rules, skills, scripts, and review profiles for [Antigravity](https://antigravity.google). It turns the AI coding agent into a disciplined engineering partner in every repository, without copying setup files into each project.
 
