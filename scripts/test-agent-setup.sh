@@ -1,5 +1,5 @@
 #!/bin/bash
-# Behavioral checks for ~/agent-setup helper scripts. Uses only temp dirs.
+# Behavioral checks for ~/agent-workflow helper scripts. Uses only temp dirs.
 # Portable: bash 3.2 and BSD tools (macOS) as well as GNU tools.
 set -euo pipefail
 
@@ -92,4 +92,4 @@ if command -v agy >/dev/null 2>&1; then
   [ "$CODE" -eq 0 ] || fail "agy plugin validate --strict failed: $OUT"
 fi
 
-printf 'agent-setup tests ok\n'
+printf 'agent-workflow tests ok\n'

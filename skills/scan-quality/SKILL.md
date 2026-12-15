@@ -9,7 +9,7 @@ description: >-
 
 # Scan Quality
 
-Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
 ## Ground rules (read first)
 
@@ -67,12 +67,15 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
      # Quality Scan Report
 
      ## Summary
+
      - Components scanned: <list of components>
      - Total findings: <number>
      - Critical: <number> | High: <number> | Medium: <number> | Low: <number> | Info: <number>
 
      ## Critical Findings
+
      ### <Finding Title>
+
      - **Component**: <code/infra/config/deploy/tests/automation>
      - **File**: <file path>
      - **Severity**: Critical
@@ -84,31 +87,38 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
      - **Code Reference**: <ref_snippet>
 
      ## High Severity Findings
+
      <same format as above>
 
      ## Medium Severity Findings
+
      <same format as above>
 
      ## Low Severity Findings
+
      <same format as above>
 
      ## Informational Notes
+
      ### <Note Title>
+
      - **Component**: <component>
      - **File**: <file path>
      - **Description**: <concrete operational caveat or unverified boundary>
      - **Suggestion**: <optional action>
 
      ## Referrals
+
      - [scan-vulnerabilities | scan-architecture] <file:line> — <one-line reason; no analysis, attack details, or severity>
 
      ## Controls Confirmed
+
      - <control read this session> — <file:line> (facts only, one line each, no praise; omit the section if empty)
      ```
 
 8. **Review the Report**:
-   - Before output, review the report independently per `~/agent-setup/delegate.md` SUBAGENT-REVIEW: spawn `full-review` (`Model: pro`, never `fast-review`) in the background (Role `scan round N`; show progress via `update_focus`).
-   - Give it the round number, the report path, output path `$SCRATCH/reports/quality-scan-review.md`, and this check: each finding's cited file:line must support its Evidence, Code Reference and severity per `~/agent-setup/skills/scan-quality/SKILL.md` (its Noise filter, Low/Info restraint, Scope boundaries, Severity Guidelines); a claim that fails or a finding the filter rejects → finding with file:line + minimal fix (fix or drop the entry); "Controls Confirmed" must hold at their file:line; what it cannot confirm → Unverified + the confirming command. It returns one line `Scan review #N: <findings by severity>`.
+   - Before output, review the report independently per `~/agent-workflow/delegate.md` SUBAGENT-REVIEW: spawn `full-review` (`Model: pro`, never `fast-review`) in the background (Role `scan round N`; show progress via `update_focus`).
+   - Give it the round number, the report path, output path `$SCRATCH/reports/quality-scan-review.md`, and this check: each finding's cited file:line must support its Evidence, Code Reference and severity per `~/agent-workflow/skills/scan-quality/SKILL.md` (its Noise filter, Low/Info restraint, Scope boundaries, Severity Guidelines); a claim that fails or a finding the filter rejects → finding with file:line + minimal fix (fix or drop the entry); "Controls Confirmed" must hold at their file:line; what it cannot confirm → Unverified + the confirming command. It returns one line `Scan review #N: <findings by severity>`.
    - Resolve each finding; later rounds resume the same subagent with the round number + updated report path until a clean round.
 
 9. **Severity Guidelines**:
@@ -119,7 +129,7 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
    - **Info**: only high-signal operational notes needed to interpret scan coverage (e.g., server-side state not in repo).
 
 10. **Output Confirmation**:
-    - Keep the chat message compact per `~/agent-setup/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
+    - Keep the chat message compact per `~/agent-workflow/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
     - Report the finding counts by severity (or confirm none found).
     - Link the report file with a clickable `file://` path per LINKS.
     - Report review rounds and result, with a clickable `file://` link to the review report per LINKS.

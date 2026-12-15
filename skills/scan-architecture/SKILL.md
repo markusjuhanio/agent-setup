@@ -9,7 +9,7 @@ description: >-
 
 # Scan Architecture
 
-Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
 ## Ground rules (read first)
 
@@ -17,7 +17,7 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
 - **Zoom-out first**: read across modules and domains before judging individual files. The highest-value findings are cross-file patterns (drifting duplicates, inconsistent solutions for the same concern, layered wrappers, tangled boundaries) that single-file reviews miss.
 - **Read-only**: never change files, never run commands on the server. If a finding needs server state, write the exact command for the owner under Evidence ("Not confirmed").
 - **KI-first**: read `$PROJ/docs/ki/README.md`, `$PROJ/docs/ki/conventions.md`, and the relevant domain modules (`$PROJ/docs/ki/<domain>/README.md` and area modules) before flagging anything; separations or workarounds the KIs describe as intentional (such as privilege or isolation boundaries) are not findings unless you show concrete harm.
-- **Noise filter (strict)**: report only concrete structural or maintenance hazards with real cost in this setup — drift risk, violations of the structural "boring code" rules (`~/agent-setup/rules/AGENTS.md` CODE-STYLE and `~/agent-setup/workflow.md` CODE: SIMPLE), indirection or bloat that hides behavior or slows safe change, or brittle workarounds replaceable by a cleaner standard mechanism. Drop cosmetic formatting, subjective naming taste, and theoretical "clean architecture" patterns without real payoff.
+- **Noise filter (strict)**: report only concrete structural or maintenance hazards with real cost in this setup — drift risk, violations of the structural "boring code" rules (`~/agent-workflow/rules/AGENTS.md` CODE-STYLE and `~/agent-workflow/workflow.md` CODE: SIMPLE), indirection or bloat that hides behavior or slows safe change, or brittle workarounds replaceable by a cleaner standard mechanism. Drop cosmetic formatting, subjective naming taste, and theoretical "clean architecture" patterns without real payoff.
 - **Low/Info restraint**: no `Low` or `Info` items for formatting, naming taste, documentation gaps, or harmless leftover code. Omit any severity section (including `Low`, `Informational Notes`, and `Referrals`) that has 0 items.
 - **Scope boundaries and referrals**:
   - Existing runtime bugs, failure/error handling flaws, resource leaks, race conditions, deploy failure modes, and test gaps belong to `scan-quality`.
@@ -77,12 +77,15 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
      # Architecture Scan Report
 
      ## Summary
+
      - Domains/modules scanned: <list of domains/modules>
      - Total findings: <number>
      - Critical: <number> | High: <number> | Medium: <number> | Low: <number> | Info: <number>
 
      ## Critical Findings
+
      ### <Finding Title>
+
      - **Component**: <module/cross-module/config/deploy/automation/shared>
      - **Files**: <file path(s)>
      - **Severity**: Critical
@@ -94,31 +97,38 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
      - **Code Reference**: <ref_snippet>
 
      ## High Severity Findings
+
      <same format as above>
 
      ## Medium Severity Findings
+
      <same format as above>
 
      ## Low Severity Findings
+
      <same format as above>
 
      ## Informational Notes
+
      ### <Note Title>
+
      - **Component**: <component>
      - **Files**: <file path(s)>
      - **Description**: <concrete structural caveat or unverified boundary>
      - **Suggestion**: <optional action>
 
      ## Referrals
+
      - [scan-quality | scan-vulnerabilities] <file:line> — <one-line reason; no analysis, attack details, or severity>
 
      ## Controls Confirmed
+
      - <clean boundary or shared source of truth read this session> — <file:line> (facts only, one line each, no praise; omit the section if empty)
      ```
 
 9. **Review the Report**:
-   - Before output, review the report independently per `~/agent-setup/delegate.md` SUBAGENT-REVIEW: spawn `full-review` (`Model: pro`, never `fast-review`) in the background (Role `scan round N`; show progress via `update_focus`).
-   - Give it the round number, the report path, output path `$SCRATCH/reports/architecture-scan-review.md`, and this check: each finding's cited file:line must support its Evidence, Code Reference and severity per `~/agent-setup/skills/scan-architecture/SKILL.md` (its Noise filter, Low/Info restraint, Scope boundaries, Severity Guidelines); proposed simplifications must truly reduce complexity without breaking intentional boundaries; a claim that fails or a finding the filter rejects → finding with file:line + minimal fix (fix or drop the entry); "Controls Confirmed" must hold at their file:line; what it cannot confirm → Unverified + the confirming command. It returns one line `Scan review #N: <findings by severity>`.
+   - Before output, review the report independently per `~/agent-workflow/delegate.md` SUBAGENT-REVIEW: spawn `full-review` (`Model: pro`, never `fast-review`) in the background (Role `scan round N`; show progress via `update_focus`).
+   - Give it the round number, the report path, output path `$SCRATCH/reports/architecture-scan-review.md`, and this check: each finding's cited file:line must support its Evidence, Code Reference and severity per `~/agent-workflow/skills/scan-architecture/SKILL.md` (its Noise filter, Low/Info restraint, Scope boundaries, Severity Guidelines); proposed simplifications must truly reduce complexity without breaking intentional boundaries; a claim that fails or a finding the filter rejects → finding with file:line + minimal fix (fix or drop the entry); "Controls Confirmed" must hold at their file:line; what it cannot confirm → Unverified + the confirming command. It returns one line `Scan review #N: <findings by severity>`.
    - Resolve each finding; later rounds resume the same subagent with the round number + updated report path until a clean round.
 
 10. **Severity Guidelines**:
@@ -129,7 +139,7 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
     - **Info**: only high-signal structural notes needed to interpret scan coverage (e.g., planned domains not yet built, external repos owning shared contracts).
 
 11. **Output Confirmation**:
-    - Keep the chat message compact per `~/agent-setup/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
+    - Keep the chat message compact per `~/agent-workflow/workflow.md` OWNER-CHAT. Full details, code snippets, `file:line` lists, and evidence stay in the `.md` report file.
     - Report the finding counts by severity (or confirm none found).
     - Link the report file with a clickable `file://` path per LINKS.
     - Report review rounds and result, with a clickable `file://` link to the review report per LINKS.

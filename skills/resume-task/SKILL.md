@@ -7,7 +7,7 @@ description: >-
 
 # Resume Task
 
-Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Work-log archive: `$PROJ/docs/work-log-archive/`.
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Work-log archive: `$PROJ/docs/work-log-archive/`.
 
 ## Procedure
 
@@ -24,7 +24,7 @@ Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log
 
 3. **Extract Context**: every field of the entry; pending TODOs (`[ ]`) and Evidence → Unverified matter most.
 
-4. **Resume state goes into the plan artifact, not chat**: resume leading to planned-mode work → write the resume state (objective, done before, pending, unverified, blockers) and verification notes into the plan artifact's `Resume State` section (`~/agent-setup/planned-mode.md`); chat follows the planned-mode native artifact approval path. Resume leading to Direct-mode work, interrupted Fast work (a Fast task has no plan artifact), or a plain question → no structured block; proceed per that mode or answer briefly per OWNER-CHAT.
+4. **Resume state goes into the plan artifact, not chat**: resume leading to planned-mode work → write the resume state (objective, done before, pending, unverified, blockers) and verification notes into the plan artifact's `Resume State` section (`~/agent-workflow/planned-mode.md`); chat follows the planned-mode native artifact approval path. Resume leading to Direct-mode work, interrupted Fast work (a Fast task has no plan artifact), or a plain question → no structured block; proceed per that mode or answer briefly per OWNER-CHAT.
 
 5. **Archive Lookup** (only when the target is not in `$PROJ/docs/work-log.md`, e.g. an older date or a finished task):
    - List headers only: `grep -n '^## \[' "$PROJ"/docs/work-log-archive/*.md`

@@ -1,5 +1,5 @@
 #!/bin/bash
-# PreToolUse hook for run_command (registered in ~/agent-setup/hooks.json).
+# PreToolUse hook for run_command (registered in ~/agent-workflow/hooks.json).
 # Reads the hook JSON on stdin and prints one decision on stdout:
 #   deny      - git push with --force, -f, --force-with-lease or a +refspec
 #   force_ask - git reset, clean, checkout, restore or stash (always asks the owner)
@@ -106,11 +106,11 @@ for segment in split_segments(command_line):
         continue
     subcommand, rest = split_subcommand(arguments)
     if subcommand == "push" and is_force_push(rest):
-        respond("deny", "Force-push is blocked by the agent-setup git-safety hook. Hand it to the owner.")
+        respond("deny", "Force-push is blocked by the agent-workflow git-safety hook. Hand it to the owner.")
     if subcommand in ASK_SUBCOMMANDS and ask_subcommand is None:
         ask_subcommand = subcommand
 
 if ask_subcommand:
-    respond("force_ask", "git " + ask_subcommand + " can discard work. The agent-setup git-safety hook asks the owner first.")
+    respond("force_ask", "git " + ask_subcommand + " can discard work. The agent-workflow git-safety hook asks the owner first.")
 respond("allow")
 '

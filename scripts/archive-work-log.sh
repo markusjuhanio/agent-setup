@@ -1,20 +1,20 @@
 #!/bin/bash
 # Moves finished entries from docs/work-log.md to docs/work-log-archive/YYYY-MM.md.
 # docs/ = the repo's own docs/ when it has docs/ki/conventions.md (in-repo mode),
-# else ~/agent-setup/projects/<repo name>/docs/ (repo name = basename of the cwd's git toplevel).
+# else ~/agent-workflow/projects/<repo name>/docs/ (repo name = basename of the cwd's git toplevel).
 # An entry is finished when it has no open TODO ("- [ ]" at any indent); the newest
 # entry always stays. Archive files keep entries unchanged, newest first.
-# Usage: ~/agent-setup/scripts/archive-work-log.sh [--apply] [-h|--help]   (without --apply: dry run)
+# Usage: ~/agent-workflow/scripts/archive-work-log.sh [--apply] [-h|--help]   (without --apply: dry run)
 #        Without --apply: dry run, ends with a count line.
 # Portable: bash 3.2 and BSD awk (macOS) as well as GNU tools.
 set -euo pipefail
 REPO=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "not inside a git repo" >&2; exit 1; }
 NAME=$(basename "$REPO")
-# two modes (~/agent-setup/workflow.md ROOTS): the repo has docs/ki/conventions.md →
+# two modes (~/agent-workflow/workflow.md ROOTS): the repo has docs/ki/conventions.md →
 # the work log is tracked in the repo; otherwise it lives in the project folder.
 if [ -f "$REPO/docs/ki/conventions.md" ]; then ROOT=$REPO
 else
-  ROOT="$HOME/agent-setup/projects/$NAME"
+  ROOT="$HOME/agent-workflow/projects/$NAME"
   [ -d "$ROOT/docs" ] || { echo "no project folder: $ROOT (run from the code repo)" >&2; exit 1; }
 fi
 cd "$ROOT"
@@ -23,14 +23,14 @@ ARCH=docs/work-log-archive
 APPLY=0
 if [ $# -gt 1 ]; then
   echo "Error: too many arguments" >&2
-  echo "Usage: ~/agent-setup/scripts/archive-work-log.sh [--apply] [-h|--help]" >&2
+  echo "Usage: ~/agent-workflow/scripts/archive-work-log.sh [--apply] [-h|--help]" >&2
   exit 1
 fi
 case "${1:-}" in
   "") ;;                              # no argument
   --apply) ;;                         # apply mode
-  -h|--help) echo "Usage: ~/agent-setup/scripts/archive-work-log.sh [--apply] [-h|--help]"; exit 0 ;;
-  *) echo "Error: invalid argument '$1'" >&2; echo "Usage: ~/agent-setup/scripts/archive-work-log.sh [--apply] [-h|--help]" >&2; exit 1 ;;
+  -h|--help) echo "Usage: ~/agent-workflow/scripts/archive-work-log.sh [--apply] [-h|--help]"; exit 0 ;;
+  *) echo "Error: invalid argument '$1'" >&2; echo "Usage: ~/agent-workflow/scripts/archive-work-log.sh [--apply] [-h|--help]" >&2; exit 1 ;;
 esac
 [ "${1:-}" = --apply ] && APPLY=1
 TMP=$(mktemp -d)

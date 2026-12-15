@@ -1,5 +1,5 @@
 #!/bin/bash
-# Rule-file lint for ~/agent-setup.
+# Rule-file lint for ~/agent-workflow.
 # Checks:
 # - rules/AGENTS.md stays under 22000 bytes (headroom under Antigravity's 24000-byte rule cap)
 #   and contains the ^SEARCH: rule (agents/*.md point subagents to it).

@@ -2,8 +2,8 @@
 
 ## Governance & Workflow
 
-- System instructions & prompt rules: `~/agent-setup/rules/AGENTS.md` (loaded by the `agent-setup` plugin)
-- Development workflow & protocols: `~/agent-setup/workflow.md`
+- System instructions & prompt rules: `~/agent-workflow/rules/AGENTS.md` (loaded by the `agent-workflow` plugin)
+- Development workflow & protocols: `~/agent-workflow/workflow.md`
 - Global conventions and project facts: [`conventions.md`](conventions.md)
 - Work state log: [`../work-log.md`](../work-log.md)
 - Owner docs (synced by `update-docs`): see [`conventions.md`](conventions.md) → Owner docs — the location is in the code repo, not in this folder

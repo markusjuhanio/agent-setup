@@ -8,7 +8,7 @@ description: >-
 
 # Onboard Project
 
-Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
 Read `$PROJ/docs/ki/` and the owner docs first, then inspect the actual source files and configs — describe only what those files and the code say; not found → "unknown". Docs and code disagree → describe what the code does and name the mismatch. Never show secrets or identifiers (`conventions.md` → Secrets): use placeholders like `<api-key>`.
 
@@ -17,6 +17,7 @@ Audience (default): assume the reader is not a technical specialist and will bot
 Language: Match the trigger language. If triggered with `"perehdytä"` (or in Finnish), write the entire tour in Finnish, keeping code identifiers and file paths as-is and explaining technical terms in plain Finnish on first use.
 
 Teaching style:
+
 - **Simple, plain language:** Use short sentences, common words, and active voice. Avoid unexplained jargon. Unlike normal status chat (`OWNER-CHAT`), short everyday analogies are encouraged here when they make an abstract technical idea clear. Always connect each analogy directly to what the code actually does.
 - **Step by step from the basics:** Assume no prior knowledge of protocols, file formats, databases, or code patterns. When a technical term or concept appears for the first time, explain what it is and why the project uses it in one or two simple sentences.
 - **Contrast parallel paths:** Whenever the project has two or more ways to do a similar job (such as different network protocols, entry paths, request formats, storage layers, or modes), explain side by side how they differ in practice: what travels over each path, how each wraps or handles data, and why both exist.

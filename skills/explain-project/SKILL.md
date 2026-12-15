@@ -4,17 +4,19 @@ description: >-
   Explain the current project or a specific subsystem to the owner in one
   clear overview. Report only. Triggers: "explain project", "esittele projekti".
 ---
+
 # Explain Project
 
-Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
 Read `$PROJ/docs/ki/` and the owner docs first, then the code — describe only what those files and the code say; not found → "unknown". Docs and code disagree → describe what the code does and name the mismatch. Never show secrets or identifiers (`conventions.md` → Secrets): use placeholders like `<api-key>`.
 
-Language: Match the trigger language (if triggered in Finnish, write the explanation in plain, natural Finnish matching `~/agent-setup/rules/AGENTS.md` CHAT, while keeping code identifiers, file paths, and technical terms in English).
+Language: Match the trigger language (if triggered in Finnish, write the explanation in plain, natural Finnish matching `~/agent-workflow/rules/AGENTS.md` CHAT, while keeping code identifiers, file paths, and technical terms in English).
 
 ## Mode 1: Full Overview — "explain project", "esittele projekti"
 
 Chat output, plain language per OWNER-CHAT, max ~40 lines:
+
 - what it is and for whom
 - the parts and what each does (one line each)
 - public entry points (the main functions, routes, or commands meant to be called externally)
@@ -29,6 +31,7 @@ Chat output, plain language per OWNER-CHAT, max ~40 lines:
 ## Mode 2: Subsystem Deep Dive — "explain project: <area>", "esittele projekti: <osa-alue>"
 
 When a specific module, layer, or folder is named:
+
 - list the files in that area and the single responsibility of each
 - trace the exact data flow (`input → validation/guards → state/DB changes → output`)
 - list what it depends on and what calls it

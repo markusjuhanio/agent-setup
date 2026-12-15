@@ -1,4 +1,4 @@
-# agent-setup
+# agent-workflow
 
 Rules, skills, scripts, and review profiles for [Antigravity](https://antigravity.google). It turns the AI coding agent into a disciplined engineering partner in every repository, without copying setup files into each project.
 
@@ -18,27 +18,27 @@ This repo adds structure around the agent: clear rules it must follow, skills fo
 
 ## Repository layout
 
-| Path | What it is |
-|---|---|
-| `plugin.json` | Antigravity plugin manifest so the whole setup loads as one unit. |
-| `hooks.json` | Safety hook that runs `scripts/git-safety-hook.sh` before shell commands. |
-| `rules/AGENTS.md` | Always-on rules loaded into every session: evidence, honesty, planning, plain language, and commit rules. |
-| `workflow.md` | Core workflow: how the agent reads context, logs work, reviews changes, and writes to you. |
-| `planned-mode.md` | Instructions for Medium and Planned tasks: writing plans, scoring complexity, running plan reviews, and getting approval. |
-| `delegate.md` | How the agent delegates work to subagents and runs review agents. |
-| `handoff.md` | How the agent summarizes finished work and proposes a commit at the end of a task. |
-| `skills/` | 19 task skills — step-by-step guides the agent loads when a task matches (see below). |
-| `agents/full-review.md` | Review subagent profile for plans and larger or higher-risk changes. |
-| `agents/fast-review.md` | Review subagent profile for small, low-risk changes and plans. |
-| `scripts/` | Safety and helper scripts, run by Antigravity or by you. |
-| `agent-template/` | Templates and a guide for onboarding a new repository. |
-| `projects/` | Per-repository agent files (work logs, knowledge items) for off-repo projects. Git-ignored — stays on this machine. |
+| Path                    | What it is                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `plugin.json`           | Antigravity plugin manifest so the whole setup loads as one unit.                                                         |
+| `hooks.json`            | Safety hook that runs `scripts/git-safety-hook.sh` before shell commands.                                                 |
+| `rules/AGENTS.md`       | Always-on rules loaded into every session: evidence, honesty, planning, plain language, and commit rules.                 |
+| `workflow.md`           | Core workflow: how the agent reads context, logs work, reviews changes, and writes to you.                                |
+| `planned-mode.md`       | Instructions for Medium and Planned tasks: writing plans, scoring complexity, running plan reviews, and getting approval. |
+| `delegate.md`           | How the agent delegates work to subagents and runs review agents.                                                         |
+| `handoff.md`            | How the agent summarizes finished work and proposes a commit at the end of a task.                                        |
+| `skills/`               | 19 task skills — step-by-step guides the agent loads when a task matches (see below).                                     |
+| `agents/full-review.md` | Review subagent profile for plans and larger or higher-risk changes.                                                      |
+| `agents/fast-review.md` | Review subagent profile for small, low-risk changes and plans.                                                            |
+| `scripts/`              | Safety and helper scripts, run by Antigravity or by you.                                                                  |
+| `agent-template/`       | Templates and a guide for onboarding a new repository.                                                                    |
+| `projects/`             | Per-repository agent files (work logs, knowledge items) for off-repo projects. Git-ignored — stays on this machine.       |
 
 ## How it works
 
 ### 1. Rules that are always on
 
-`rules/AGENTS.md` is loaded by the `agent-setup` Antigravity plugin, so every session in every repo starts with the same core rules:
+`rules/AGENTS.md` is loaded by the `agent-workflow` Antigravity plugin, so every session in every repo starts with the same core rules:
 
 - **Evidence first** — a claim about code counts as verified only if the agent read the file or ran the command in the current session. Everything else is marked unsure.
 - **Honest pushback** — the agent pushes back on flawed requests or wrong assumptions instead of agreeing.
@@ -62,26 +62,26 @@ After approval, Medium and Planned tasks run local checks, an independent code r
 
 Skills are short guides the agent loads on demand when your request matches:
 
-| Skill | What it does |
-|---|---|
-| `code-reviewer` | Starts an independent review of code or config changes. |
-| `code-verifier` | Verifies a code or config change with tests. |
-| `reviewer` | Starts an independent review of docs-only changes. |
-| `save-progress` | Saves current progress into the project's work log. |
-| `finalize-task` | Runs final checks on a finished task and marks its work-log entry done. |
-| `resume-task` | Reads the work log to restore context for a previous task. |
-| `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code. |
-| `scan-vulnerabilities` | Scans for security vulnerabilities, exposed secrets, and attack paths. |
-| `scan-quality` | Scans for bugs, error-handling gaps, reliability risks, and missing tests. |
-| `scan-architecture` | Scans the codebase structure for unnecessary complexity, duplication, and dead code. |
-| `qa-cases` | Turns a plan's test material into a manual QA list for Jira. |
-| `decision-report` | Uses a strong model to make a design decision once so a faster model can implement it later. Report only. |
-| `explain-project` | Gives a clear overview of a codebase. |
-| `onboard-project` | Gives a guided tour of a codebase, one chapter per message. |
-| `project-features` | Generates a user-visible feature list for a codebase. |
-| `explain-agent` | Explains this `agent-setup` configuration. |
-| `create-commit-msg` | Proposes a concise commit message without staging or committing. |
-| `test-me` | Quizzes you on the project so you learn how it works. |
+| Skill                      | What it does                                                                                              |
+| -------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `code-reviewer`            | Starts an independent review of code or config changes.                                                   |
+| `code-verifier`            | Verifies a code or config change with tests.                                                              |
+| `reviewer`                 | Starts an independent review of docs-only changes.                                                        |
+| `save-progress`            | Saves current progress into the project's work log.                                                       |
+| `finalize-task`            | Runs final checks on a finished task and marks its work-log entry done.                                   |
+| `resume-task`              | Reads the work log to restore context for a previous task.                                                |
+| `sync-kis` / `update-docs` | Keeps the project's knowledge base and owner docs in sync with the code.                                  |
+| `scan-vulnerabilities`     | Scans for security vulnerabilities, exposed secrets, and attack paths.                                    |
+| `scan-quality`             | Scans for bugs, error-handling gaps, reliability risks, and missing tests.                                |
+| `scan-architecture`        | Scans the codebase structure for unnecessary complexity, duplication, and dead code.                      |
+| `qa-cases`                 | Turns a plan's test material into a manual QA list for Jira.                                              |
+| `decision-report`          | Uses a strong model to make a design decision once so a faster model can implement it later. Report only. |
+| `explain-project`          | Gives a clear overview of a codebase.                                                                     |
+| `onboard-project`          | Gives a guided tour of a codebase, one chapter per message.                                               |
+| `project-features`         | Generates a user-visible feature list for a codebase.                                                     |
+| `explain-agent`            | Explains this `agent-workflow` configuration.                                                             |
+| `create-commit-msg`        | Proposes a concise commit message without staging or committing.                                          |
+| `test-me`                  | Quizzes you on the project so you learn how it works.                                                     |
 
 ### 4. Scripts
 
@@ -90,15 +90,15 @@ Helper scripts in `scripts/`:
 - `lint-rules.sh` — fails if `rules/AGENTS.md` or any markdown file grows past Antigravity's size limits.
 - `archive-work-log.sh` — moves finished work-log entries into monthly archives.
 - `git-safety-hook.sh` — blocks force-push and asks for confirmation before running `git reset`, `clean`, `checkout`, `restore`, or `stash`.
-- `sync-antigravity-config.sh` — registers `~/agent-setup` as an Antigravity plugin under `~/.gemini/config/plugins/agent-setup`.
-- `test-agent-setup.sh` — runs automated checks for the scripts and validates the plugin with `agy plugin validate --strict`.
+- `sync-antigravity-config.sh` — registers `~/agent-workflow` as an Antigravity plugin under `~/.gemini/config/plugins/agent-workflow`.
+- `test-agent-workflow.sh` — runs automated checks for the scripts and validates the plugin with `agy plugin validate --strict`.
 
 ### 5. Per-project memory
 
 Each repository stores its agent files in one of two places:
 
 - **in-repo** — `docs/ki/` (knowledge items and conventions) and `docs/work-log.md`, committed with the code.
-- **off-repo** — `~/agent-setup/projects/<repo name>/`, kept on your machine only (never a git repo).
+- **off-repo** — `~/agent-workflow/projects/<repo name>/`, kept on your machine only (never a git repo).
 
 The work log is the session-to-session memory: goal, plan summary, evidence, verification status, and open items. New entries go at the top, and finished ones are archived monthly. `agent-template/SETUP.md` walks through onboarding a repo and includes a 6-step test to confirm everything works.
 
@@ -127,11 +127,11 @@ Write "pre-approved" in a task prompt to skip the plan, commit, and finalize app
 Requires Antigravity (IDE or CLI), git, and bash. Developed on macOS; the scripts are written for bash 3.2 and BSD tools, so they also run on Linux.
 
 ```bash
-# 1. Clone to ~/agent-setup — the rules and skills reference this exact path
-git clone https://github.com/markusjuhanio/agent-setup.git ~/agent-setup
+# 1. Clone to ~/agent-workflow — the rules and skills reference this exact path
+git clone https://github.com/markusjuhanio/agent-workflow.git ~/agent-workflow
 
-# 2. Register ~/agent-setup as an Antigravity plugin
-~/agent-setup/scripts/sync-antigravity-config.sh
+# 2. Register ~/agent-workflow as an Antigravity plugin
+~/agent-workflow/scripts/sync-antigravity-config.sh
 ```
 
 Finally, onboard each repository: open it in Antigravity and ask "May agent files be added to the repo?" — the answer picks the in-repo or off-repo layout. Then follow [`agent-template/SETUP.md`](agent-template/SETUP.md): copy the templates, fill in the project facts, run `sync-kis`, and run the built-in 6-step test to confirm everything loads.

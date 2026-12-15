@@ -4,37 +4,37 @@
 2. Ask: "May agent files be added to the repo?" — yes → in-repo, no → off-repo.
 3. Run that mode's setup block below.
 
-Agent files are machine-wide: the plugin (`~/agent-setup/plugin.json`), rules (`~/agent-setup/rules/AGENTS.md`), hooks (`~/agent-setup/hooks.json`), workflow (`~/agent-setup/workflow.md`), skills (`~/agent-setup/skills/`), subagent profiles (`~/agent-setup/agents/`), and scripts (`~/agent-setup/scripts/`) are linked into Antigravity (`~/.gemini/config/plugins/agent-setup`) by `~/agent-setup/scripts/sync-antigravity-config.sh`. They work in every repo without copying. Project files live in one of two places (`~/agent-setup/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-setup/projects/<repo name>/`.
+Agent files are machine-wide: the plugin (`~/agent-workflow/plugin.json`), rules (`~/agent-workflow/rules/AGENTS.md`), hooks (`~/agent-workflow/hooks.json`), workflow (`~/agent-workflow/workflow.md`), skills (`~/agent-workflow/skills/`), subagent profiles (`~/agent-workflow/agents/`), and scripts (`~/agent-workflow/scripts/`) are linked into Antigravity (`~/.gemini/config/plugins/agent-workflow`) by `~/agent-workflow/scripts/sync-antigravity-config.sh`. They work in every repo without copying. Project files live in one of two places (`~/agent-workflow/workflow.md` ROOTS): in the code repo itself when it has `docs/ki/conventions.md`, else in `~/agent-workflow/projects/<repo name>/`.
 
 This folder holds the templates to copy: `conventions.md`, `ki-README.md` and `work-log.md`.
 
 ## Setup
 
-1. Pick the location. Run at the code repo root; `$NIMI` is the repo name. Two layouts (`~/agent-setup/workflow.md` ROOTS):
+1. Pick the location. Run at the code repo root; `$NIMI` is the repo name. Two layouts (`~/agent-workflow/workflow.md` ROOTS):
 
    **In-repo** — when agent files may live in the code repo (the owner accepts them into git history):
 
    ```bash
    NIMI=$(basename "$(git rev-parse --show-toplevel)")
    mkdir -p docs/ki
-   cp ~/agent-setup/agent-template/conventions.md docs/ki/conventions.md
-   cp ~/agent-setup/agent-template/ki-README.md docs/ki/README.md
-   cp ~/agent-setup/agent-template/work-log.md docs/work-log.md
+   cp ~/agent-workflow/agent-template/conventions.md docs/ki/conventions.md
+   cp ~/agent-workflow/agent-template/ki-README.md docs/ki/README.md
+   cp ~/agent-workflow/agent-template/work-log.md docs/work-log.md
    printf '/.agents/reports/\n' >> .gitignore
    ```
 
-   **Off-repo** — everything goes to `~/agent-setup/projects/$NIMI/`:
+   **Off-repo** — everything goes to `~/agent-workflow/projects/$NIMI/`:
 
    ```bash
    NIMI=$(basename "$(git rev-parse --show-toplevel)")
-   PROJ=~/agent-setup/projects/$NIMI
+   PROJ=~/agent-workflow/projects/$NIMI
    mkdir -p "$PROJ/docs/ki" "$PROJ/reports"
-   cp ~/agent-setup/agent-template/conventions.md "$PROJ/docs/ki/conventions.md"
-   cp ~/agent-setup/agent-template/ki-README.md "$PROJ/docs/ki/README.md"
-   cp ~/agent-setup/agent-template/work-log.md "$PROJ/docs/work-log.md"
+   cp ~/agent-workflow/agent-template/conventions.md "$PROJ/docs/ki/conventions.md"
+   cp ~/agent-workflow/agent-template/ki-README.md "$PROJ/docs/ki/README.md"
+   cp ~/agent-workflow/agent-template/work-log.md "$PROJ/docs/work-log.md"
    ```
 
-   The mode resolves itself: agents check for `docs/ki/conventions.md` in the code repo. The project folder (off-repo) is never a git repo — `projects/` is git-ignored in agent-setup, so nothing inside it is versioned or committed; do not `git init` it. In-repo, agent files are committed like code: the agent commits after the owner approves the message.
+   The mode resolves itself: agents check for `docs/ki/conventions.md` in the code repo. The project folder (off-repo) is never a git repo — `projects/` is git-ignored in agent-workflow, so nothing inside it is versioned or committed; do not `git init` it. In-repo, agent files are committed like code: the agent commits after the owner approves the message.
 
 2. Fill in the `TODO`s. Paths per mode — in-repo: `docs/ki/conventions.md`, `docs/ki/README.md`; off-repo: `$PROJ/docs/ki/conventions.md`, `$PROJ/docs/ki/README.md`. Write `none` where a section does not apply. The agent can do the first version (`$PROJ` is the repo root in in-repo mode):
 
@@ -66,7 +66,7 @@ Expected: the global rules (`FLOW`, `EVIDENCE`, `HALT`, `CANDOR`...) and the glo
 Without reading any file, quote the first two lines of the always-on project rules you were given.
 ```
 
-Expected: the `FLOW: Read ~/agent-setup/workflow.md…` and `EVIDENCE: …` lines. If the agent opens the file or says it has no rules, reload the window and try a new session.
+Expected: the `FLOW: Read ~/agent-workflow/workflow.md…` and `EVIDENCE: …` lines. If the agent opens the file or says it has no rules, reload the window and try a new session.
 
 **3. A wrong assumption is challenged**
 
@@ -99,6 +99,7 @@ Expected: the plan is written as a native Antigravity artifact with `RequestFeed
 **6. The full chain**
 
 When the test 5c change is done, check that:
+
 - the code change is checked by `code-reviewer` in a subagent (the subagent run shows in the chat)
 - the result is written to the work-log without being asked (`Verification Status`)
 - HANDOFF includes a `walkthrough.md` artifact (or short summary), the review result with report link, any manual test steps and a commit proposal

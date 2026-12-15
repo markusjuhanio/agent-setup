@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Registers ~/agent-setup as a native Antigravity plugin and removes legacy
-# ~/agent-setup symlinks in ~/.gemini/GEMINI.md and ~/.agents/skills/.
+# Registers ~/agent-workflow as a native Antigravity plugin and removes legacy
+# ~/agent-workflow symlinks in ~/.gemini/GEMINI.md and ~/.agents/skills/.
 set -euo pipefail
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PLUGINS_DIR="${HOME}/.gemini/config/plugins"
-PLUGIN_LINK="${PLUGINS_DIR}/agent-setup"
+PLUGIN_LINK="${PLUGINS_DIR}/agent-workflow"
 LEGACY_RULES="${HOME}/.gemini/GEMINI.md"
 LEGACY_SKILLS_DIR="${HOME}/.agents/skills"
 

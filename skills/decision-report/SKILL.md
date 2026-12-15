@@ -4,9 +4,10 @@ description: >-
   An expensive model makes a design decision once; a cheaper model plans and implements it later.
   Report only — no code, no plan, no implementation. Triggers: "decision report", "päätösraportti".
 ---
+
 # Decision Report
 
-Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Decision reports are durable, tracked docs: `$PROJ/docs/plans/decisions/<YYYY-MM-DD>-<slug>.md`.
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs). Decision reports are durable, tracked docs: `$PROJ/docs/plans/decisions/<YYYY-MM-DD>-<slug>.md`.
 
 Report only — no code changes, no plan file, no plan review, no implementation. The report holds:
 
@@ -22,7 +23,8 @@ Write the report to the decisions path, plain language per OWNER-CHAT. Scheduled
 Draft mode — the owner adds "draft" (e.g. `/decision-report draft …`): write the report to `$SCRATCH/reports/decision-<slug>.md` instead, skip the change review, and do not commit.
 
 ## Output Confirmation
-- Keep the chat message compact per `~/agent-setup/workflow.md` OWNER-CHAT. Full details, option comparisons, code snippets, and `file:line` evidence stay in the `.md` report file.
+
+- Keep the chat message compact per `~/agent-workflow/workflow.md` OWNER-CHAT. Full details, option comparisons, code snippets, and `file:line` evidence stay in the `.md` report file.
 - State the recommended option, number of options compared, and count of open questions or unverified items.
 - Link the report file with a clickable `file://` path per LINKS.
 - Report review rounds and result with a clickable `file://` link to the review report per LINKS (in draft mode, state that change review was skipped).

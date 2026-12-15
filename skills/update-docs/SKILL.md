@@ -11,7 +11,7 @@ description: >-
 
 # Owner Docs Sync (`update-docs`)
 
-Paths: per `~/agent-setup/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
+Paths: per `~/agent-workflow/workflow.md` ROOTS (`$PROJ`, `$SCRATCH`, KIs, work log, reports, owner docs).
 
 The owner docs are the human-readable documentation the project owner reads. Their location, language, file list and style are set in `$PROJ/docs/ki/conventions.md` → Owner docs. Read that section first; its extra rules apply on top of the rules below.
 
